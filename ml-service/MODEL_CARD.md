@@ -66,3 +66,11 @@ credentials or descriptions.
 
 Existing General records are not silently rewritten. Edit a record and select
 **Auto-detect** to reclassify it, or choose the intended category manually.
+
+## New candidate training path (27 October 2026)
+
+The v3 experiment and customer-data evaluation tools are described in
+[ML quality architecture](../docs/ml-quality-architecture.md). They train into
+isolated directories and leave these serving v2 artifacts unchanged. The first
+larger-data candidate did **not** pass the release gate; its aggregate report is
+committed for review. Do not deploy it based on its overall accuracy alone.

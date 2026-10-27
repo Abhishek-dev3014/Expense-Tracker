@@ -47,7 +47,10 @@ def load_training():
         rows = list(csv.DictReader(file))
     for row in rows:
         label = CORRECTIONS.get(row["Description"], LABELS.get(row["Category"], row["Category"]))
-        examples[clean_text(row["Description"])] = label
+        normalized = clean_text(row["Description"])
+        if normalized in examples and examples[normalized] != label:
+            raise ValueError("Conflicting normalized labels in the legacy source")
+        examples[normalized] = label
     curated = json.loads((ROOT / "data/category_examples.json").read_text())
     for label, texts in curated.items():
         for text in texts:

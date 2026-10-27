@@ -39,3 +39,9 @@ ml-service/vendor/
 # Private forecasting histories and generated evaluation reports
 ml-service/forecasting/private-data/
 ml-service/forecasting/reports/
+
+# Private training inputs and unpromoted ML experiments
+ml-service/training/raw/
+ml-service/training/runs/
+ml-service/evaluation/private-data/
+ml-service/evaluation/reports/
