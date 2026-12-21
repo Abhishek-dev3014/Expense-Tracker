@@ -30,6 +30,7 @@ export default function TransactionsTable({
   title,
   subtitle,
   headingAction,
+  shortcuts,
   onEdit,
   onAddExpense,
 }) {
@@ -49,6 +50,7 @@ export default function TransactionsTable({
           <ArrowUpRight size={14} />
         </Link>}
       </div>
+      {shortcuts}
       {transactions.length === 0 ? (
         <div className="empty-state">
           <Receipt size={27} />

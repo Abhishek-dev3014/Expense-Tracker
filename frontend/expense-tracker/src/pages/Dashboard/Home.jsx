@@ -21,6 +21,7 @@ import { BASE_URL } from "../../utils/apiPaths"
 import { buildOverview, expensePage, formatCurrency } from "../../utils/finance"
 import StatsGrid from "../../components/dashboard/StatsGrid"
 import LoadingState, { LoadingIndicator } from "../../components/ui/LoadingState"
+import { FrequentExpenses } from "../../components/dashboard/RepeatEntry"
 import TransactionsTable from "../../components/dashboard/TransactionsTable"
 import EditTransactionModal from "../../components/dashboard/EditTransactionModal"
 import CategoryTransactionsModal from "../../components/dashboard/CategoryTransactionsModal"
@@ -48,7 +49,7 @@ export default function Home() {
   const reducedMotion = useReducedMotion()
   const [chartMonths, setChartMonths] = useState(1)
   const [visibleSeries, setVisibleSeries] = useState({ income: true, expense: true })
-  const { expensesOnly = false, onAddExpense } = useOutletContext() || {}
+  const { expensesOnly = false, onAddExpense, onRepeat } = useOutletContext() || {}
   const { token } = useAuth()
   const authToken = token || localStorage.getItem("token")
   const [data, setData] = useState(null)
@@ -149,6 +150,7 @@ export default function Home() {
       </div>
       <div className="overview-grid">
         <TransactionsTable
+          shortcuts={<FrequentExpenses transactions={data.allTransactions || []} onRepeat={onRepeat} />}
           onEdit={setEditingTransaction}
           onAddExpense={onAddExpense}
           expensesOnly={expensesOnly}

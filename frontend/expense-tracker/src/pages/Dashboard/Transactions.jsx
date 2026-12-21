@@ -18,6 +18,7 @@ import {
 import { useOutletContext, useSearchParams } from "react-router-dom"
 import toast from "react-hot-toast"
 import { PERIODS, transactionParams, transactionDay } from "../../utils/transactionFilters"
+import { RepeatButton } from "../../components/dashboard/RepeatEntry"
 import ImportModal from "../../components/dashboard/ImportModal"
 import SplitModal from "../../components/dashboard/SplitModal"
 import EditTransactionModal from "../../components/dashboard/EditTransactionModal"
@@ -34,7 +35,7 @@ export default function Transactions() {
   const period = PERIODS[filters.get("period")] ? filters.get("period") : "all"
   const [categories, setCategories] = useState([])
   const [categoryError, setCategoryError] = useState(false)
-  const { onAddExpense } = useOutletContext() || {}
+  const { onAddExpense, onRepeat } = useOutletContext() || {}
   const hasFilters = Boolean(search || type || category || period !== "all")
   const changeFilter = (key, value) => {
     if ({ search, type, category, period }[key] === value) return
@@ -306,7 +307,8 @@ export default function Transactions() {
                     })}
                   </td>
                   <td>
-                    <div className="flex justify-end">
+                    <div className="flex justify-end items-center">
+                      <RepeatButton transaction={tx} onRepeat={onRepeat} />
                       <button
                         type="button"
                         className="icon-button transaction-edit"

@@ -54,8 +54,9 @@ function readOverviewPreference(key) {
 }
 
 export default function DashboardLayout() {
-  const [showIncome, setShowIncome] = useState(false)
-  const [showExpense, setShowExpense] = useState(false)
+  const [entry, setEntry] = useState(null)
+  const addExpense = () => setEntry({ type: "expense" })
+  const repeat = (draft) => setEntry({ type: draft.type, draft })
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [contentRevision, setContentRevision] = useState(0)
   const { token, user, completeTutorial } = useAuth()
@@ -167,8 +168,7 @@ export default function DashboardLayout() {
     const saved = await response.json().catch(() => ({}))
     if (!response.ok)
       throw new Error(saved.message || `Could not save your ${type}. Please try again.`)
-    setShowIncome(false)
-    setShowExpense(false)
+    setEntry(null)
     const notice = transactionNotice(saved, type)
     if (notice.kind === "success") toast.success(notice.message)
     else toast(notice.message, { duration: 8000 })
@@ -222,13 +222,13 @@ export default function DashboardLayout() {
             </div>
             <div className="page-actions">
               {section !== "analytics" && section !== "insights" && (section || !expensesOnly) && (
-                <button onClick={() => setShowIncome(true)} className="btn">
+                <button onClick={() => setEntry({ type: "income" })} className="btn">
                   <ArrowDownLeft size={15} />
                   Add income
                 </button>
               )}
               <button
-                onClick={() => setShowExpense(true)}
+                onClick={addExpense}
                 className="btn btn-primary"
               >
                 <Plus size={15} />
@@ -276,21 +276,23 @@ export default function DashboardLayout() {
                 <LoadingState label={`Loading ${title.toLowerCase()}…`} />
               }
             >
-              <Outlet context={{ expensesOnly: Boolean(expensesOnly), onAddExpense: () => setShowExpense(true) }} />
+              <Outlet context={{ expensesOnly: Boolean(expensesOnly), onAddExpense: addExpense, onRepeat: repeat }} />
             </Suspense>
           </div>
         </main>
       </div>
       <Toaster position="bottom-center" toastOptions={{ duration: 3500 }} />
-      {showIncome && (
+      {entry?.type === "income" && (
         <AddIncomeModal
-          onClose={() => setShowIncome(false)}
+          draft={entry.draft}
+          onClose={() => setEntry(null)}
           onSubmit={(data) => saveTransaction("income", data)}
         />
       )}
-      {showExpense && (
+      {entry?.type === "expense" && (
         <AddExpenseModal
-          onClose={() => setShowExpense(false)}
+          draft={entry.draft}
+          onClose={() => setEntry(null)}
           onSubmit={(data) => saveTransaction("expense", data)}
         />
       )}

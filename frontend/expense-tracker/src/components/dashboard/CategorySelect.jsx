@@ -22,10 +22,11 @@ const defaults = {
   ],
   income: ["Salary", "Freelance", "Business", "Investment", "Other"],
 }
-export default function CategorySelect({ type, defaultValue = "", onBusyChange = () => {}, onValueChange = () => {}, id = "transaction-category", allowAutoDetect = true }) {
+export default function CategorySelect({ type, value: controlledValue, defaultValue = "", onBusyChange = () => {}, onValueChange = () => {}, id = "transaction-category", allowAutoDetect = true }) {
   const { token } = useAuth()
   const [categories, setCategories] = useState([])
-  const [value, setValue] = useState(defaultValue)
+  const [localValue, setValue] = useState(defaultValue)
+  const value = controlledValue ?? localValue
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState("")
   const [loading, setLoading] = useState(true)

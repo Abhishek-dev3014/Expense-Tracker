@@ -59,6 +59,7 @@
   .overview-home .panel-heading { padding: 20px 16px 16px; }
   .overview-home .activity-table td { padding: 0; }
   .spending-context { padding: 14px; gap: 10px; }
+  .spending-context > div { flex-basis: calc(100% - 48px); }
   .spending-context .text-link { margin-left: 48px; }
   .spending-context strong { font-size: 12px; }
   .transaction-ledger .ledger-heading { padding: 20px 16px 16px; align-items: start; }
@@ -83,3 +84,133 @@
   .transaction-ledger .transaction-edit span { display: inline; }
   .transaction-ledger .table-footer { gap: 8px; padding-inline: 16px; font-size: 11px; }
 }
+
+/* Repeat purchases stay alongside recent activity, separate from scheduled bills. */
+.frequent-expenses {
+  margin: 0 22px 18px;
+}
+.frequent-heading, .frequent-options, .frequent-options button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.frequent-heading {
+  margin-bottom: 8px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.frequent-heading h3 { font-size: 13px; font-weight: 650; }
+.frequent-heading span { color: #586b60; font-size: 12px; }
+.frequent-options { flex-wrap: wrap; }
+.frequent-options button {
+  flex: 1 1 140px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  background: #f3f7ed;
+  border: 1px solid #dce7d3;
+  border-radius: 12px;
+  color: var(--accent);
+  font-size: 13px;
+}
+.frequent-options button:hover { background: #e8f1dc; border-color: #a8bf94; }
+.frequent-options button span {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 550;
+}
+.frequent-options button strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  margin-left: auto;
+}
+.frequent-options svg { flex-shrink: 0; }
+.transaction-ledger .repeat-entry {
+  width: auto;
+  gap: 6px;
+  padding: 0 10px;
+  margin-right: 4px;
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 600;
+}
+@container (min-width: 651px) and (max-width: 920px) {
+  .transaction-ledger .repeat-entry span { display: none; }
+  .transaction-ledger .activity-table td,
+  .transaction-ledger .activity-table th { padding-inline: 10px; }
+}
+.transaction-dialog fieldset { border: 0; margin: 0; padding: 0; }
+.repeat-dialog.transaction-dialog {
+  width: min(500px, calc(100% - 24px));
+  padding: 0;
+  overflow: hidden;
+}
+.repeat-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.repeat-dialog .dialog-title { padding: 18px 24px 0; }
+.repeat-dialog form {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.repeat-dialog form fieldset {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 5px 24px 10px;
+}
+.repeat-dialog fieldset, .repeat-dialog .form-field { min-width: 0; }
+.repeat-dialog .repeat-note {
+  margin: 0 24px 10px;
+  font-size: 13px;
+  color: #506759;
+  line-height: 1.5;
+}
+.repeat-dialog .repeat-warning {
+  background: #fcf3df;
+  color: #76501b;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.repeat-dialog .transaction-submit {
+  padding: 6px 24px 18px;
+  border-top: 1px solid var(--line);
+  background: #fafbf7;
+}
+.repeat-dialog .spending-value-field {
+  margin: 2px 0 12px;
+  padding: 14px;
+}
+.repeat-dialog .category-memory-choice { margin-bottom: 4px; }
+.repeat-dialog .form-field { margin-bottom: 14px; }
+@media (min-width: 500px) {
+  .repeat-dialog .transaction-details-grid {
+    grid-template-columns: minmax(0, 1fr) 44%;
+    gap: 14px;
+  }
+  .repeat-dialog .transaction-details-grid:has(.category-editor) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .frequent-expenses { margin-inline: 16px; }
+  .transaction-ledger .activity-table .repeat-entry { width: auto; padding-inline: 6px; }
+}
+@media (max-width: 499px) {
+  .repeat-dialog .dialog-title { padding: 12px 16px 0; }
+  .repeat-dialog .repeat-note { margin-inline: 16px; }
+  .repeat-dialog form fieldset, .repeat-dialog .transaction-submit { padding-inline: 16px; }
+  .repeat-dialog .spending-choice { min-width: 0; padding-inline: 4px; }
+  .frequent-options { gap: 6px; }
+  .frequent-options button { flex-basis: 100%; }
+}
+
+@media (max-height: 440px) {
+  .repeat-dialog[open] { display: block; overflow-y: auto; }
+  .repeat-dialog form { display: block; }
+}
+
+.tracking-workspace .transaction-name .spending-value-badge { margin-inline-start: 6px; }

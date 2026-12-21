@@ -46,3 +46,19 @@ Record completion rate, time, mistakes, and participants' explanations. Compare 
 - Frontend production build and ESLint.
 - Existing frontend suite plus calendar-boundary and daily-summary regression tests.
 - Browser checks use an isolated, temporary API with synthetic records, never a real account. Desktop and 390px mobile layouts, combined filters, empty-result recovery, pagination, and expense-mode navigation are checked separately from backend integration.
+
+## Logging another purchase
+
+The product question is whether a student paying for lunch or an employee taking an occasional cab can record a familiar expense without setting a schedule. In [an Indian personal finance discussion](https://www.reddit.com/r/personalfinanceindia/comments/1dvdrnj/), people described forgetting small UPI purchases and concerns about granting SMS access. [Another thread](https://www.reddit.com/r/personalfinanceindia/comments/1okqec6/how_do_you_track_your_expenses_with_minimal_effort/) describes the effort of manual entry and the difficulty of identifying a ride from a person's payment name. These anecdotes suggest a task to test. FinTrack customer adoption and time savings are unmeasured.
+
+| Product pattern | FinTrack decision |
+| --- | --- |
+| [Wallet templates](https://support.budgetbakers.com/hc/en-us/articles/7077050225042-Using-Templates) and [Money Manager bookmarks](https://help.realbyteapps.com/hc/en-us/articles/360042743374-How-to-make-a-bookmark) reuse familiar details. | Show up to three frequent expenses on Overview with the last amount, without requiring setup. |
+| [YNAB duplication](https://support.ynab.com/en_us/how-to-edit-and-delete-transactions-BJG4oS1s) lets people reuse a selected transaction and adjust the date. | Add again opens a draft from a specific expense or income in Transactions. It starts on the user's local day and needs an explicit save. |
+| [Fold recurring suggestions](https://help.fold.money/hc/en-us/articles/22026039651602-What-are-recurring-suggestions-and-how-do-I-use-them) use past transactions to suggest schedules. | FinTrack already has recurring payments. Keep unscheduled repeats separate and skip entries with a recurring schedule or splits. |
+
+The shortcuts use only the signed-in dashboard's existing history in memory. The initial rule counts distinct local days per normalized description within 30 calendar days including today. Two days qualify. Rank by days and break ties by recency. Hide the section if nothing qualifies. The window, minimum and limit are design choices to validate.
+
+Use the latest amount. Fall back to Auto-detect for uncertain, General or conflicting expense categories. Changing the description clears an inherited category. A manual choice takes priority. Personal ratings and the option to remember a category start fresh. The duplicate warning compares the draft with the source day, amount and normalized description only. A second identical purchase can be legitimate.
+
+For a usability check, give participants a synthetic history and ask them to log a changed fare, repeat the same lunch twice in a day, cancel a duplicate, and find an older transaction. Compare time, wrong amounts, category corrections and unintended saves against ordinary entry. Check if they can explain the difference between Add again and recurring payments. Collect feedback with consent and avoid recording private purchase details.
