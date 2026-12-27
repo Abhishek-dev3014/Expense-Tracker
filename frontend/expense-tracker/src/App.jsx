@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react"
 import { Routes, Route, Navigate } from "react-router-dom"
 
+import Landing from "./pages/Landing/Landing"
 import Login from "./pages/Auth/Login"
 import SignUp from "./pages/Auth/SignUp"
 
@@ -26,6 +27,8 @@ const App = () => {
       }
     >
       <Routes>
+        <Route path="/" element={<Landing />} />
+
         {/* Auth */}
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />

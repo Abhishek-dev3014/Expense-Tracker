@@ -12,7 +12,6 @@ import {
   ArrowRight,
   ArrowDownLeft,
   ArrowUpRight,
-  Receipt,
   RefreshCw,
 } from "lucide-react"
 import { useOutletContext, useSearchParams } from "react-router-dom"
@@ -347,7 +346,7 @@ export default function Transactions() {
         </div>
       ) : (
         <div className="empty-state">
-          <Receipt size={28} />
+          <img className="feature-art" src="/illustrations/receipt.webp" alt="" />
           <strong>
             {hasFilters ? "No matching transactions" : "No transactions yet"}
           </strong>

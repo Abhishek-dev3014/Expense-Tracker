@@ -7,6 +7,7 @@ import './index.css'
 import './styles/experience.css'
 import './styles/tracking.css'
 import './styles/loading.css'
+import './styles/welcome.css'
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <BrowserRouter>

@@ -29,7 +29,7 @@ import UpcomingBills from "../../components/dashboard/UpcomingBills"
 import BudgetHealthCard from "../../components/dashboard/BudgetHealthCard"
 import useReducedMotion from "../../hooks/useReducedMotion"
 
-const COLORS = ["#49765a", "#b5a6ca", "#d4ad72", "#a6bc87", "#dba99a"]
+const COLORS = ["#7454ec", "#38bfa3", "#ffac54", "#7fa5ee", "#e58eb3"]
 const ChartTooltip = ({ active, payload, label }) =>
   active && payload?.length ? (
     <div className="chart-tooltip">
@@ -37,7 +37,7 @@ const ChartTooltip = ({ active, payload, label }) =>
       {payload.map((item) => (
         <p
           key={item.dataKey}
-          style={{ color: item.dataKey === "income" ? "#39795a" : "#697d41" }}
+          style={{ color: item.dataKey === "income" ? "#39795a" : "#6041bb" }}
         >
           {item.name}: {formatCurrency(item.value)}
         </p>
@@ -169,7 +169,7 @@ export default function Home() {
               <h2>Spending breakdown</h2>
               <p>This month · Select a category to explore</p>
             </div>
-            <PieChart size={17} color="#738065" />
+            <PieChart size={17} color="var(--accent)" />
           </div>
           {categories.length ? (
             <>
@@ -257,7 +257,7 @@ export default function Home() {
             </>
           ) : (
             <div className="empty-state" style={{ paddingTop: 65 }}>
-              <PieChart size={29} />
+              <img className="feature-art" src="/illustrations/budget.webp" alt="" />
               <strong>No spending this month</strong>
               <p>Your categories will appear with your first expense.</p>
             </div>
@@ -310,7 +310,7 @@ export default function Home() {
                 disabled={expensesOnly || (visibleSeries.expense && !visibleSeries.income)}
                 onClick={() => toggleSeries("expense")}
               >
-                <i className="dot" style={{ background: "#bbcb97" }} />
+                <i className="dot" style={{ background: "#a58afa" }} />
                 Expenses
               </button>
             </div>
@@ -326,20 +326,20 @@ export default function Home() {
                 >
                   <CartesianGrid
                     vertical={false}
-                    stroke="#edf0e7"
+                    stroke="#eeebf7"
                     strokeDasharray="3 4"
                   />
                   <XAxis
                     dataKey="month"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#69765f", fontSize: 12 }}
+                    tick={{ fill: "#65657c", fontSize: 12 }}
                     dy={8}
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#69765f", fontSize: 12 }}
+                    tick={{ fill: "#65657c", fontSize: 12 }}
                     tickFormatter={(v) =>
                       v >= 100000
                         ? `₹${v / 100000}L`
@@ -351,7 +351,7 @@ export default function Home() {
                   />
                   <Tooltip
                     content={<ChartTooltip />}
-                    cursor={{ fill: "#f4f6ee" }}
+                    cursor={{ fill: "#f6f4ff" }}
                   />
                   {!expensesOnly && (
                     <Bar
@@ -371,7 +371,7 @@ export default function Home() {
                     animationDuration={650}
                     name="Expenses"
                     dataKey="expense"
-                    fill="#bbcb97"
+                    fill="#a58afa"
                     radius={[6, 6, 0, 0]}
                     maxBarSize={28}
                   />

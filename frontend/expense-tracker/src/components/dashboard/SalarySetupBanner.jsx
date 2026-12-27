@@ -86,7 +86,7 @@ const SalarySetupBanner = () => {
             <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
               Automation shortcut
             </p>
-            <h3 className="mt-2 font-['Manrope'] text-2xl font-semibold text-stone-800">
+            <h3 className="mt-2 text-2xl font-semibold text-stone-800">
               Add your salary once, automate it every month
             </h3>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-stone-600">

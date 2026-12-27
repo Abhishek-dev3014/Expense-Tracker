@@ -36,7 +36,7 @@ export default function BudgetHealthCard({
             <span
               style={{
                 fontSize: 12,
-                fontFamily: "DM Sans",
+                fontFamily: "var(--font-sans)",
                 letterSpacing: 0,
                 fontWeight: 400,
                 color: "var(--muted)",

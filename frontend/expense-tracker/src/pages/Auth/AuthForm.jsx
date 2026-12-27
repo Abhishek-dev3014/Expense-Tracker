@@ -1,16 +1,10 @@
 import { useEffect, useRef, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import {
-  ArrowRight,
-  Eye,
-  EyeOff,
-  Receipt,
-  ChartNoAxesCombined,
-  Target,
-} from "lucide-react"
+import { ArrowRight, Eye, EyeOff } from "lucide-react"
 import { AUTH_API } from "../../utils/apiPaths"
 import { authenticate } from "../../utils/authRequest"
 import { useAuth } from "../../context/AuthContext"
+import WalletIllustration from "../Landing/WalletIllustration"
 import Brand from "../../components/ui/Brand"
 import { LoadingIndicator } from "../../components/ui/LoadingState"
 export default function AuthForm({ signup = false }) {
@@ -21,7 +15,10 @@ export default function AuthForm({ signup = false }) {
   const [slow, setSlow] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const pending = useRef(null)
-  useEffect(() => () => pending.current?.abort(), [])
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    return () => pending.current?.abort()
+  }, [])
   const submit = async (event) => {
     event.preventDefault()
     if (pending.current) return
@@ -61,52 +58,18 @@ export default function AuthForm({ signup = false }) {
     }
   }
   return (
-    <div className="auth-layout">
-      <section className="auth-story">
-        <Brand />
+    <div className="welcome auth-layout">
+      <aside className="auth-story">
+        <Brand to="/" />
+        <WalletIllustration />
         <div>
-          <div className="eyebrow" style={{ marginBottom: 22 }}>
-            YOUR PERSONAL FINANCE WORKSPACE
-          </div>
-          <h1>
-            Your money.
-            <br />A clearer view.
-          </h1>
-          <p>
-            Track everyday spending, plan your budget, and see your progress.
-            All in one focused workspace.
-          </p>
-          <div className="auth-features">
-            <div>
-              <Receipt size={20} />
-              <span>
-                <strong>Every expense, organised</strong>
-                <small>Keep your daily transactions in one place.</small>
-              </span>
-            </div>
-            <div>
-              <ChartNoAxesCombined size={20} />
-              <span>
-                <strong>Understand your spending</strong>
-                <small>See patterns with clear monthly breakdowns.</small>
-              </span>
-            </div>
-            <div>
-              <Target size={20} />
-              <span>
-                <strong>Plan your next step</strong>
-                <small>Build a budget and track your savings goals.</small>
-              </span>
-            </div>
-          </div>
+          <h2>Your money, <span>made simple.</span></h2>
+          <p>Track your spending, plan your budget, and see your savings grow.</p>
         </div>
-        <small>FinTrack · Personal finance, simplified.</small>
-      </section>
+      </aside>
       <main className="auth-form-wrap">
-        <div style={{ marginBottom: 44 }}>
-          <Brand />
-        </div>
-        <h2>{signup ? "Create your account." : "Welcome back."}</h2>
+        <Brand to="/" />
+        <h1>{signup ? "Create your account" : "Welcome back"}</h1>
         <p>
           {signup
             ? "Start tracking your expenses and planning your finances."
@@ -188,19 +151,18 @@ export default function AuthForm({ signup = false }) {
               </div>
             )}
             <button
-              className="btn btn-primary"
+              className="welcome-btn"
               type="submit"
               disabled={loading}
-              style={{ width: "100%", minHeight: 45, marginTop: 6 }}
             >
               {loading ? <LoadingIndicator>{signup ? "Creating account…" : "Signing in…"}</LoadingIndicator> : signup ? "Create account" : "Sign in"}
               {!loading && <ArrowRight size={15} />}
             </button>
           </fieldset>
         </form>
-        <p style={{ fontSize: 12, textAlign: "center", marginTop: 25 }}>
+        <p className="auth-alternate">
           {signup ? "Already have an account? " : "New to FinTrack? "}
-          <Link className="text-link" to={signup ? "/login" : "/signup"}>
+          <Link to={signup ? "/login" : "/signup"}>
             {signup ? "Sign in" : "Create an account"}
           </Link>
         </p>

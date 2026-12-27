@@ -1,6 +1,13 @@
 # FinTrack UI
 
-The interface uses a navy navigation rail and balance card, cool off-white workspace, white data surfaces, and cobalt primary actions. Inter provides one consistent typeface across headings, controls, and financial figures. Teal identifies income, amber identifies spending, and errors retain a distinct red. Financial values use tabular numerals. Body and metadata sizes have been increased for readability, with 44 px primary controls and 16 px form inputs on small screens.
+FinTrack uses ink text, violet actions, pale lavender surfaces, and white data panels. DM Sans and Manrope are bundled locally as variable fonts. Teal and amber indicate income and expenses. Financial values use tabular numerals.
+
+## Public pages
+
+- The homepage at `/` links to sign-in and signup. Visitors with an existing session can open the dashboard directly.
+- Each card in `#features` opens the matching example in `#how-it-works`. All figures in the hero and walkthrough are illustrative. Walkthrough state lives in the component, resets on unmount, and never reaches the API or browser storage.
+- The short animations settle automatically. The system preference for reduced motion disables animations, transitions, and smooth scrolling.
+- Landing components are in `src/pages/Landing`, styles are in `src/styles/welcome.css`, and transparent WebP images are in `public/illustrations`. The sign-in and signup screens reuse the wallet illustration.
 
 ## Reference patterns
 
@@ -21,7 +28,7 @@ Reviewed October 10, 2026. These references informed the hierarchy and use of co
 - Transactions update after saves without reloading the entire application. Search resets pagination and safely encodes query text. CSV export explicitly applies to the visible page.
 - Mobile transaction rows keep amounts visible and move the category/date into a subtitle. Navigation becomes a keyboard-accessible drawer below 1024 px.
 - Use actual empty states instead of illustrative data in the product. API errors are distinct from an empty account.
-- Sign-in and sign-up share the navy/cobalt palette, practical feature descriptions, and an accessible show/hide password control.
+- Sign-in and sign-up share the violet palette, practical feature descriptions, and an accessible show/hide password control.
 - Analytics labels distinguish all recorded spending from monthly figures; the previous average across weekday groups is no longer presented as a daily average.
 - Colour tokens and layout styles live in `src/index.css`; the reusable brand is in `src/components/ui/Brand.jsx`.
 
@@ -36,7 +43,7 @@ npm run lint
 npm test
 ```
 
-The finance tests cover monthly filtering, year boundaries, transaction types, category grouping, empty accounts, and expense filtering before pagination. Desktop and mobile browser checks were performed with mocked API responses, including all dashboard routes, transaction creation and failed-save recovery, modal keyboard navigation, search, pagination, CSV download, and empty/error states. Expenses-only checks cover view switching, saved preferences, account isolation, expense creation and refresh, income-only empty states, and widths from 320 to 1440 px. Production database connectivity and live authentication were not exercised by those browser checks. No sample transactions are included in application code.
+The finance tests cover monthly filtering, year boundaries, transaction types, category grouping, empty accounts, and expense filtering before pagination. Desktop and mobile browser checks were performed with mocked API responses, including all dashboard routes, transaction creation and failed-save recovery, modal keyboard navigation, search, pagination, CSV download, and empty/error states. Expenses-only checks cover view switching, saved preferences, account isolation, expense creation and refresh, income-only empty states, and widths from 320 to 1440 px. Production database connectivity and live authentication were not exercised by those browser checks. The signed-in workspace only displays data returned by the API.
 
 ## October 10 refresh validation
 

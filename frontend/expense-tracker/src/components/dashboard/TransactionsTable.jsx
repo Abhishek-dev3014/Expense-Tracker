@@ -7,7 +7,6 @@ import {
   ArrowUpRight,
   ArrowDownLeft,
   ShoppingBag,
-  Receipt,
   Coffee,
   Car,
   House,
@@ -53,7 +52,7 @@ export default function TransactionsTable({
       {shortcuts}
       {transactions.length === 0 ? (
         <div className="empty-state">
-          <Receipt size={27} />
+          <img className="feature-art" src="/illustrations/receipt.webp" alt="" />
           <strong>A fresh start for your finances</strong>
           <p>
             {expensesOnly

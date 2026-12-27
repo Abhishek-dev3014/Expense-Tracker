@@ -14,36 +14,36 @@
 .overview-home .spending-ring { width: 80px; height: 80px; }
 .overview-home .category-list { padding-bottom: 16px; }
 .overview-home .category-row { padding-block: 10px; }
-.spending-context { display: flex; gap: 14px; align-items: center; padding: 16px 20px; background: #edf2e6; border: 1px solid #dfe7d5; border-radius: 16px; }
-.context-icon { display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: 12px; background: white; color: #346348; }
+.spending-context { display: flex; gap: 14px; align-items: center; padding: 16px 20px; background: var(--accent-soft); border: 1px solid var(--line); border-radius: 16px; }
+.context-icon { display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: 12px; background: white; color: var(--accent); }
 .spending-context > div { flex: 1; min-width: 0; }
 .spending-context strong { font-size: 13px; font-weight: 650; }
-.spending-context p { font-size: 12px; color: #52654d; margin: 4px 0 0; line-height: 1.6; }
+.spending-context p { font-size: 12px; color: var(--muted); margin: 4px 0 0; line-height: 1.6; }
 .spending-context .text-link { flex-shrink: 0; min-height: 36px; }
 .empty-action { margin: 18px auto 0; }
 .transaction-ledger .ledger-heading { padding: 24px 24px 18px; }
 .ledger-description { font-size: 13px; color: var(--muted); margin: 6px 0 0; line-height: 1.6; }
 .transaction-ledger .transaction-toolbar { padding: 0 24px 18px; gap: 16px; }
-.transaction-ledger .transaction-search { width: min(440px, 100%); max-width: none; flex: 1; min-height: 44px; background: #fafbf8; box-shadow: none; }
+.transaction-ledger .transaction-search { width: min(440px, 100%); max-width: none; flex: 1; min-height: 44px; background: var(--bg); box-shadow: none; }
 .transaction-ledger .transaction-toolbar .btn { min-height: 42px; box-shadow: none; }
 .ledger-filters { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 0 24px 20px; }
-.type-filter { display: flex; border-radius: 11px; background: #f0f3eb; padding: 4px; gap: 3px; }
-.type-filter button { padding: 10px 14px; min-height: 40px; border: 0; border-radius: 8px; color: #52614e; font-size: 12px; cursor: pointer; white-space: nowrap; }
-.type-filter button[aria-pressed="true"] { color: #244f38; background: white; box-shadow: 0 1px 5px #203d2914; font-weight: 650; }
+.type-filter { display: flex; border-radius: 11px; background: var(--bg); padding: 4px; gap: 3px; }
+.type-filter button { padding: 10px 14px; min-height: 40px; border: 0; border-radius: 8px; color: var(--muted); font-size: 12px; cursor: pointer; white-space: nowrap; }
+.type-filter button[aria-pressed="true"] { color: var(--accent); background: white; box-shadow: 0 1px 5px #203d2914; font-weight: 650; }
 .ledger-selects { display: flex; gap: 12px; }
-.ledger-selects label { display: flex; flex-direction: column; gap: 6px; font-size: 11px; font-weight: 600; color: #52614e; }
-.ledger-selects select { min-height: 42px; max-width: 210px; border: 1px solid #dce4d5; border-radius: 10px; background: white; color: #263b2f; padding: 8px 28px 8px 12px; font: inherit; font-size: 12px; cursor: pointer; }
-.ledger-results { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 24px; border-top: 1px solid #edf0e8; font-size: 12px; color: #5c6b57; }
+.ledger-selects label { display: flex; flex-direction: column; gap: 6px; font-size: 11px; font-weight: 600; color: var(--muted); }
+.ledger-selects select { min-height: 42px; max-width: 210px; border: 1px solid var(--line); border-radius: 10px; background: white; color: var(--text); padding: 8px 28px 8px 12px; font: inherit; font-size: 12px; cursor: pointer; }
+.ledger-results { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 24px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
 .ledger-results span span { padding: 0 6px; }
 .filter-notice { padding: 0 24px 12px; font-size: 12px; color: #765622; }
 .transaction-ledger .activity-table td { padding-block: 12px; }
-.transaction-ledger .activity-table .ledger-date-group th { background: #f5f7f1; color: #54664b; text-transform: none; letter-spacing: 0; font-size: 12px; padding: 9px 24px; font-weight: 650; }
+.transaction-ledger .activity-table .ledger-date-group th { background: var(--bg); color: var(--muted); text-transform: none; letter-spacing: 0; font-size: 12px; padding: 9px 24px; font-weight: 650; }
 .transaction-ledger .activity-table thead th { background: white; padding-block: 12px; }
 .transaction-ledger .activity-table .amount { font-variant-numeric: tabular-nums; }
 .transaction-ledger .icon-button { min-width: 36px; min-height: 36px; }
 .transaction-ledger .transaction-edit { margin-right: 4px; }
 .transaction-ledger .icon-button:last-child:hover { color: #93412f; }
-.tracking-workspace button:focus-visible, .tracking-workspace select:focus-visible, .tracking-workspace a:focus-visible { outline: 3px solid #54845c; outline-offset: 3px; }
+.tracking-workspace button:focus-visible, .tracking-workspace select:focus-visible, .tracking-workspace a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 @media (max-width: 1199px) {
   .ledger-filters { align-items: start; }
   .spending-context { flex-wrap: wrap; }
@@ -100,20 +100,20 @@
   flex-wrap: wrap;
 }
 .frequent-heading h3 { font-size: 13px; font-weight: 650; }
-.frequent-heading span { color: #586b60; font-size: 12px; }
+.frequent-heading span { color: var(--muted); font-size: 12px; }
 .frequent-options { flex-wrap: wrap; }
 .frequent-options button {
   flex: 1 1 140px;
   min-width: 0;
   min-height: 46px;
   padding: 10px 12px;
-  background: #f3f7ed;
-  border: 1px solid #dce7d3;
+  background: var(--bg);
+  border: 1px solid var(--line);
   border-radius: 12px;
   color: var(--accent);
   font-size: 13px;
 }
-.frequent-options button:hover { background: #e8f1dc; border-color: #a8bf94; }
+.frequent-options button:hover { background: var(--accent-soft); border-color: #a8bf94; }
 .frequent-options button span {
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom"
 import { ChartNoAxesCombined } from "lucide-react"
-const Brand = () => (
-  <Link to="/dashboard" className="brand">
+const Brand = ({ to = "/dashboard" }) => (
+  <Link to={to} className="brand" aria-label="FinTrack home">
     <span className="brand-mark">
       <ChartNoAxesCombined size={21} strokeWidth={2.4} />
     </span>

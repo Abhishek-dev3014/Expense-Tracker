@@ -5,13 +5,11 @@ import LoadingState from "../../components/ui/LoadingState"
 import GoalDialog from "../../components/dashboard/GoalDialog"
 import toast from "react-hot-toast"
 import {
-  Flag,
   Plus,
   Trash2,
   Target,
   TrendingUp,
   Calendar,
-  ChevronRight,
   Trophy,
   Wallet
 } from "lucide-react"
@@ -98,8 +96,8 @@ const Goals = () => {
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-         <div className="p-8 rounded-xl bg-white backdrop-blur-xl border border-stone-200 group hover:border-emerald-200 transition-all">
+      <div className="goal-summary grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-6">
+         <div className="col-span-2 md:col-span-1 p-8 rounded-xl bg-white backdrop-blur-xl border border-stone-200 group hover:border-emerald-200 transition-all">
             <div className="flex items-center gap-4 mb-4">
                <div className="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-800">
                   <TrendingUp size={24} />
@@ -135,13 +133,11 @@ const Goals = () => {
         {loading ? (
           <div className="col-span-full"><LoadingState variant="cards" cards={2} label="Updating your savings goals…" /></div>
         ) : goals.length === 0 ? (
-          <div className="col-span-full p-24 text-center rounded-xl bg-white border-2 border-dashed border-stone-200">
-            <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-6">
-              <Flag size={32} className="text-stone-500" />
-            </div>
-            <h3 className="text-2xl font-bold text-stone-800">No active goals</h3>
-            <p className="text-stone-600 mt-2 max-w-sm mx-auto italic">
-              "A goal without a plan is just a wish." Start planning your next big purchase today.
+          <div className="col-span-full px-6 py-10 text-center rounded-xl bg-white border border-dashed border-stone-200">
+            <img className="feature-art" src="/illustrations/goal.webp" alt="" />
+            <h3 className="text-2xl font-bold text-stone-800">No savings goals yet</h3>
+            <p className="text-stone-600 mt-2 max-w-sm mx-auto">
+              Create a goal, set a target amount, and record each contribution here.
             </p>
           </div>
         ) : (
@@ -150,14 +146,11 @@ const Goals = () => {
             return (
               <div
                 key={goal._id}
-                className="group relative p-8 rounded-xl bg-white hover:bg-white backdrop-blur-md border border-stone-200 transition-all duration-500 overflow-hidden"
+                className="group relative p-5 sm:p-8 rounded-xl bg-white hover:bg-white backdrop-blur-md border border-stone-200 transition-all duration-500 overflow-hidden"
               >
-                {/* Background Accent */}
-                <div className={`absolute top-0 right-0 w-32 h-32 hidden -mr-16 -mt-16 transition-all duration-500 ${goal.status === 'completed' ? 'bg-emerald-50' : 'bg-emerald-50'}`} />
-
-                <div className="relative flex justify-between items-start mb-10">
+                <div className="relative flex justify-between items-start mb-6">
                   <div>
-                    <div className="flex items-center gap-3 mb-2">
+                    <div className="flex flex-wrap items-center gap-3 mb-2">
                        <span className="px-3 py-1 rounded-full bg-white text-xs font-bold text-stone-600 uppercase tracking-wide">{goal.category}</span>
                        {goal.status === 'completed' && (
                          <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold uppercase tracking-wide flex items-center gap-1">
@@ -168,6 +161,7 @@ const Goals = () => {
                     <h3 className="text-2xl font-bold text-stone-800 group-hover:text-emerald-800 transition-colors">{goal.name}</h3>
                   </div>
                   <button
+                    aria-label={`Delete ${goal.name}`}
                     onClick={() => handleDelete(goal._id)}
                     className="p-3 rounded-lg bg-white text-stone-500 hover:text-rose-700 hover:bg-rose-500/10 transition-all"
                   >
@@ -188,14 +182,14 @@ const Goals = () => {
                   </div>
 
                   {/* Progress Bar */}
-                  <div className="relative h-4 w-full bg-white rounded-full overflow-hidden border border-stone-200">
+                  <div className="h-3 w-full bg-stone-100 rounded-full overflow-hidden" role="progressbar" aria-label={goal.name} aria-valuenow={percentage}>
                     <div
-                      className={`h-full transition-all duration-1000 ease-out rounded-full ${goal.status === 'completed' ? 'bg-stone-100   shadow-sm' : 'bg-stone-100  '}`}
+                      className={`progress-fill ${goal.status === "completed" ? "bg-emerald-500" : "bg-indigo-600"}`}
                       style={{ width: `${percentage}%` }}
                     />
                   </div>
 
-                  <div className="flex items-center justify-between gap-4 pt-4">
+                  <div className="flex flex-wrap items-center justify-between gap-4 pt-4">
                      <div className="flex items-center gap-2 text-sm text-stone-600">
                         <Calendar size={14} />
                         <span>Deadline: {goal.deadline ? new Date(goal.deadline).toLocaleDateString() : 'N/A'}</span>

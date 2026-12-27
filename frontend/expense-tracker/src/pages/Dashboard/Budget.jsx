@@ -4,7 +4,6 @@ import { BASE_URL } from "../../utils/apiPaths"
 import { useAuth } from "../../context/AuthContext"
 import LoadingState, { LoadingIndicator } from "../../components/ui/LoadingState"
 import {
-  Target,
   Wallet,
   TrendingDown,
   PlusCircle,
@@ -70,7 +69,7 @@ const Budget = () => {
   const getStatusColor = () => {
     if (percentage > 90) return "bg-rose-500"
     if (percentage > 70) return "bg-amber-500"
-    return "bg-emerald-100"
+    return "bg-emerald-500"
   }
 
   const getStatusText = () => {
@@ -93,52 +92,42 @@ const Budget = () => {
     <div className="feature-page max-w-7xl mx-auto space-y-6 animate-in fade-in duration-700">
       {error && <p className="form-error" role="alert">{error}</p>}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8">
 
         {/* Left Column: Metrics & Progress */}
-        <div className="lg:col-span-8 space-y-8">
+        <div className="contents lg:block lg:col-span-8 lg:space-y-8">
 
           {/* Main Budget Card */}
           {data?.budget ? (
-            <div className="p-8 rounded-xl bg-white backdrop-blur-xl border border-stone-200 relative overflow-hidden group">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-50 rounded-full hidden -mr-16 -mt-16 transition-all group-hover:bg-emerald-50" />
-
-              <div className="flex items-center justify-between mb-8">
+            <div className="p-5 sm:p-8 rounded-xl bg-white backdrop-blur-xl border border-stone-200 relative overflow-hidden group">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
                 <div className="flex items-center gap-3">
-                  <div className="p-3 bg-white rounded-lg border border-stone-200">
-                    <Target className="text-emerald-800" size={24} />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-bold text-stone-800">Monthly Budget</h3>
-                    <p className="text-sm text-stone-600">Current active plan</p>
-                  </div>
+                  <img className="feature-art feature-art-small" src="/illustrations/budget.webp" alt="" />
+                  <h3 className="text-xl font-bold text-stone-800">Monthly budget</h3>
                 </div>
-                <div className="text-right">
-                  <p className="text-xs text-stone-500 uppercase font-medium">Status</p>
-                  <div className="flex items-center gap-2 mt-1">
-                    {getStatusIcon()}
-                    <span className={`text-sm font-bold uppercase tracking-wider ${percentage > 90 ? 'text-rose-700' : percentage > 70 ? 'text-amber-700' : 'text-emerald-800'}`}>
-                      {getStatusText()}
-                    </span>
-                  </div>
+                <div className="flex items-center gap-2">
+                  {getStatusIcon()}
+                  <span className={`text-sm font-semibold ${percentage > 90 ? 'text-rose-700' : percentage > 70 ? 'text-amber-700' : 'text-emerald-800'}`}>
+                    {getStatusText()}
+                  </span>
                 </div>
               </div>
 
               <div className="space-y-6">
                 <div>
                   <div className="flex justify-between items-end mb-3">
-                    <span className="text-sm text-stone-600 font-medium">Usage Progress</span>
+                    <span className="text-sm text-stone-600 font-medium">Budget used</span>
                     <span className="text-2xl font-bold text-stone-800 tabular-nums">{percentage.toFixed(1)}%</span>
                   </div>
-                  <div className="w-full bg-white border border-stone-200 rounded-full h-4 relative overflow-hidden p-0.5">
+                  <div className="w-full bg-stone-100 rounded-full h-3 overflow-hidden" role="progressbar" aria-label="Budget used" aria-valuenow={Math.min(percentage, 100)} aria-valuetext={`${percentage.toFixed(1)}%`}>
                     <div
-                      className={`${getStatusColor()} h-full rounded-full transition-all duration-1000 ease-out shadow-sm`}
+                      className={`${getStatusColor()} progress-fill`}
                       style={{ width: `${Math.min(percentage, 100)}%` }}
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-6 pt-4 border-t border-stone-200">
+                <div className="grid sm:grid-cols-3 gap-3 pt-4 border-t border-stone-200 [&>div]:flex [&>div]:items-center [&>div]:justify-between sm:[&>div]:block">
                   <div>
                     <p className="text-xs text-stone-500 uppercase font-bold tracking-wide mb-1">Limit</p>
                     <p className="text-xl font-bold text-stone-800 tabular-nums">₹{data.budget.monthlyLimit.toLocaleString()}</p>
@@ -157,17 +146,15 @@ const Budget = () => {
               </div>
             </div>
           ) : (
-            <div className="p-12 rounded-xl bg-white backdrop-blur-xl border border-stone-200 border-dashed flex flex-col items-center justify-center text-center">
-              <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-6">
-                <Target className="text-stone-500" size={32} />
-              </div>
+            <div className="p-6 sm:p-12 rounded-xl bg-white backdrop-blur-xl border border-stone-200 border-dashed flex flex-col items-center justify-center text-center">
+              <img className="feature-art" src="/illustrations/budget.webp" alt="" />
               <h3 className="text-xl font-bold text-stone-800 mb-2">No active budget set</h3>
-              <p className="text-stone-600 max-w-sm">Set your first monthly spending limit to start tracking your financial goals more effectively.</p>
+              <p className="text-stone-600 max-w-sm">Choose a limit for this month to start tracking your spending.</p>
             </div>
           )}
 
           {/* Tips Section */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="order-last grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="p-6 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-4">
               <div className="p-2 bg-emerald-50 rounded-xl">
                 <TrendingDown className="text-emerald-800" size={20} />
@@ -192,24 +179,25 @@ const Budget = () => {
 
         {/* Right Column: Settings */}
         <div className="lg:col-span-4 lg:sticky lg:top-8 h-fit">
-          <div className="p-8 rounded-xl bg-white border border-stone-200 shadow-sm relative overflow-hidden">
+          <div className="p-5 sm:p-8 rounded-xl bg-white border border-stone-200 shadow-sm relative overflow-hidden">
             <div className="flex items-center gap-2 mb-6">
               <PlusCircle className="text-emerald-800" size={20} />
-              <h3 className="text-lg font-semibold text-stone-800">Adjust Budget</h3>
+              <h3 className="text-lg font-semibold text-stone-800">Adjust budget</h3>
             </div>
 
             <p className="text-sm text-stone-600 mb-8 leading-relaxed">
-              Define your monthly spending ceiling. We will alert you when you approach this limit.
+              Set your monthly limit to see how much you have left to spend.
             </p>
 
             <div className="space-y-6">
               <div>
-                <label className="text-xs text-stone-500 uppercase font-bold tracking-wide block mb-2 px-1">Monthly Limit (₹)</label>
+                <label htmlFor="monthly-limit" className="text-sm text-stone-600 font-semibold block mb-2">Monthly limit (₹)</label>
                 <div className="relative">
                   <div className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-500">
                     <IndianRupee size={16} />
                   </div>
                   <input
+                    id="monthly-limit"
                     type="number"
                     value={monthlyLimit}
                     disabled={saving}
@@ -224,9 +212,9 @@ const Budget = () => {
                 onClick={saveBudget}
                 disabled={!monthlyLimit || monthlyLimit <= 0 || saving}
                 aria-busy={saving}
-                className="w-full py-4 bg-emerald-100 hover:bg-emerald-100 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg text-stone-800 font-bold transition-all shadow-sm shadow-indigo-500/20 flex items-center justify-center gap-2 btn-primary"
+                className="btn btn-primary w-full justify-center"
               >
-                {saving ? <LoadingIndicator>Saving budget…</LoadingIndicator> : "Set New Budget"}
+                {saving ? <LoadingIndicator>Saving budget…</LoadingIndicator> : "Set new budget"}
               </button>
             </div>
 
