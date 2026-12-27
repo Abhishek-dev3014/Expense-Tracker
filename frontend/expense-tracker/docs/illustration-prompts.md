@@ -1,8 +1,15 @@
 # FinTrack artwork
 
-The built-in image generation tool created four original illustrations. The public assets are [the alpine lake](../public/illustrations/hero.webp), [expense tracking](../public/illustrations/expenses.webp), [budgets](../public/illustrations/budgets.webp), and [savings](../public/illustrations/savings.webp). The lake uses the original dimensions. Each feature image is 960 × 480. The WebP files total about 353 KiB. The chart, figures, logo and controls are separate from the artwork.
+The built-in image generation tool created five original illustrations. The public assets are [the finance hero](../public/illustrations/finance-hero.webp), [the alpine lake for account screens](../public/illustrations/hero.webp), [expense tracking](../public/illustrations/expenses.webp), [budgets](../public/illustrations/budgets.webp), and [savings](../public/illustrations/savings.webp). Both panoramas retain their original dimensions. Each feature image is 960 × 480. The WebP files total about 547 KiB. The chart, figures, logo and controls are separate from the artwork.
 
 ## Generation prompts
+
+### finance-hero.webp
+
+```text
+Illustration for the full-bleed background of a premium Indian personal finance web app. An ultra-wide panoramic editorial art print in 2.25:1 aspect ratio. Artwork only, no interface. A sunlit city waterfront meets the theme of growing money. Calm and sophisticated, precise hand-painted layered shapes with fine screenprinted grain, like a modern vintage travel poster. An airy gradient of pale aqua blue to very light luminous mint and warm cream from top to horizon fills the upper three quarters. Very few delicate streaks of white cloud only along far edges. The entire upper two-thirds especially the left side is clean bright open almost empty sky for overlaying dark typography later.
+At BOTTOM RIGHT, strongly foregrounded on a low ivory marble ledge, an elegant still life of several short stacks of golden coins with attractively ridged edges, one large gleaming gold coin leaning against them, its face featuring one distinct correctly shaped embossed Indian rupee symbol ₹. A small fresh green sapling with two leaves grows from the tallest stack. Keep this group near the RIGHT EDGE of the artwork in the lower right corner, between 78% and 98% across, under 35% of the total image height, so that objects will be visible underneath text we will later add. Place the rupee coin low, center of coin at x=87%, y=86% of canvas. A few glossy emerald leaves behind the coins at the extreme right. In the lower distance, a very atmospheric elegant financial district of glass towers in muted turquoise and pale teal, silhouetted along a shimmering sunlit bay with a fine cable-stayed bridge inspired by Mumbai, horizon very low near bottom 15%, towers clustered just left of center. At the bottom left corner, just a couple low stacks of gleaming gold coins on that same ledge, framed at extreme left edge by artfully cropped sweeping dark green foliage. The richest details and contrast in the bottom fifth only. Very restrained, polished, natural and inviting. Ensure one beautiful unified scenic composition. No hills, no mountains, no people, no words, no numbers, no lettering except the single ₹, no more symbols, no arrows, no charts, no screens, no watermark, no borders.
+```
 
 ### hero.webp
 

@@ -24,7 +24,7 @@ I chose ten personal finance sites with comparable expense or budgeting tools. I
 1. **Give every action a consistent role.** Use dark pine for text and deep green for the main action. Keep most financial panels white. Reserve the warmer tones for expenses and use words and arrow directions alongside the colors.
 2. **Show the product in the hero.** Label the example balance, let visitors switch between 7 and 30 days, and let them inspect individual balances using a pointer, touch or the keyboard. Keep the figures and controls in the page so they can resize independently of the art.
 3. **Connect the examples.** A sample purchase changes spending, the latest balance and the remaining budget. Adding to the travel fund updates the progress in the hero. Keep all sample data in React state, separate from account data, browser storage and API calls.
-4. **Carry the design into the app.** Use the same artwork on account screens and in empty states. Load the dashboard code on demand. Match the overview placeholders to the final grid, keep real data visible during an overview refresh and show a retry action if goals fail to load.
+4. **Carry the design into the app.** Keep the lake illustration on account screens and use the feature artwork in empty states. Load the dashboard code on demand. Match the overview placeholders to the final grid, keep real data visible during an overview refresh and show a retry action if goals fail to load.
 5. **Check the complete path.** Verify narrow screens, keyboard focus, reduced motion, loading and failed requests in addition to the initial view.
 
 ## Palette and typography
@@ -41,11 +41,13 @@ I chose ten personal finance sites with comparable expense or budgeting tools. I
 
 DM Sans is the primary interface typeface. Newsreader italic adds emphasis to public headings. Manrope remains on workspace headings and key figures. All three are served locally. Financial figures use Indian currency formatting.
 
-The shared colors live in [index.css](../src/index.css), the public layout in [welcome.css](../src/styles/welcome.css), and request feedback in [loading.css](../src/styles/loading.css). The [illustration notes](illustration-prompts.md) include all four files and their generation prompts.
+The shared colors live in [index.css](../src/index.css), the public layout in [welcome.css](../src/styles/welcome.css), and request feedback in [loading.css](../src/styles/loading.css). The [illustration notes](illustration-prompts.md) include all five files and their generation prompts.
 
 ## Public pages
 
 - The homepage at `/` links to sign-in and signup. Visitors with an existing session can open the dashboard directly.
+- The landing illustration frames the sample balance with rupee coins and a sprout. The mobile layout keeps the right side of the scene below the chart.
+- The floating navigation highlights the current section. It becomes more opaque on scroll and uses a solid background when visitors prefer reduced transparency or the browser lacks background blur.
 - Each card in `#features` opens the matching example in `#how-it-works`. The sample resets when the visitor leaves the page.
 - The short animations settle automatically. The system preference for reduced motion disables animations, transitions and smooth scrolling.
 - The landing components and sample calculations are in `src/pages/Landing`. The artwork is in `public/illustrations`.

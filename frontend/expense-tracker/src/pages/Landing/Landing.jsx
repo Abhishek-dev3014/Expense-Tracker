@@ -47,6 +47,8 @@ function Navigation({ signedIn }) {
 
   useEffect(() => {
     if (!open) return
+    const mobile = window.matchMedia("(max-width: 820px)")
+    const closeMenu = () => setOpen(false)
     const dismiss = (event) => {
       if (!header.current.contains(event.target)) setOpen(false)
     }
@@ -56,10 +58,12 @@ function Navigation({ signedIn }) {
         toggle.current.focus()
       }
     }
+    mobile.addEventListener("change", closeMenu)
     document.addEventListener("pointerdown", dismiss)
     document.addEventListener("focusin", dismiss)
     document.addEventListener("keydown", escape)
     return () => {
+      mobile.removeEventListener("change", closeMenu)
       document.removeEventListener("pointerdown", dismiss)
       document.removeEventListener("focusin", dismiss)
       document.removeEventListener("keydown", escape)
@@ -120,7 +124,7 @@ export default function Landing() {
       <Navigation signedIn={Boolean(token)} />
       <main id="overview">
         <section className="welcome-hero" aria-labelledby="hero-heading">
-          <img className="hero-landscape" src="/illustrations/hero.webp" alt="" width="1860" height="846" fetchPriority="high" />
+          <img className="finance-landscape" src="/illustrations/finance-hero.webp" alt="" width="1881" height="836" fetchPriority="high" />
           <div className="welcome-width hero-row">
             <div className="hero-copy">
               <h1 id="hero-heading">Your money,<br /><em>made simple.</em></h1>
