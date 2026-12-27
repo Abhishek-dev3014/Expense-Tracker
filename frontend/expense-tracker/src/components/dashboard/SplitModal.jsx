@@ -116,7 +116,7 @@ const SplitModal = ({ isOpen, onClose, transaction, onRefresh }) => {
                   <input
                     type="text"
                     placeholder="Friend's Name"
-                    className="w-full px-4 py-3 rounded-xl bg-white border border-stone-200 text-stone-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all text-sm"
+                    className="w-full px-4 py-3 rounded-xl bg-white border border-stone-200 text-stone-800 focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all text-sm"
                     value={split.name}
                     onChange={(e) => updatePerson(index, "name", e.target.value)}
                   />
@@ -125,7 +125,7 @@ const SplitModal = ({ isOpen, onClose, transaction, onRefresh }) => {
                   <input
                     type="number"
                     placeholder="₹ 0"
-                    className="w-full px-4 py-3 rounded-xl bg-white border border-stone-200 text-stone-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all font-bold text-sm"
+                    className="w-full px-4 py-3 rounded-xl bg-white border border-stone-200 text-stone-800 focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all font-bold text-sm"
                     value={split.amount}
                     onChange={(e) => updatePerson(index, "amount", e.target.value)}
                   />
@@ -143,7 +143,7 @@ const SplitModal = ({ isOpen, onClose, transaction, onRefresh }) => {
                   <input
                     type="email"
                     placeholder="Registered Email Address"
-                    className="w-full px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 placeholder:text-emerald-800/30 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all text-xs"
+                    className="w-full px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 placeholder:text-emerald-800/30 focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all text-xs"
                     value={split.email || ""}
                     onChange={(e) => updatePerson(index, "email", e.target.value)}
                   />
@@ -170,7 +170,7 @@ const SplitModal = ({ isOpen, onClose, transaction, onRefresh }) => {
           <button
             disabled={loading || splits.some(s => !s.name || !s.amount || (isSocial && !s.email))}
             onClick={handleSave}
-            className="flex-1 py-4 rounded-lg bg-emerald-100 text-stone-800 font-semibold uppercase tracking-wide text-xs hover:bg-emerald-100 shadow-sm shadow-indigo-500/20 transition-all active:scale-95 disabled:opacity-40"
+            className="flex-1 py-4 rounded-lg bg-emerald-100 text-stone-800 font-semibold uppercase tracking-wide text-xs hover:bg-emerald-100 shadow-sm shadow-brand-500/20 transition-all active:scale-95 disabled:opacity-40"
           >
             {loading ? <LoadingIndicator>Saving shared expense…</LoadingIndicator> : isSocial ? "SEND REQUESTS" : "SAVE SPLITS"}
           </button>

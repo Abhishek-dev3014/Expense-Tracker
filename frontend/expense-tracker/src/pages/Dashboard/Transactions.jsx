@@ -346,7 +346,7 @@ export default function Transactions() {
         </div>
       ) : (
         <div className="empty-state">
-          <img className="feature-art" src="/illustrations/receipt.webp" alt="" />
+          <img className="feature-art" src="/illustrations/expenses.webp" alt="" />
           <strong>
             {hasFilters ? "No matching transactions" : "No transactions yet"}
           </strong>

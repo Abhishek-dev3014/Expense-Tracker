@@ -1,27 +1,64 @@
 /* Loading is tied to request state. The sweep is indeterminate, never a fake percentage. */
 .loading-state { width: 100%; min-width: 0; }
-.app-loading { min-height: 100dvh; padding: clamp(24px, 6vw, 80px); max-width: 1400px; margin: 0 auto; }
-.loading-state-caption { display: flex; align-items: center; gap: 13px; min-height: 74px; margin: 0 0 16px; }
-.loading-state-label { color: var(--muted); font-size: 13px; font-weight: 500; line-height: 1.6; }
-.finance-loader { display: inline-flex; flex: 0 0 66px; width: 66px; height: 66px; border: 1px solid #dce6d4; border-radius: 20px; background: linear-gradient(145deg, #fff, #edf4e5); box-shadow: 0 6px 18px #294c3610; }
-.finance-loader svg { width: 100%; height: 100%; overflow: visible; }
-.finance-loader-sheet { fill: #fff; stroke: #b2c4a7; stroke-width: 1.4; }
-.finance-loader-rule, .finance-loader-baseline { stroke: #b2c4a7; stroke-width: 2; stroke-linecap: round; }
-.finance-loader-bars rect { fill: #537e50; transform-box: fill-box; transform-origin: center bottom; animation: finance-bar-breathe 1.8s ease-in-out infinite; }
-.finance-loader-bars rect:nth-child(2) { animation-delay: .16s; fill: #799961; }
-.finance-loader-bars rect:nth-child(3) { animation-delay: .32s; fill: #a8bc83; }
-.finance-loader-coin { animation: finance-coin-float 2.4s ease-in-out infinite; }
-.finance-loader-coin circle { fill: #e6edc8; stroke: #a5b57c; stroke-width: 1.4; }
-.finance-loader-coin path { stroke: #617b42; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.loading-caption-track { position: relative; width: 86px; height: 3px; margin-left: auto; flex-shrink: 0; overflow: hidden; border-radius: 10px; background: #e5ecdd; }
-.loading-caption-track::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #799961; animation: finance-track-sweep 1.8s ease-in-out infinite; }
+.loading-state-caption {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 56px;
+  margin-bottom: 16px;
+}
+.loading-state-label { color: var(--muted); font-size: 14px; font-weight: 550; }
+.finance-loader { flex: none; padding: 8px; background: var(--surface); border-radius: 14px; }
+.loading-caption-track {
+  position: relative;
+  width: 96px;
+  height: 4px;
+  margin-left: auto;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #cfe6db;
+}
+.loading-caption-track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--chart-income);
+  animation: finance-track-sweep 1.65s ease-in-out infinite;
+}
+
+.loading-state-launch {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  background: linear-gradient(#e0f4fc, #fffefa);
+}
+.loading-state-launch .loading-state-caption { flex-direction: column; animation: surface-enter .3s .12s backwards; }
+.loading-state-launch .finance-loader { width: 64px; height: 64px; padding: 12px; border-radius: 20px; box-shadow: var(--depth-card); }
+.loading-state-launch .loading-caption-track { width: 140px; margin-inline: auto; }
+
+/* Match the overview grid. The loading message occupies the spending summary's space. */
+.loading-state-overview { display: grid; gap: 20px; }
+.loading-state-overview .loading-layout { display: contents; }
+.loading-state-overview .loading-state-caption {
+  grid-row: 2;
+  margin: 0;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  background: var(--accent-soft);
+  border-radius: 16px;
+  min-height: 81px;
+}
+.loading-state-overview .loading-card { min-height: clamp(170px, 13vw, 187px); }
+.loading-state-overview .loading-columns { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
 .loading-layout { display: grid; gap: 20px; }
-.loading-card-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.loading-card-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .loading-card-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .loading-card-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .loading-card { padding: 22px; min-height: 157px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
 .loading-card-heading { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; }
-.loading-skeleton { position: relative; display: block; flex-shrink: 0; overflow: hidden; border-radius: 6px; background: #eaf0e3; }
+.loading-skeleton { position: relative; display: block; flex-shrink: 0; overflow: hidden; border-radius: 6px; background: #e6eeeb; }
 .loading-skeleton::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(100deg, transparent 15%, #ffffffa3 50%, transparent 85%); animation: finance-skeleton-sweep 2s ease-in-out infinite; }
 .loading-line { height: 9px; }
 .loading-line-large { height: 27px; border-radius: 8px; }
@@ -29,15 +66,15 @@
 .loading-columns { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
 .loading-detail { padding: 24px; min-width: 0; }
 .loading-rows { width: 100%; }
-.loading-row { display: flex; align-items: center; gap: 14px; min-height: 61px; border-bottom: 1px solid #e9eee3; }
+.loading-row { display: flex; align-items: center; gap: 14px; min-height: 61px; border-bottom: 1px solid var(--bg); }
 .loading-row:last-child { border-bottom: 0; }
 .loading-row-description { display: grid; gap: 9px; flex: 1; min-width: 0; }
 .loading-amount { width: 65px; height: 13px; margin-left: auto; }
 .loading-detail > .loading-line { margin-bottom: 18px; }
 .loading-chart { height: 240px; position: relative; margin-top: 25px; overflow: hidden; }
-.loading-chart-grid { position: absolute; inset: 0; background: repeating-linear-gradient(to top, #e7eddf 0 1px, transparent 1px 25%); opacity: .75; }
+.loading-chart-grid { position: absolute; inset: 0; background: repeating-linear-gradient(to top, var(--line) 0 1px, transparent 1px 25%); opacity: .75; }
 .loading-chart-bars { position: absolute; inset: 20px 12px 1px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.loading-chart-bars > span { flex: 1; border-radius: 7px 7px 0 0; background-color: #e1ead5; max-width: 36px; }
+.loading-chart-bars > span { flex: 1; border-radius: 7px 7px 0 0; background-color: #d9e8e3; max-width: 36px; }
 .loading-state-table, .loading-state-panel { padding: 10px 24px 20px; }
 .loading-state-table .loading-state-caption, .loading-state-panel .loading-state-caption { min-height: 28px; margin-bottom: 12px; }
 .loading-state-panel .loading-row { min-height: 62px; }
@@ -46,31 +83,50 @@
 .loading-meter i { display: block; width: 3px; height: 8px; border-radius: 2px; background: currentColor; transform-origin: center bottom; animation: finance-bar-breathe 1.1s ease-in-out infinite; }
 .loading-meter i:nth-child(2) { height: 13px; animation-delay: .14s; }
 .loading-meter i:nth-child(3) { height: 18px; animation-delay: .28s; }
-.request-refresh-status { display: flex; justify-content: flex-end; color: var(--accent); font-size: 12px; min-height: 25px; margin-bottom: 8px; }
-.request-refresh-status .loading-indicator { padding: 5px 10px; background: #edf3e6; border: 1px solid #dce6d4; border-radius: 20px; }
+.request-refresh-status {
+  position: fixed;
+  right: 20px;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  pointer-events: none;
+  z-index: 12;
+  color: var(--accent);
+  font-size: 13px;
+}
+.request-refresh-status .loading-indicator {
+  padding: 9px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 5px 24px #10372b1f;
+  border-radius: 20px;
+  animation: surface-enter .25s .15s backwards;
+}
 .request-refresh-status .loading-meter { height: 13px; transform: scale(.8); }
 .btn:disabled:has(.loading-indicator), .loading-action:disabled { opacity: .85; cursor: progress; }
 
 @keyframes finance-bar-breathe { 0%, 100% { transform: scaleY(.5); opacity: .55; } 50% { transform: scaleY(1); opacity: 1; } }
-@keyframes finance-coin-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes finance-track-sweep { 0% { transform: translateX(-110%); } 100% { transform: translateX(110%); } }
 @keyframes finance-skeleton-sweep { 0% { transform: translateX(-100%); } 70%, 100% { transform: translateX(100%); } }
 
-@media (max-width: 1023px) { .loading-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) {
-  .loading-card-grid, .loading-card-grid-3, .loading-card-grid-2 { gap: 12px; }
-  .loading-card { padding: 17px; min-height: 145px; }
+@media (max-width: 1199px) {
+  .loading-card-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .loading-state-overview .loading-columns { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .loading-card-grid { gap: 12px; }
+  .loading-card-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .loading-card-grid-3 > :first-child { grid-column: 1 / -1; }
+  .loading-card, .loading-state-overview .loading-card { padding: 16px; min-height: 156px; }
   .loading-columns { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .loading-detail { padding: 20px; }
   .loading-caption-track { width: 42px; }
   .loading-state-caption { gap: 10px; }
-  .finance-loader { flex-basis: 54px; width: 54px; height: 54px; border-radius: 17px; }
   .loading-state-table, .loading-state-panel { padding-inline: 18px; }
 }
-@media (max-width: 380px) { .loading-card-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 380px) {
+  .loading-card-grid { grid-template-columns: minmax(0, 1fr); }
+  .loading-state-overview .loading-card { min-height: 141px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .finance-loader *, .loading-meter i, .loading-caption-track::after, .loading-skeleton::after { animation: none !important; transform: none !important; }
-  .loading-skeleton::after { display: none; }
-  .loading-caption-track::after { inset-inline-end: 50%; }
+  .loading-skeleton::after, .loading-caption-track { display: none; }
 }
 @media print { .loading-state, .request-refresh-status { display: none; } }

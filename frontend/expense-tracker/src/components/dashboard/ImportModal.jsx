@@ -85,7 +85,7 @@ const ImportModal = ({ isOpen, onClose, onRefresh }) => {
               <Upload size={40} />
             </div>
             <label className="cursor-pointer">
-              <span className="px-8 py-3 rounded-lg bg-emerald-100 hover:bg-emerald-100 text-stone-800 font-bold transition-all shadow-sm shadow-indigo-500/20 active:scale-95">
+              <span className="px-8 py-3 rounded-lg bg-emerald-100 hover:bg-emerald-100 text-stone-800 font-bold transition-all shadow-sm shadow-brand-500/20 active:scale-95">
                 Choose CSV File
               </span>
               <input type="file" accept=".csv" className="hidden" onChange={handleFileUpload} />
@@ -107,7 +107,7 @@ const ImportModal = ({ isOpen, onClose, onRefresh }) => {
                 <div key={field} className="space-y-2">
                   <label className="text-xs font-bold text-stone-500 uppercase tracking-wide ml-1">{field}</label>
                   <select
-                    className="w-full px-6 py-4 rounded-lg bg-white border border-stone-200 text-stone-800 focus:ring-2 focus:ring-indigo-500 transition-all appearance-none"
+                    className="w-full px-6 py-4 rounded-lg bg-white border border-stone-200 text-stone-800 focus:ring-2 focus:ring-brand-500 transition-all appearance-none"
                     value={mapping[field]}
                     disabled={importing}
                     onChange={(e) => setMapping({...mapping, [field]: e.target.value})}

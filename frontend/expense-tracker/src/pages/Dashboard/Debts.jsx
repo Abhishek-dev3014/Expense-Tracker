@@ -112,7 +112,7 @@ const Debts = () => {
             </button>
             <button
               onClick={() => setActiveTab("social")}
-              className={`px-6 py-3 rounded-lg text-xs font-semibold tracking-wide transition-all ${activeTab === "social" ? 'bg-emerald-100 text-stone-800 shadow-sm shadow-indigo-500/20' : 'text-stone-600 hover:text-stone-800'}`}
+              className={`px-6 py-3 rounded-lg text-xs font-semibold tracking-wide transition-all ${activeTab === "social" ? 'bg-emerald-100 text-stone-800 shadow-sm shadow-brand-500/20' : 'text-stone-600 hover:text-stone-800'}`}
             >
               SOCIAL REQUESTS
               {ious.filter(i => i.status === "pending").length > 0 && (
@@ -229,10 +229,10 @@ const Debts = () => {
         </div>
 
         <div className="hidden lg:block">
-           <div className="sticky top-8 p-6 rounded-xl bg-emerald-100 overflow-hidden shadow-sm shadow-indigo-500/20 relative group">
+           <div className="sticky top-8 p-6 rounded-xl bg-emerald-100 overflow-hidden shadow-sm shadow-brand-500/20 relative group">
               <div className="absolute -right-20 -bottom-20 w-64 h-64 bg-white rounded-full hidden group-hover:scale-125 transition-transform duration-700" />
               <div className="relative z-10 space-y-6">
-                <div className="w-16 h-16 rounded-lg bg-white text-indigo-600 flex items-center justify-center shadow-sm">
+                <div className="w-16 h-16 rounded-lg bg-white text-brand-600 flex items-center justify-center shadow-sm">
                   <HandMetal size={32} />
                 </div>
                 <h3 className="text-3xl font-semibold text-stone-800 leading-tight">Industry Standard<br/>Collaboration.</h3>

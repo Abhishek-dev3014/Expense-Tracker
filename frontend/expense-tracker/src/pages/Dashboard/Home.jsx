@@ -29,7 +29,7 @@ import UpcomingBills from "../../components/dashboard/UpcomingBills"
 import BudgetHealthCard from "../../components/dashboard/BudgetHealthCard"
 import useReducedMotion from "../../hooks/useReducedMotion"
 
-const COLORS = ["#7454ec", "#38bfa3", "#ffac54", "#7fa5ee", "#e58eb3"]
+const COLORS = ["#107967", "#508bc0", "#e78452", "#8d74b0", "#d8aa3e"]
 const ChartTooltip = ({ active, payload, label }) =>
   active && payload?.length ? (
     <div className="chart-tooltip">
@@ -37,7 +37,7 @@ const ChartTooltip = ({ active, payload, label }) =>
       {payload.map((item) => (
         <p
           key={item.dataKey}
-          style={{ color: item.dataKey === "income" ? "#39795a" : "#6041bb" }}
+          style={{ color: item.dataKey === "income" ? "var(--income)" : "var(--spending)" }}
         >
           {item.name}: {formatCurrency(item.value)}
         </p>
@@ -109,7 +109,7 @@ export default function Home() {
       </div>
     )
   if (!data)
-    return <LoadingState label="Loading your financial overview…" cards={expensesOnly ? 3 : 4} />
+    return <LoadingState variant="overview" label="Loading your financial overview…" cards={expensesOnly ? 3 : 4} />
   const { monthlyIncome, monthlyExpense, months, categories } = data
   const chartData = chartMonths === 1 ? data.days : months.slice(-chartMonths)
   const toggleSeries = (series) => {
@@ -257,7 +257,7 @@ export default function Home() {
             </>
           ) : (
             <div className="empty-state" style={{ paddingTop: 65 }}>
-              <img className="feature-art" src="/illustrations/budget.webp" alt="" />
+              <img className="feature-art" src="/illustrations/budgets.webp" alt="" />
               <strong>No spending this month</strong>
               <p>Your categories will appear with your first expense.</p>
             </div>
@@ -299,7 +299,7 @@ export default function Home() {
                   disabled={visibleSeries.income && !visibleSeries.expense}
                   onClick={() => toggleSeries("income")}
                 >
-                  <i className="dot" style={{ background: "#39795a" }} />
+                  <i className="dot" style={{ background: "var(--chart-income)" }} />
                   Income
                 </button>
               )}
@@ -310,7 +310,7 @@ export default function Home() {
                 disabled={expensesOnly || (visibleSeries.expense && !visibleSeries.income)}
                 onClick={() => toggleSeries("expense")}
               >
-                <i className="dot" style={{ background: "#a58afa" }} />
+                <i className="dot" style={{ background: "var(--chart-spending)" }} />
                 Expenses
               </button>
             </div>
@@ -326,20 +326,20 @@ export default function Home() {
                 >
                   <CartesianGrid
                     vertical={false}
-                    stroke="#eeebf7"
+                    stroke="var(--line)"
                     strokeDasharray="3 4"
                   />
                   <XAxis
                     dataKey="month"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#65657c", fontSize: 12 }}
+                    tick={{ fill: "var(--muted)", fontSize: 12 }}
                     dy={8}
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#65657c", fontSize: 12 }}
+                    tick={{ fill: "var(--muted)", fontSize: 12 }}
                     tickFormatter={(v) =>
                       v >= 100000
                         ? `₹${v / 100000}L`
@@ -351,7 +351,7 @@ export default function Home() {
                   />
                   <Tooltip
                     content={<ChartTooltip />}
-                    cursor={{ fill: "#f6f4ff" }}
+                    cursor={{ fill: "var(--bg)" }}
                   />
                   {!expensesOnly && (
                     <Bar
@@ -360,7 +360,7 @@ export default function Home() {
                       animationDuration={650}
                       name="Income"
                       dataKey="income"
-                      fill="#39795a"
+                      fill="var(--chart-income)"
                       radius={[6, 6, 0, 0]}
                       maxBarSize={28}
                     />
@@ -371,7 +371,7 @@ export default function Home() {
                     animationDuration={650}
                     name="Expenses"
                     dataKey="expense"
-                    fill="#a58afa"
+                    fill="var(--chart-spending)"
                     radius={[6, 6, 0, 0]}
                     maxBarSize={28}
                   />

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react"
 import { Link, useLocation } from "react-router-dom"
-import { ArrowRight, ArrowUpRight, Menu, Play, Plus, Sparkles, X } from "lucide-react"
+import { ArrowRight, ArrowUpRight, CirclePlay, Menu, Plus, X } from "lucide-react"
 import Brand from "../../components/ui/Brand"
 import { useAuth } from "../../context/AuthContext"
-import WalletIllustration from "./WalletIllustration"
+import BalancePreview from "./BalancePreview"
 import FeatureTour from "./FeatureTour"
+import { initialSavings } from "./sampleFinance"
 
 const questions = [
   ["Do I need to connect a bank account?", "No. Enter expenses and income yourself or import a CSV statement. FinTrack doesn’t need your bank login."],
@@ -13,10 +14,36 @@ const questions = [
   ["How do I track a savings goal?", "Set a target amount and a date, then record contributions as you save. FinTrack shows your progress without moving any money."],
 ]
 
+const sections = [
+  ["overview", "Overview"],
+  ["features", "Features"],
+  ["how-it-works", "How it works"],
+  ["faq", "FAQ"],
+]
+
 function Navigation({ signedIn }) {
   const [open, setOpen] = useState(false)
+  const [current, setCurrent] = useState("overview")
+  const [scrolled, setScrolled] = useState(false)
   const toggle = useRef(null)
   const header = useRef(null)
+
+  useEffect(() => {
+    const targets = sections.map(([id]) => document.getElementById(id))
+    function updateSection() {
+      setScrolled(window.scrollY > 16)
+      const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
+      const active = targets.findLast(section => section.getBoundingClientRect().top <= window.innerHeight * .35)
+      setCurrent(bottom ? "faq" : active?.id ?? "overview")
+    }
+    updateSection()
+    window.addEventListener("scroll", updateSection, { passive: true })
+    window.addEventListener("resize", updateSection)
+    return () => {
+      window.removeEventListener("scroll", updateSection)
+      window.removeEventListener("resize", updateSection)
+    }
+  }, [])
 
   useEffect(() => {
     if (!open) return
@@ -40,7 +67,7 @@ function Navigation({ signedIn }) {
   }, [open])
 
   return (
-    <header ref={header} className="welcome-header" onClick={(event) => {
+    <header ref={header} className="welcome-header" data-solid={scrolled || open} onClick={(event) => {
       if (event.target.closest("a")) setOpen(false)
     }}>
       <div className="welcome-width welcome-bar">
@@ -56,9 +83,9 @@ function Navigation({ signedIn }) {
           {open ? <X /> : <Menu />}
         </button>
         <nav className="welcome-menu" id="welcome-nav" data-open={open} aria-label="Main navigation">
-          <a href="#features">Features</a>
-          <a href="#how-it-works">How it works</a>
-          <a href="#faq">FAQ</a>
+          {sections.map(([id, label]) => (
+            <a key={id} href={`#${id}`} aria-current={current === id ? "location" : undefined}>{label}</a>
+          ))}
           {!signedIn && <Link className="welcome-menu-start" to="/signup">Get started <ArrowRight size={17} /></Link>}
         </nav>
         <div className="welcome-account">
@@ -74,6 +101,10 @@ function Navigation({ signedIn }) {
 
 export default function Landing() {
   const { token } = useAuth()
+  const [step, setStep] = useState(0)
+  const [saved, setSaved] = useState(initialSavings)
+  const [selected, setSelected] = useState([])
+  const demo = { saved, setSaved, selected, setSelected }
   const location = useLocation()
   const start = token ? "/dashboard" : "/signup"
 
@@ -89,31 +120,26 @@ export default function Landing() {
       <Navigation signedIn={Boolean(token)} />
       <main id="overview">
         <section className="welcome-hero" aria-labelledby="hero-heading">
+          <img className="hero-landscape" src="/illustrations/hero.webp" alt="" width="1860" height="846" fetchPriority="high" />
           <div className="welcome-width hero-row">
             <div className="hero-copy">
-              <span className="hero-kicker"><Sparkles size={16} strokeWidth={2.2} /> Smart expense tracking</span>
-              <h1 id="hero-heading">
-                Your money,<br />
-                <span>made <span className="hero-emphasis">simple<svg viewBox="0 0 264 24" fill="none" aria-hidden="true">
-                  <path d="M3 17C60 3 166-2 258 11c5 1 6 6 0 6C170 10 84 11 6 23c-6 1-7-4-3-6Z" fill="currentColor" />
-                </svg></span>.</span>
-              </h1>
-              <p>Track expenses, plan your budget, and reach your savings goals. All in one place.</p>
+              <h1 id="hero-heading">Your money,<br /><em>made simple.</em></h1>
+              <p>Track expenses, set budgets, and save for what matters. No bank connection needed.</p>
               <div className="hero-actions">
                 <Link className="welcome-btn" to={start}>
                   {token ? "Dashboard" : "Start tracking"} <ArrowRight />
                 </Link>
                 <a className="welcome-btn welcome-secondary" href="#how-it-works">
-                  <Play fill="currentColor" /> Try the demo
+                  <CirclePlay /> Try the demo
                 </a>
               </div>
             </div>
-            <WalletIllustration />
+            <BalancePreview saved={saved} purchases={selected} onOpenGoal={() => setStep(2)} />
           </div>
         </section>
-        <FeatureTour />
+        <FeatureTour step={step} setStep={setStep} demo={demo} />
         <section id="faq" className="welcome-faq welcome-width" aria-labelledby="faq-heading">
-          <h2 id="faq-heading">Frequently asked questions</h2>
+          <h2 id="faq-heading">Frequently asked <em>questions</em></h2>
           {questions.map(([question, answer]) => (
             <details key={question}>
               <summary>{question} <Plus aria-hidden="true" /></summary>

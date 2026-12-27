@@ -1,24 +1,3 @@
-function FinanceMark() {
-  return (
-    <span className="finance-loader" aria-hidden="true">
-      <svg viewBox="0 0 80 72" fill="none">
-        <rect className="finance-loader-sheet" x="14" y="12" width="45" height="49" rx="10" />
-        <path className="finance-loader-rule" d="M24 25h14M24 31h9" />
-        <path className="finance-loader-baseline" d="M24 51h25" />
-        <g className="finance-loader-bars">
-          <rect x="25" y="41" width="5" height="8" rx="2" />
-          <rect x="34" y="36" width="5" height="13" rx="2" />
-          <rect x="43" y="30" width="5" height="19" rx="2" />
-        </g>
-        <g className="finance-loader-coin">
-          <circle cx="59" cy="20" r="12" />
-          <path d="M55 15h8m-8 4h8m-7-4c6 0 6 7 0 7l6 5" />
-        </g>
-      </svg>
-    </span>
-  )
-}
-
 export function LoadingIndicator({ children = "Loading…", className = "" }) {
   return (
     <span className={`loading-indicator ${className}`}>
@@ -68,11 +47,11 @@ export default function LoadingState({ label = "Loading your workspace…", vari
   return (
     <div className={`loading-state loading-state-${variant}`} role="status" aria-live="polite" aria-atomic="true">
       <div className="loading-state-caption">
-        {!compact && <FinanceMark />}
+        {!compact && <img className="finance-loader" src="/favicon.svg" alt="" width="44" height="44" />}
         <span className="loading-state-label">{compact ? <LoadingIndicator>{label}</LoadingIndicator> : label}</span>
         {!compact && <span className="loading-caption-track" aria-hidden="true" />}
       </div>
-      <div className="loading-layout" aria-hidden="true">
+      {variant !== "launch" && <div className="loading-layout" aria-hidden="true">
         {compact ? <SkeletonRows rows={rows} /> : (
           <>
             <div className={`loading-card-grid loading-card-grid-${cards}`}>
@@ -95,7 +74,7 @@ export default function LoadingState({ label = "Loading your workspace…", vari
             )}
           </>
         )}
-      </div>
+      </div>}
     </div>
   )
 }

@@ -1,5 +1,6 @@
 @import "@fontsource-variable/dm-sans";
 @import "@fontsource-variable/manrope";
+@import "@fontsource/newsreader/latin-500-italic.css";
 @import "tailwindcss";
 
 @theme {
@@ -21,32 +22,35 @@
   --color-rose-500: #d57b52;
   --color-rose-600: #b25834;
   --color-rose-700: #94462c;
-  --color-indigo-50: #f5f3ff;
-  --color-indigo-100: #efeaff;
-  --color-indigo-500: #7854f5;
-  --color-indigo-600: #6941ed;
-  --color-stone-50: #f8f8fc;
-  --color-stone-100: #f2f2f9;
-  --color-stone-200: #e6e4f1;
-  --color-stone-400: #9292a8;
-  --color-stone-500: #66667c;
-  --color-stone-600: #515169;
-  --color-stone-800: #18172d;
-  --color-stone-900: #101025;
+  --color-brand-50: #effaf6;
+  --color-brand-100: #e1f4eb;
+  --color-brand-500: #13816e;
+  --color-brand-600: #075949;
+  --color-stone-50: #f7faf8;
+  --color-stone-100: #eff5f2;
+  --color-stone-200: #dce6e1;
+  --color-stone-400: #80928e;
+  --color-stone-500: #586d67;
+  --color-stone-600: #425953;
+  --color-stone-800: #102f2b;
+  --color-stone-900: #0a2523;
   --shadow-sm: 0 2px 6px rgb(23 36 59 / 0.04);
 }
 
 :root {
   color-scheme: light;
-  --bg: #f7f7fc;
+  --bg: #f5f8f6;
   --surface: #ffffff;
   --text: var(--color-stone-800);
-  --muted: #5d5e74;
+  --muted: #50645f;
   --line: var(--color-stone-200);
-  --accent: var(--color-indigo-600);
-  --accent-soft: var(--color-indigo-100);
-  --income: #39795a;
-  --spending: #bd743e;
+  --accent: var(--color-brand-600);
+  --accent-soft: var(--color-brand-100);
+  --accent-hover: #043e35;
+  --income: #117556;
+  --spending: #a74a20;
+  --chart-income: #138165;
+  --chart-spending: #e78452;
   --danger: #b74d42;
   font-family: "DM Sans Variable", sans-serif;
   font-synthesis: none;
@@ -98,7 +102,7 @@ select {
 }
 ::selection {
   background: var(--accent-soft);
-  color: #21164f;
+  color: var(--text);
 }
 h1,
 h2,
@@ -182,20 +186,12 @@ textarea::placeholder {
   display: flex;
   align-items: center;
   width: fit-content;
-  gap: 9px;
+  gap: 8px;
   color: var(--text);
-  font: 800 25px/1 var(--font-sans);
-  letter-spacing: -.065em;
+  font: 770 25px/1 var(--font-sans);
+  letter-spacing: -.055em;
 }
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 35px;
-  height: 35px;
-  border-radius: 11px;
-  color: white;
-  background: var(--accent);
-}
+.brand-mark { width: 1.28em; height: 1.28em; }
 .sidebar-brand {
   height: 91px;
   padding: 0 25px;
@@ -686,7 +682,7 @@ textarea::placeholder {
 }
 .progress-track {
   height: 5px;
-  background: #f1f1f9;
+  background: var(--color-stone-100);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -772,7 +768,7 @@ textarea::placeholder {
   color: var(--income);
 }
 .expense-text {
-  color: #b66528;
+  color: var(--spending);
 }
 .table-footer {
   border-top: 1px solid var(--line);
@@ -1060,28 +1056,28 @@ textarea::placeholder {
   font-weight: 500;
 }
 .stat-income .stat-icon {
-  background: #e9f2e3;
+  background: var(--accent-soft);
 }
 .stat-income .stat-icon svg {
-  color: #39795a;
+  color: var(--income);
 }
 .stat-expense .stat-icon {
-  background: #fbf0e4;
+  background: #ffecdf;
 }
 .stat-expense .stat-icon svg {
-  color: #a46f42;
+  color: var(--spending);
 }
 .stat-savings .stat-icon {
-  background: #eeeafa;
+  background: #e1f2ff;
 }
 .stat-savings .stat-icon svg {
-  color: #82759a;
+  color: #31679a;
 }
 .featured .stat-icon {
   background: #c0d998;
 }
 .featured .stat-icon svg {
-  color: #365226;
+  color: var(--accent-soft);
 }
 .stat-foot {
   line-height: 1.5;
@@ -1158,7 +1154,7 @@ textarea::placeholder {
 }
 .category-pill {
   border: 0;
-  background: #f1f1f9;
+  background: var(--color-stone-100);
   color: var(--muted);
   padding: 5px 9px;
 }
@@ -1610,10 +1606,6 @@ dialog.transaction-dialog::backdrop {
   font-size: clamp(26px, 2.3vw, 36px);
   letter-spacing: -1.3px;
 }
-.brand-period {
-  color: var(--accent);
-  margin-left: -9px;
-}
 .workspace-label {
   margin-top: 3px;
   border-radius: 12px;
@@ -1651,8 +1643,8 @@ dialog.transaction-dialog::backdrop {
   display: inline-flex;
   padding: 10px;
   border-radius: 50%;
-  background: #ddebc7;
-  color: #56743e;
+  background: var(--accent-soft);
+  color: var(--accent);
   margin-bottom: 13px;
 }
 .topbar {
@@ -1786,7 +1778,7 @@ dialog.transaction-dialog::backdrop {
   gap: 6px;
   font-size: 11px;
   color: var(--accent);
-  background: #f1f1f9;
+  background: var(--color-stone-100);
   height: 34px;
 }
 .ledger-heading {
@@ -1803,7 +1795,7 @@ dialog.transaction-dialog::backdrop {
 }
 .ledger-count {
   color: var(--muted);
-  background: #f1f1f9;
+  background: var(--color-stone-100);
   border-radius: 20px;
   padding: 7px 11px;
   font-size: 11px;

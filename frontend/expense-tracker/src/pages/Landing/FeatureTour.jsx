@@ -1,26 +1,27 @@
-import { useEffect, useRef, useState } from "react"
+import { useState } from "react"
 import { ArrowUpRight, Check, Coffee, Plane, Plus, RotateCcw, ShoppingBag, TrainFront } from "lucide-react"
 import { formatCurrency } from "../../utils/finance"
+import { initialSavings, samplePeriod, savingsTarget } from "./sampleFinance"
 
 const features = [
   {
-    image: "receipt",
+    image: "expenses",
     title: "Expense tracking",
-    description: "Log purchases, import statements, and sort expenses by category.",
+    description: "Log a purchase or import a CSV and see where your money goes.",
     step: "Log an expense",
-    tip: "Choose a purchase to see how it changes your monthly total.",
+    tip: "Choose a purchase to update your spending and the sample balance above.",
   },
   {
-    image: "budget",
+    image: "budgets",
     title: "Smart budgets",
     description: "Set a monthly limit and see how much you have left to spend.",
     step: "Set a budget",
     tip: "Move the slider to see how your spending fits within a new limit.",
   },
   {
-    image: "goal",
+    image: "savings",
     title: "Savings goals",
-    description: "Set a target for your next trip or big purchase and track every contribution.",
+    description: "Plan for a trip or a big purchase and track every contribution.",
     step: "Grow your savings",
     tip: "Add money to a sample travel fund and watch the goal fill up.",
   },
@@ -32,12 +33,10 @@ const purchases = [
   { title: "Shopping", amount: 1250, icon: ShoppingBag },
 ]
 
-function Preview({ step }) {
-  const [selected, setSelected] = useState([])
+function Preview({ step, demo }) {
+  const { saved, setSaved, selected, setSelected } = demo
   const [limit, setLimit] = useState(20000)
-  const [saved, setSaved] = useState(7500)
-  const total = 12000 + selected.reduce((sum, purchase) => sum + purchase.amount, 0)
-  const target = 10000
+  const { expenses: total } = samplePeriod(30, selected)
 
   function togglePurchase(purchase) {
     setSelected((current) => current.includes(purchase)
@@ -83,14 +82,14 @@ function Preview({ step }) {
           <>
             <h3><Plane /> Travel fund</h3>
             <img className="tour-reward" key={saved} alt=""
-              src={saved === target ? "/illustrations/goal.webp" : "/illustrations/rupee.webp"} />
+              src="/illustrations/savings.webp" />
             <div aria-live="polite">
               <strong className="tour-amount"><span key={saved}>{formatCurrency(saved)}</span></strong>
-              <p>{saved === target ? "Goal reached!" : `${100 * saved / target}% of your ${formatCurrency(target)} goal`}</p>
+              <p>{saved === savingsTarget ? "Goal reached!" : `${100 * saved / savingsTarget}% of your ${formatCurrency(savingsTarget)} goal`}</p>
             </div>
-            <div className="tour-meter"><span style={{ width: `${100 * saved / target}%` }} /></div>
-            <button className="welcome-btn" onClick={() => setSaved(saved === target ? 7500 : saved + 500)}>
-              {saved === target ? <><RotateCcw /> Reset goal</> : <><Plus /> Add ₹500</>}
+            <div className="tour-meter"><span style={{ width: `${100 * saved / savingsTarget}%` }} /></div>
+            <button className="welcome-btn" onClick={() => setSaved(saved === savingsTarget ? initialSavings : saved + 500)}>
+              {saved === savingsTarget ? <><RotateCcw /> Reset goal</> : <><Plus /> Add ₹500</>}
             </button>
           </>
         )}
@@ -99,34 +98,18 @@ function Preview({ step }) {
   )
 }
 
-export default function FeatureTour() {
-  const [step, setStep] = useState(0)
-  const cards = useRef(null)
-
-  useEffect(() => {
-    if (!window.IntersectionObserver) return
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue
-        entry.target.classList.add("in-view")
-        observer.unobserve(entry.target)
-      }
-    }, { threshold: 0.12 })
-    for (const card of cards.current.children) observer.observe(card)
-    return () => observer.disconnect()
-  }, [])
-
+export default function FeatureTour({ step, setStep, demo }) {
   return (
     <>
       <section className="welcome-features welcome-width" id="features" aria-labelledby="features-title">
-        <h2 id="features-title">Everything you need to <span>stay on track.</span></h2>
-        <div className="welcome-cards" ref={cards}>
+        <h2 id="features-title">Everything you need to <em>stay on track.</em></h2>
+        <div className="welcome-cards">
           {features.map(({ image, title, description }, index) => (
             <a key={image} href="#how-it-works" className="welcome-card" onClick={() => setStep(index)}>
-              <img src={`/illustrations/${image}.webp`} width="126" height="126" alt="" />
               <span className="welcome-card-arrow"><ArrowUpRight /></span>
               <h3>{title}</h3>
               <p>{description}</p>
+              <img src={`/illustrations/${image}.webp`} width="960" height="480" alt="" loading="lazy" />
               <span className="sr-only">Try {title.toLowerCase()}</span>
             </a>
           ))}
@@ -134,7 +117,7 @@ export default function FeatureTour() {
       </section>
       <section className="welcome-tour welcome-width" id="how-it-works" aria-labelledby="tour-title">
         <div className="tour-copy">
-          <h2 id="tour-title">How it works</h2>
+          <h2 id="tour-title">How it <em>works</em></h2>
           <p>Try FinTrack with sample data. Nothing here is saved.</p>
           <div className="tour-steps" role="group" aria-label="Feature previews">
             {features.map((feature, index) => (
@@ -145,7 +128,7 @@ export default function FeatureTour() {
           </div>
           <p className="tour-tip" aria-live="polite">{features[step].tip}</p>
         </div>
-        <Preview step={step} />
+        <Preview step={step} demo={demo} />
       </section>
     </>
   )

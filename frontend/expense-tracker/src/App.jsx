@@ -5,8 +5,9 @@ import Landing from "./pages/Landing/Landing"
 import Login from "./pages/Auth/Login"
 import SignUp from "./pages/Auth/SignUp"
 
-import DashboardLayout from "./pages/Dashboard/DashboardLayout"
 import LoadingState from "./components/ui/LoadingState"
+
+const DashboardLayout = lazy(() => import("./pages/Dashboard/DashboardLayout"))
 const Home = lazy(() => import("./pages/Dashboard/Home"))
 const Analytics = lazy(() => import("./pages/Dashboard/Analytics"))
 const Transactions = lazy(() => import("./pages/Dashboard/Transactions"))
@@ -23,7 +24,7 @@ const App = () => {
   return (
     <Suspense
       fallback={
-        <div className="app-loading"><LoadingState label="Opening your FinTrack workspace…" /></div>
+        <LoadingState variant="launch" label="Opening your FinTrack workspace…" />
       }
     >
       <Routes>

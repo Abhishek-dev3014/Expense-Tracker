@@ -17,19 +17,21 @@ import {
 const Goals = () => {
   const [goals, setGoals] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [showAddForm, setShowAddForm] = useState(false)
 
 
   const fetchGoals = useCallback(async () => {
     try {
       setLoading(true)
+      setLoadError(false)
       const token = localStorage.getItem("token")
       const res = await axios.get(`${BASE_URL}/api/goals`, {
         headers: { Authorization: `Bearer ${token}` }
       })
       setGoals(res.data)
-    } catch (err) {
-      console.error(err)
+    } catch {
+      setLoadError(true)
     } finally {
       setLoading(false)
     }
@@ -77,7 +79,13 @@ const Goals = () => {
     }
   }
 
-  if (loading && goals.length === 0) return <LoadingState cards={3} label="Loading your savings goals…" rows={3} />
+  if (loading && goals.length === 0) return <LoadingState variant="cards" cards={3} label="Loading your savings goals…" />
+  if (loadError) return (
+    <div className="panel empty-state" role="alert">
+      <p>We couldn’t load your savings goals.</p>
+      <button className="btn" onClick={fetchGoals}>Try again</button>
+    </div>
+  )
 
   return (
     <div className="feature-page max-w-7xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -134,7 +142,7 @@ const Goals = () => {
           <div className="col-span-full"><LoadingState variant="cards" cards={2} label="Updating your savings goals…" /></div>
         ) : goals.length === 0 ? (
           <div className="col-span-full px-6 py-10 text-center rounded-xl bg-white border border-dashed border-stone-200">
-            <img className="feature-art" src="/illustrations/goal.webp" alt="" />
+            <img className="feature-art" src="/illustrations/savings.webp" alt="" />
             <h3 className="text-2xl font-bold text-stone-800">No savings goals yet</h3>
             <p className="text-stone-600 mt-2 max-w-sm mx-auto">
               Create a goal, set a target amount, and record each contribution here.
@@ -184,7 +192,7 @@ const Goals = () => {
                   {/* Progress Bar */}
                   <div className="h-3 w-full bg-stone-100 rounded-full overflow-hidden" role="progressbar" aria-label={goal.name} aria-valuenow={percentage}>
                     <div
-                      className={`progress-fill ${goal.status === "completed" ? "bg-emerald-500" : "bg-indigo-600"}`}
+                      className={`progress-fill ${goal.status === "completed" ? "bg-emerald-500" : "bg-brand-600"}`}
                       style={{ width: `${percentage}%` }}
                     />
                   </div>

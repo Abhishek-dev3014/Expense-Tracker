@@ -257,7 +257,7 @@ const Reports = () => {
       </div>
 
       {/* Executive Summary Card */}
-      <div className="p-6 rounded-xl bg-emerald-100 overflow-hidden shadow-sm shadow-indigo-500/20 relative group">
+      <div className="p-6 rounded-xl bg-emerald-100 overflow-hidden shadow-sm shadow-brand-500/20 relative group">
         <div className="absolute -right-20 -top-20 w-64 h-64 bg-white rounded-full hidden group-hover:scale-125 transition-transform duration-700" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
           <div className="space-y-4 max-w-2xl">
@@ -336,7 +336,7 @@ const Reports = () => {
             <button
               onClick={handlePrint}
               disabled={loading}
-              className="p-6 rounded-xl bg-emerald-100 text-stone-800 font-semibold uppercase tracking-wide text-xs transition-all shadow-sm shadow-indigo-500/20 hover:bg-emerald-100 flex flex-col items-center justify-center gap-3 active:scale-95 btn-primary"
+              className="p-6 rounded-xl bg-emerald-100 text-stone-800 font-semibold uppercase tracking-wide text-xs transition-all shadow-sm shadow-brand-500/20 hover:bg-emerald-100 flex flex-col items-center justify-center gap-3 active:scale-95 btn-primary"
             >
               <FileText size={20} />
               <span>PDF / Print</span>

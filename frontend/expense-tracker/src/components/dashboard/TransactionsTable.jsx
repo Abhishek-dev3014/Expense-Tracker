@@ -52,7 +52,7 @@ export default function TransactionsTable({
       {shortcuts}
       {transactions.length === 0 ? (
         <div className="empty-state">
-          <img className="feature-art" src="/illustrations/receipt.webp" alt="" />
+          <img className="feature-art" src="/illustrations/expenses.webp" alt="" />
           <strong>A fresh start for your finances</strong>
           <p>
             {expensesOnly

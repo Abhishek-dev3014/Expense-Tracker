@@ -4,7 +4,6 @@ import { ArrowRight, Eye, EyeOff } from "lucide-react"
 import { AUTH_API } from "../../utils/apiPaths"
 import { authenticate } from "../../utils/authRequest"
 import { useAuth } from "../../context/AuthContext"
-import WalletIllustration from "../Landing/WalletIllustration"
 import Brand from "../../components/ui/Brand"
 import { LoadingIndicator } from "../../components/ui/LoadingState"
 export default function AuthForm({ signup = false }) {
@@ -61,9 +60,9 @@ export default function AuthForm({ signup = false }) {
     <div className="welcome auth-layout">
       <aside className="auth-story">
         <Brand to="/" />
-        <WalletIllustration />
+        <img className="hero-landscape" src="/illustrations/hero.webp" alt="" fetchPriority="high" />
         <div>
-          <h2>Your money, <span>made simple.</span></h2>
+          <h2>Your money,<br /><em>made simple.</em></h2>
           <p>Track your spending, plan your budget, and see your savings grow.</p>
         </div>
       </aside>
@@ -142,7 +141,7 @@ export default function AuthForm({ signup = false }) {
                 }}
               >
                 Connecting to the server is taking longer than usual. Please
-                keep this page open; we’ll stop waiting after one minute.
+                keep this page open. We’ll stop waiting after one minute.
               </p>
             )}
             {error && (
@@ -154,6 +153,7 @@ export default function AuthForm({ signup = false }) {
               className="welcome-btn"
               type="submit"
               disabled={loading}
+              aria-live="polite"
             >
               {loading ? <LoadingIndicator>{signup ? "Creating account…" : "Signing in…"}</LoadingIndicator> : signup ? "Create account" : "Sign in"}
               {!loading && <ArrowRight size={15} />}

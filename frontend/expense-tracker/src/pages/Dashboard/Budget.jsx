@@ -102,7 +102,7 @@ const Budget = () => {
             <div className="p-5 sm:p-8 rounded-xl bg-white backdrop-blur-xl border border-stone-200 relative overflow-hidden group">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
                 <div className="flex items-center gap-3">
-                  <img className="feature-art feature-art-small" src="/illustrations/budget.webp" alt="" />
+                  <img className="feature-art feature-art-small" src="/illustrations/budgets.webp" alt="" />
                   <h3 className="text-xl font-bold text-stone-800">Monthly budget</h3>
                 </div>
                 <div className="flex items-center gap-2">
@@ -147,7 +147,7 @@ const Budget = () => {
             </div>
           ) : (
             <div className="p-6 sm:p-12 rounded-xl bg-white backdrop-blur-xl border border-stone-200 border-dashed flex flex-col items-center justify-center text-center">
-              <img className="feature-art" src="/illustrations/budget.webp" alt="" />
+              <img className="feature-art" src="/illustrations/budgets.webp" alt="" />
               <h3 className="text-xl font-bold text-stone-800 mb-2">No active budget set</h3>
               <p className="text-stone-600 max-w-sm">Choose a limit for this month to start tracking your spending.</p>
             </div>

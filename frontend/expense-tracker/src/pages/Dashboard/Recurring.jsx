@@ -134,7 +134,7 @@ const Recurring = () => {
 
           <button
             onClick={() => setShowAddForm(true)}
-            className="flex items-center gap-2 px-6 py-3 rounded-lg bg-emerald-100 hover:bg-emerald-100 text-stone-800 font-semibold transition-all shadow-sm shadow-indigo-500/25 active:scale-95"
+            className="flex items-center gap-2 px-6 py-3 rounded-lg bg-emerald-100 hover:bg-emerald-100 text-stone-800 font-semibold transition-all shadow-sm shadow-brand-500/25 active:scale-95"
           >
             <Plus size={20} />
             Add Recurring
@@ -252,7 +252,7 @@ const Recurring = () => {
                   required
                   type="text"
                   placeholder="e.g. Netflix Subscription"
-                  className="w-full px-6 py-4 rounded-lg bg-white border border-stone-200 text-stone-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all"
+                  className="w-full px-6 py-4 rounded-lg bg-white border border-stone-200 text-stone-800 focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all"
                   value={formData.title}
                   onChange={(e) => setFormData({...formData, title: e.target.value})}
                 />
@@ -265,7 +265,7 @@ const Recurring = () => {
                     required
                     type="number"
                     placeholder="0.00"
-                    className="w-full px-6 py-4 rounded-lg bg-white border border-stone-200 text-stone-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all"
+                    className="w-full px-6 py-4 rounded-lg bg-white border border-stone-200 text-stone-800 focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all"
                     value={formData.amount}
                     onChange={(e) => setFormData({...formData, amount: e.target.value})}
                   />
@@ -273,7 +273,7 @@ const Recurring = () => {
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-stone-600 ml-1">Category</label>
                   <select
-                    className="w-full px-6 py-4 rounded-lg bg-white border border-stone-200 text-stone-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all appearance-none"
+                    className="w-full px-6 py-4 rounded-lg bg-white border border-stone-200 text-stone-800 focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all appearance-none"
                     value={formData.category}
                     onChange={(e) => setFormData({...formData, category: e.target.value})}
                   >
@@ -292,7 +292,7 @@ const Recurring = () => {
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-stone-600 ml-1">Frequency</label>
                   <select
-                    className="w-full px-6 py-4 rounded-lg bg-white border border-stone-200 text-stone-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all appearance-none"
+                    className="w-full px-6 py-4 rounded-lg bg-white border border-stone-200 text-stone-800 focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all appearance-none"
                     value={formData.frequency}
                     onChange={(e) => setFormData({...formData, frequency: e.target.value})}
                   >
@@ -305,7 +305,7 @@ const Recurring = () => {
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-stone-600 ml-1">Type</label>
                   <select
-                    className="w-full px-6 py-4 rounded-lg bg-white border border-stone-200 text-stone-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all appearance-none"
+                    className="w-full px-6 py-4 rounded-lg bg-white border border-stone-200 text-stone-800 focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all appearance-none"
                     value={formData.type}
                     onChange={(e) => setFormData({...formData, type: e.target.value})}
                   >
@@ -320,7 +320,7 @@ const Recurring = () => {
                 <input
                   required
                   type="date"
-                  className="w-full px-6 py-4 rounded-lg bg-white border border-stone-200 text-stone-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all"
+                  className="w-full px-6 py-4 rounded-lg bg-white border border-stone-200 text-stone-800 focus:ring-2 focus:ring-brand-500 focus:outline-none transition-all"
                   value={formData.startDate}
                   onChange={(e) => setFormData({...formData, startDate: e.target.value})}
                 />
@@ -336,7 +336,7 @@ const Recurring = () => {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-4 rounded-lg bg-emerald-100 text-stone-800 font-semibold hover:bg-emerald-100 shadow-sm shadow-indigo-500/25 transition-all active:scale-95 btn-primary"
+                  className="flex-1 py-4 rounded-lg bg-emerald-100 text-stone-800 font-semibold hover:bg-emerald-100 shadow-sm shadow-brand-500/25 transition-all active:scale-95 btn-primary"
                 >
                   Create Rule
                 </button>

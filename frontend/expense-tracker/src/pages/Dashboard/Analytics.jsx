@@ -582,7 +582,7 @@ function SpendingChart({ data, reducedMotion }) {
               <CartesianGrid
                 strokeDasharray="3 5"
                 vertical={false}
-                stroke="#e8eee3"
+                stroke="var(--line)"
               />
               <XAxis
                 dataKey="date"
@@ -608,7 +608,7 @@ function SpendingChart({ data, reducedMotion }) {
               />
               <Bar
                 dataKey="spending"
-                fill="#78946b"
+                fill="var(--chart-spending)"
                 radius={[4, 4, 0, 0]}
                 maxBarSize={20}
                 isAnimationActive={!reducedMotion}

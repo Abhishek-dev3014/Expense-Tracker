@@ -80,6 +80,10 @@ export default function DashboardLayout() {
   const authToken = token || localStorage.getItem("token")
   const section = location.pathname.split("/")[2] || ""
   const [title, subtitle] = pages[section] || pages[""]
+  // Overview, transactions and analytics refresh their own data. Goals are independent
+  // of transaction sync and must keep any open form, loading or retry state.
+  const refreshOnTransaction = ["budget", "reports", "recurring", "debts", "achievements", "category-rules"].includes(section)
+  const viewKey = refreshOnTransaction ? contentRevision : !section && Boolean(expensesOnly)
 
   useEffect(() => {
     const refresh = () => setContentRevision((value) => value + 1)
@@ -268,12 +272,16 @@ export default function DashboardLayout() {
             </div>
           )}
           <div
-            key={`${location.pathname}:${!section ? Boolean(expensesOnly) : section !== "transactions" ? contentRevision : ""}`}
+            key={`${location.pathname}:${viewKey}`}
             className="page-enter"
           >
             <Suspense
               fallback={
-                <LoadingState label={`Loading ${title.toLowerCase()}…`} />
+                <LoadingState
+                  label={`Loading ${title.toLowerCase()}…`}
+                  variant={!section ? "overview" : section === "transactions" ? "table" : "dashboard"}
+                  cards={!section && expensesOnly ? 3 : 4}
+                />
               }
             >
               <Outlet context={{ expensesOnly: Boolean(expensesOnly), onAddExpense: addExpense, onRepeat: repeat }} />
