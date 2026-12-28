@@ -1,0 +1,129 @@
+// Convert only recognized number phrases. The editable result goes through the
+// same review and server-side validation as typed notes.
+const numbers = new Map()
+function register(words, start = 0, step = 1) {
+  words.split(" ").forEach((word, index) => numbers.set(word, start + index * step))
+}
+register(
+  "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen",
+)
+register("twenty thirty forty fifty sixty seventy eighty ninety", 20, 10)
+register(
+  "शून्य एक दो तीन चार पांच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस",
+)
+register("बीस इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस", 20)
+register("तीस इकतीस बत्तीस तैंतीस चौंतीस पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस", 30)
+register("चालीस इकतालीस बयालीस तैंतालीस चवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास", 40)
+register("पचास इक्यावन बावन तिरपन चौवन पचपन छप्पन सत्तावन अट्ठावन उनसठ", 50)
+register("साठ इकसठ बासठ तिरसठ चौंसठ पैंसठ छियासठ सड़सठ अड़सठ उनहत्तर", 60)
+register("सत्तर इकहत्तर बहत्तर तिहत्तर चौहत्तर पचहत्तर छिहत्तर सतहत्तर अठहत्तर उन्नासी", 70)
+register("अस्सी इक्यासी बयासी तिरासी चौरासी पचासी छियासी सतासी अट्ठासी नवासी", 80)
+register("नब्बे इक्यानवे बानवे तिरानवे चौरानवे पंचानवे छियानवे सत्तानवे अट्ठानवे निन्यानवे", 90)
+register(
+  "zero ek do teen chaar paanch chhe saat aath nau das gyarah barah terah chaudah pandrah solah satrah atharah unnis",
+)
+register("bees tees chalis pachas saath sattar assi nabbe", 20, 10)
+for (const [word, value] of Object.entries({
+  पाँच: 5,
+  छः: 6,
+  पन्द्रह: 15,
+  char: 4,
+  panch: 5,
+  dus: 10,
+  pachis: 25,
+  pachees: 25,
+  paintis: 35,
+  pachaas: 50,
+  sath: 60,
+}))
+  numbers.set(word, value)
+
+const hundreds = new Set(["hundred", "सौ", "sau"])
+const scales = new Map([
+  ["thousand", 1000],
+  ["hazar", 1000],
+  ["hazaar", 1000],
+  ["हजार", 1000],
+  ["हज़ार", 1000],
+  ["lakh", 100000],
+  ["lakhs", 100000],
+  ["लाख", 100000],
+])
+const joiners = new Set(["and", "और", "aur"])
+const numeric = (word) => (/^\d{1,2}$/.test(word) ? Number(word) : numbers.get(word))
+
+function readAmount(words, start) {
+  let i = start
+  function small() {
+    const value = numeric(words[i])
+    if (value === undefined) return 0
+    i++
+    const unit = numbers.get(words[i])
+    if (value >= 20 && value % 10 === 0 && unit > 0 && unit < 10 && words[i - 1].endsWith("ty")) {
+      i++
+      return value + unit
+    }
+    return value
+  }
+  function group() {
+    const value = small()
+    if (!hundreds.has(words[i]) || numeric(words[i - 1]) === 0) return value
+    i++
+    if (joiners.has(words[i]) && numeric(words[i + 1]) !== undefined) i++
+    return (value || 1) * 100 + small()
+  }
+  let value = 0
+  let part = group()
+  for (const factor of [100000, 1000]) {
+    if (scales.get(words[i]) !== factor || part === 0) continue
+    value += part * factor
+    i++
+    if (joiners.has(words[i]) && numeric(words[i + 1]) !== undefined) i++
+    part = group()
+  }
+  return { value: value + part, end: i }
+}
+
+export function normalizeSpokenExpenses(transcript) {
+  const text = transcript
+    .normalize("NFKC")
+    .replace(/[०-९]/g, (digit) => String(digit.charCodeAt(0) - 0x966))
+    .replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)-(?=[a-z])/gi, "$1 ")
+    .replace(/\b(?:comma|new line)\b/gi, ",")
+    .replace(/(?:^|\s)कॉमा(?=\s|$)/gu, ",")
+    .replace(/किए(?=\s|[।,.!?]|$)/gu, "किये")
+    .trim()
+  const tokens = [...text.matchAll(/[\p{L}\p{M}\d]+|[^\s]/gu)]
+  const words = tokens.map(([token]) => token.toLowerCase())
+  let result = ""
+  let from = 0
+  for (let i = 0; i < tokens.length;) {
+    const word = words[i]
+    if (numeric(word) === undefined && (!hundreds.has(word) || numeric(words[i - 1]) === 0)) {
+      i++
+      continue
+    }
+    const { value, end } = readAmount(words, i)
+    if (end === i + 1 && /^\d+$/.test(word)) {
+      i++
+      continue
+    }
+    result += text.slice(from, tokens[i].index) + value
+    from = tokens[end - 1].index + tokens[end - 1][0].length
+    i = end
+  }
+  return (result + text.slice(from))
+    .replace(
+      /(\d+)\s*(?:rupees?|rupaye?|रुपये|रुपए)\s+(?:(?:and|और|aur)\s+)?(\d{1,2})\s*(?:paise|paisa|पैसे)(?=\s|[,.।!?]|$)/giu,
+      (_, rupees, paise) => rupees + "." + paise.padStart(2, "0"),
+    )
+    .replace(
+      /(^|\s)(\d+)\s*(?:paise|paisa|पैसे)(?=\s|[,.।!?]|$)/giu,
+      (_, gap, amount) =>
+        gap + (amount.slice(0, -2) || "0") + "." + amount.slice(-2).padStart(2, "0"),
+    )
+    .replace(/(\d+)\s+(?:point|दशमलव)\s+(\d)\s+(\d)(?!\d)/giu, "$1.$2$3")
+    .replace(/(\d+)\s+(?:point|दशमलव)\s+(\d{1,2})(?!\d)/giu, "$1.$2")
+    .replace(/(^|\s)(?:rupees?|rupaye?|रुपये|रुपए)\s+(?=\d)/giu, "$1₹")
+    .replace(/\s+,/g, ",")
+}

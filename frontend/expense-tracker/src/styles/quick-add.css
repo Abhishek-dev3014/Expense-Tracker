@@ -77,6 +77,53 @@
 .quick-dialog fieldset { min-width: 0; border: none; margin: 0; }
 .quick-content { position: relative; padding: 0 var(--gutter) 22px; overflow: auto; min-height: 95px; }
 .quick-label { display: block; margin-bottom: 8px; font-weight: 650; }
+.quick-voice {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 13px;
+  margin-bottom: 17px;
+}
+.quick-voice-controls, .quick-mic, .quick-voice-status, .quick-wave {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.quick-voice-controls { justify-content: space-between; flex-wrap: wrap; }
+.quick-mic, .quick-voice select {
+  border-radius: 11px;
+  min-height: 42px;
+  padding: 0 13px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.quick-mic {
+  justify-content: center;
+  background: var(--accent);
+  color: white;
+}
+.quick-mic:hover { background: var(--accent-hover); }
+.quick-voice select { background: white; border: 1px solid #bdccc6; font-weight: 500; }
+.quick-voice-hint { margin: 0 0 14px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.quick-voice .quick-voice-hint { margin: 9px 0 0; }
+.quick-voice[data-active="true"] { background: #effaf6; border-color: #80cdb9; }
+.quick-voice-status { margin-right: auto; color: var(--accent); font-weight: 700; }
+.quick-voice-controls .icon-button { width: 36px; height: 40px; }
+.quick-heard {
+  font-size: 16px;
+  margin-top: 10px;
+  max-height: 110px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.quick-wave { gap: 3px; height: 26px; }
+.quick-wave i { height: 10px; width: 3px; background: var(--accent); border-radius: 5px; }
+.quick-wave i:nth-child(2n) { height: 17px; animation-delay: -.25s; }
+.quick-wave i:nth-child(3) { height: 24px; animation-delay: -.5s; }
+@media (prefers-reduced-motion: no-preference) {
+  .quick-wave i { animation: quick-listening .65s ease-in-out infinite alternate; }
+  @keyframes quick-listening { to { transform: scaleY(.36); } }
+}
 .quick-note {
   border-radius: 15px;
   border: 1px solid #a8bbb4;
@@ -190,7 +237,15 @@
   .quick-examples button { padding: 8px 10px; }
 }
 @media (max-width: 420px) {
+  .quick-voice { padding: 10px; }
+  .quick-mic, .quick-voice select { padding-inline: 8px; font-size: 13px; }
+  .quick-voice-status { font-size: 13px; }
+  .quick-voice-controls { gap: 5px; }
   .topbar .avatar { display: none; }
   .quick-trigger { padding: 0 9px; }
   .quick-examples svg { display: none; }
+}
+@media (max-width: 365px) {
+  .quick-voice[data-active="false"] :is(.quick-mic,select) { width: 100%; }
+  .quick-wave { display: none; }
 }

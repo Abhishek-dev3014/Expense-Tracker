@@ -12,6 +12,7 @@ import {
 } from "lucide-react"
 import { confirmation, MAX_EXPENSES, requestQuickAdd, reviewSummary } from "../../utils/quickAdd"
 import { LoadingIndicator } from "../ui/LoadingState"
+import ExpenseVoiceInput from "./ExpenseVoiceInput"
 import "../../styles/quick-add.css"
 
 const examples = [
@@ -103,12 +104,13 @@ export default function QuickAddDialog({ token, onClose, onSaved }) {
   const [preview, setPreview] = useState(null)
   const [rows, setRows] = useState([])
   const [busy, setBusy] = useState(false)
+  const [dictating, setDictating] = useState(false)
   const [error, setError] = useState("")
   const [retry, setRetry] = useState(null)
   const { issue, total, duplicate, missingDate } = reviewSummary(rows, preview?.today)
   const saving = busy && !!preview
   const locked = busy || !!retry
-  const canSubmit = text.trim() && !busy && !issue && !missingDate
+  const canSubmit = text.trim() && !busy && !dictating && !issue && !missingDate
   const customNote = text.trim() && !examples.some(([, value]) => value === text)
 
   function close() {
@@ -237,7 +239,7 @@ export default function QuickAddDialog({ token, onClose, onSaved }) {
             <p>
               {preview
                 ? "Check the details and edit anything before saving."
-                : "Turn one sentence into multiple expenses."}
+                : "Speak or type your expenses."}
             </p>
           </div>
           <button
@@ -295,6 +297,13 @@ export default function QuickAddDialog({ token, onClose, onSaved }) {
           </div>
         ) : (
           <div className="quick-content">
+            <ExpenseVoiceInput
+              value={text}
+              disabled={busy}
+              onActive={setDictating}
+              onChange={setText}
+              onError={setError}
+            />
             <label className="quick-label" htmlFor="quick-note">
               What did you spend?
             </label>
@@ -307,7 +316,7 @@ export default function QuickAddDialog({ token, onClose, onSaved }) {
                 aria-keyshortcuts="Control+Enter Meta+Enter"
                 value={text}
                 aria-describedby="quick-hint"
-                readOnly={busy}
+                readOnly={busy || dictating}
                 placeholder="Lunch 120, auto 60 and groceries 250"
                 onChange={(e) => {
                   setText(e.target.value)
@@ -332,7 +341,7 @@ export default function QuickAddDialog({ token, onClose, onSaved }) {
                 <button
                   type="button"
                   key={name}
-                  disabled={busy || !!customNote}
+                  disabled={busy || dictating || !!customNote}
                   onClick={() => selectExample(value)}
                 >
                   {name}

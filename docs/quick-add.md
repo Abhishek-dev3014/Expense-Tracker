@@ -10,6 +10,16 @@ Open **Quick add** in the workspace header with a tap, **Ctrl+K** or **⌘K**. T
 | kal chai 20, auto 60 | Both dates need confirmation. **Use yesterday** fills only the missing dates. |
 | Tea 20, lunch | The second expense needs an amount. The original sentence stays available to edit. |
 
+## Speak expenses
+
+Select **English (India)** or **हिन्दी (भारत)**, then **Speak expenses**. Allow microphone access only when ready. Try “I spent one hundred and twenty rupees on lunch, sixty on auto and two hundred and fifty on groceries” or “आज एक सौ बीस रुपये का लंच और ऑटो साठ रुपये”. Common Hinglish amounts such as “ek sau bees” are supported when the recognizer returns those words.
+
+Choose **Stop** or pause for about four seconds after a final phrase. The browser can end a session earlier. Each session has a 45-second limit followed by a short wait for final words. **Speak more** appends to the existing note. The small × beside Stop discards the current dictation. Review and edit the transcript, especially the amounts, before selecting **Review expenses**. The microphone alone cannot submit or save expenses.
+
+The browser handles [speech recognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition). It may send microphone audio to its own service. FinTrack does not record or upload audio. Only the text you submit for review goes to the FinTrack API. Browser support varies. HTTPS or localhost is required. If recognition is unavailable, use the keyboard microphone or type amounts as digits.
+
+The client replaces tentative words as recognition updates arrive. Only finalized speech enters the note. It converts common spoken amounts, including hundreds, thousands, lakhs and paise, into digits. Review handles the resulting text the same way as typed input. The separate API parser still expects numeric amounts.
+
 ## Why this workflow
 
 [Sayve](https://getsayve.app/) demonstrates capturing several purchases together and correcting the results before confirmation. [Todoist](https://www.todoist.com/help/todoist/get-started/todoist-glossary-cA60laWMH) makes quick capture and date recognition available across its workspace. [Monarch](https://help.monarch.com/hc/en-us/articles/16116906962452-About-Goldi-Monarch-s-AI-Assistant) previews transaction changes and asks for permission. FinTrack combines those interaction patterns with text input, INR amounts, personal category rules and a total that updates as you edit.
