@@ -1,6 +1,6 @@
 # Authentication operations
 
-The frontend is deployed separately from the Spring Boot/MongoDB API. Production requests use the same-origin `/api` rewrite in `vercel.json`, which forwards to Catalyst. This avoids browser cross-origin preflight interception and stale Render configuration. `VITE_API_URL` only overrides the local development API.
+The frontend is deployed separately from the Spring Boot/MongoDB API. Vercel forwards same-origin `/api` requests to the FinTrack API in Catalyst Production through [vercel.json](../vercel.json). The API calls the Production ML service for category suggestions. `VITE_API_URL` only overrides the local development API.
 
 ## Backend settings
 
@@ -11,7 +11,7 @@ The frontend is deployed separately from the Spring Boot/MongoDB API. Production
 - Health check: `/api/health`.
 - Required environment: `MONGO_URI`, `JWT_SECRET`; configure `FRONTEND_URL` for the exact frontend origin.
 
-Keep the existing database and signing secret during migration. Existing bcryptjs passwords and Express JWTs remain supported. New JWTs expire after seven days by default (`JWT_TTL`).
+The Catalyst environments share the existing MongoDB database and use separate signing keys. After switching from Development to Production, users must sign in again with their existing credentials. Keep the Production signing key stable across subsequent releases. New JWTs expire after seven days by default (`JWT_TTL`).
 
 `GET /api/health` returns HTTP 200 with `{"status":"ok"}` when MongoDB responds, or HTTP 503 with `{"status":"starting"}` when unavailable. Database failures return sanitized JSON with HTTP 503. Missing required configuration prevents startup. Index creation also requires a reachable database at startup.
 
