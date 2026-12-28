@@ -164,8 +164,10 @@ html:has(.welcome) { scroll-behavior: smooth; }
   align-items: center;
   grid-template-columns: 49% 51%;
   min-height: clamp(650px, 50vw + 32px, 824px);
-  padding: var(--bar-height) 0 clamp(145px, 10vw + 40px, 224px);
+  padding: var(--bar-height) 0 clamp(32px, 10vw - 90px, 94px);
 }
+/* Align the copy with the chart while the savings card takes its own row. */
+.hero-copy { padding-bottom: 130px; }
 .hero-copy h1 {
   font-size: clamp(50px, 6.17vw, 90px);
   line-height: 1.08;
@@ -189,7 +191,9 @@ html:has(.welcome) { scroll-behavior: smooth; }
 .balance-scene {
   width: min(90%, 555px);
   justify-self: start;
-  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 16px;
   container-type: inline-size;
   padding-block: 12px;
 }
@@ -283,18 +287,15 @@ html:has(.welcome) { scroll-behavior: smooth; }
 }
 .balance-summary > div + div svg { left: 4cqw; background: #ffecdf; color: var(--spending); }
 .travel-preview {
-  position: absolute;
-  top: calc(100% - 12px - 2cqw);
-  left: -11%;
   display: grid;
   grid-template-columns: 33% 1fr;
   align-items: center;
   overflow: clip;
-  width: 65%;
+  width: max(200px, 55%);
   background: white;
   border-radius: max(16px, 3.8cqw);
   animation: surface-enter .6s .18s var(--ease-out) backwards;
-  transition: transform .25s, box-shadow .25s;
+  transition: box-shadow .25s;
 }
 .travel-preview .travel-scene {
   width: 100%;
@@ -644,13 +645,13 @@ html:has(.welcome) { scroll-behavior: smooth; }
   .welcome-secondary:hover:not(:disabled) { background: #fff; }
   .welcome-btn:hover .lucide-arrow-right { transform: translateX(3px); }
   .welcome-btn:hover .lucide-arrow-up-right { transform: translate(2px, -2px); }
-  .travel-preview:hover { transform: translateY(-4px); }
+  .travel-preview:hover { box-shadow: 0 12px 32px -6px #0a423b42; }
   .tour-purchase:hover { color: var(--accent); }
 }
 
 /* Keep the skyline below the actions as the panorama scales on wide displays. */
 @media (min-width: 1920px) {
-  .hero-row { min-height: calc(536px + 15vw); padding-bottom: calc(15vw - 64px); }
+  .hero-row { min-height: calc(536px + 15vw); padding-bottom: calc(15vw - 194px); }
 }
 @media (max-width: 1160px) {
   .welcome { --gutter: 5%; --bar-inset: 14px; --bar-height: 86px; }
@@ -658,9 +659,9 @@ html:has(.welcome) { scroll-behavior: smooth; }
   .welcome-account { gap: 20px; }
   .welcome-menu a { padding-inline: 11px; }
   .welcome-nav-btn { padding-inline: 18px; font-size: 14px; }
-  .hero-row { grid-template-columns: 47% 53%; min-height: max(628px, 50vw + 70px); padding-bottom: 12vw; }
+  .hero-row { grid-template-columns: 47% 53%; min-height: max(628px, 50vw + 70px); padding-bottom: 2vw; }
+  .hero-copy { padding-bottom: 10vw; }
   .balance-scene { width: 87%; }
-  .travel-preview { left: -6%; }
   .hero-actions .welcome-btn { padding-inline: 20px; font-size: 15px; min-height: 51px; }
   .welcome-card p, .tour-copy p, .welcome-why li { font-size: 15px; }
   .welcome-why { gap: 5%; }
@@ -678,7 +679,7 @@ html:has(.welcome) { scroll-behavior: smooth; }
   .hero-copy p { font-size: 16px; }
   .hero-actions { gap: 10px; margin-top: 24px; }
   .hero-actions .welcome-btn { padding-inline: 12px; gap: 8px; font-size: 14px; min-height: 48px; }
-  .travel-preview { width: 72%; }
+  .travel-preview { margin-left: min(0px, 55% - 200px); }
   .welcome-why li { gap: 10px; }
   .coffee-example { padding: 20px; }
   .coffee-controls > div { gap: 5px; font-size: 16px; }
@@ -748,7 +749,7 @@ html:has(.welcome) { scroll-behavior: smooth; }
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     gap: 32px;
-    padding: calc(var(--bar-height) + 25px) 0 clamp(167px, 45vw, 235px);
+    padding: calc(var(--bar-height) + 25px) 0 clamp(104px, 27vw, 140px);
   }
   .welcome-hero { background: linear-gradient(#b1e9ea, #f0f7eb 50%, #d0f2e3); }
   .finance-landscape {
@@ -756,19 +757,19 @@ html:has(.welcome) { scroll-behavior: smooth; }
     object-position: right bottom;
     mask-image: linear-gradient(transparent, black 40%);
   }
-  .hero-copy { text-align: center; }
+  .hero-copy { text-align: center; padding-bottom: 0; }
   .hero-copy h1 { font-size: min(14.5vw, 78px); letter-spacing: -.06em; }
   .hero-copy p { margin: 14px auto 0; max-width: min(100%, 395px); text-wrap: balance; }
   .hero-actions { justify-content: center; }
   .hero-actions .welcome-btn { padding-inline: clamp(12px, 4.1vw, 24px); }
   .balance-scene { width: min(100%, 440px); justify-self: center; padding: 0; }
-  .balance-card { width: 94%; margin-left: 5%; border-radius: 20px; }
+  .balance-card { width: 100%; border-radius: 20px; }
   .balance-value strong { font-size: 8.4cqw; }
   .balance-summary { padding-top: 3cqw; }
   .balance-summary > div { padding-left: 11cqw; }
   .balance-summary > div + div { padding-left: 15cqw; }
   .balance-summary svg { width: 9cqw; height: 9cqw; padding: 2cqw; }
-  .travel-preview { top: calc(100% - 2cqw); left: 0; width: 71%; }
+  .travel-preview { margin-left: 0; width: 71%; }
   .welcome h2 { font-size: clamp(30px, 7vw, 38px); }
   .welcome-features, .welcome-tour, .welcome-why { max-width: 500px; }
   .welcome-why { grid-template-columns: 1fr; gap: 30px; padding-block: 48px; }
