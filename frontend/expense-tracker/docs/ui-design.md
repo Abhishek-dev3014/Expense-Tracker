@@ -54,12 +54,21 @@ The shared colors live in [index.css](../src/index.css), the public layout in [w
 - The short animations settle automatically. The system preference for reduced motion disables animations, transitions and smooth scrolling.
 - The landing components and sample calculations are in `src/pages/Landing`. The artwork is in `public/illustrations`.
 
+## Request feedback
+
+The [running animation in Reddit’s mobile feed](https://www.marvlous.com/ios/reddit) inspired a short running cycle. FinTrack’s [SVG runner](../src/components/ui/RupeeLoader.jsx) pairs the gold ₹ coin and green sprout from the homepage with a pair of sneakers. Its [CSS animation](../src/styles/rupee-loader.css) keeps the symbol upright through each stride. Reduced motion leaves a static coin and the same status text.
+
+- Use `LoadingState` for the workspace, panels and tables. On phones the overview caption sits above the card placeholders so it stays visible. Transactions uses `LoadingCaption` above the filters and `SkeletonRows` below them.
+- Use `LoadingIndicator` for labeled actions and refreshes. `RequestButton` keeps a row action’s size and accessible name while its click handler runs. Return the request promise from the handler so the button can stop the animation and re-enable on completion or failure.
+- Keep routine background sync quiet. Never delay a response to finish a cycle.
+
 ## December verification
 
 - The optimized frontend built successfully. ESLint and 57 frontend tests passed, including three tests for the landing page calculations.
 - At 320, 390 and 1440 px, the coffee example covered zero to 30 cups, the link to the travel goal, all five ₹500 contributions and the reset. The phone checks used reduced motion.
 - Chrome layout checks covered 27 widths from 320 to 1920 px. The interactive walkthrough, chart, navigation, FAQ, login recovery and signup flow ran at 390 and 1440 px. Automated axe scans reported no violations in the tested landing, budget demo, goal demo, login, signup or overview states at those two widths.
-- At 320, 390, 768, 1024 and 1440 px, checks covered delayed dashboard code and data, switching to expenses only, opening the expense dialog, and retrying a failed goals request. The overview card grid started at the same vertical position before and after loading in those checks. The total height changed by at most 6 px with the fixture data.
+- At 320, 390, 768, 1024 and 1440 px, checks covered delayed dashboard code and data, switching to expenses only, opening the expense dialog, and retrying a failed goals request.
+- The rupee loader stayed in view at those five overview widths. Chrome checks also covered reduced motion, a delayed dashboard after sign-in, interrupted transaction searches, failed requests and retries, and loading on the ten other dashboard routes at 320, 390 and 1440 px.
 - Signed-in checks used intercepted local API responses. No live accounts or production transactions were used.
 
 ## Interface conventions
