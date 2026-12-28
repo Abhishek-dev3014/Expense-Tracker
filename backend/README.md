@@ -88,6 +88,7 @@ Base URL: `http://localhost:5001`. Authentication returns `{ "token": "..." }`; 
 | Authentication | `POST /api/auth/signup`, `POST /api/auth/login`, `GET /api/auth/profile`, `POST /api/auth/complete-tutorial` |
 | Categories | `GET /api/categories?type=expense`, `POST /api/categories` |
 | Transactions | `GET /api/transactions`, `POST /api/income`, `POST /api/expense`, `PUT/DELETE /api/transactions/{id}` |
+| [AI Quick Add](../docs/quick-add.md) | `POST /api/transactions/quick-add/preview`, `POST /api/transactions/quick-add/confirm` |
 | Import | `POST /api/transactions/batch`; `/api/batch` retained as an alias |
 | Overview | `GET /api/dashboard?page=1` |
 | Budget | `GET /api/budget`, `POST /api/budget` |

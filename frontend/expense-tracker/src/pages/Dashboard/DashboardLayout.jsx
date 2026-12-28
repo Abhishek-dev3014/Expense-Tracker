@@ -6,6 +6,7 @@ import LoadingState from "../../components/ui/LoadingState"
 import Topbar from "../../components/dashboard/Topbar"
 import AddIncomeModal from "../../components/dashboard/AddIncomeModal"
 import AddExpenseModal from "../../components/dashboard/AddExpenseModal"
+import QuickAddDialog from "../../components/dashboard/QuickAddDialog"
 import TutorialOverlay from "../../components/dashboard/TutorialOverlay"
 import { BASE_URL } from "../../utils/apiPaths"
 import { transactionNotice } from "../../utils/transactionNotice"
@@ -78,12 +79,27 @@ export default function DashboardLayout() {
   const location = useLocation()
   const mobileNav = useRef(null)
   const authToken = token || localStorage.getItem("token")
+  const tutorialOpen = user && !user.hasSeenTutorial && !localStorage.getItem(`tutorial_seen_${user._id}`)
   const section = location.pathname.split("/")[2] || ""
   const [title, subtitle] = pages[section] || pages[""]
   // Overview, transactions and analytics refresh their own data. Goals are independent
   // of transaction sync and must keep any open form, loading or retry state.
   const refreshOnTransaction = ["budget", "reports", "recurring", "debts", "achievements", "category-rules"].includes(section)
   const viewKey = refreshOnTransaction ? contentRevision : !section && Boolean(expensesOnly)
+
+  useEffect(() => {
+    if (entry || sidebarOpen || tutorialOpen) return
+    function openQuickAdd(event) {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k" ||
+          event.altKey || event.shiftKey || event.defaultPrevented || event.repeat ||
+          event.target.closest("input, textarea, select, [contenteditable]") ||
+          document.querySelector('dialog[open], [role="dialog"]')) return
+      event.preventDefault()
+      setEntry({ type: "quick" })
+    }
+    document.addEventListener("keydown", openQuickAdd)
+    return () => document.removeEventListener("keydown", openQuickAdd)
+  }, [entry, sidebarOpen, tutorialOpen])
 
   useEffect(() => {
     const refresh = () => setContentRevision((value) => value + 1)
@@ -208,7 +224,8 @@ export default function DashboardLayout() {
         </>
       )}
       <div className="main-content" inert={sidebarOpen ? true : undefined}>
-        <Topbar title={title} onOpenSidebar={() => setSidebarOpen(true)} />
+        <Topbar title={title} onOpenSidebar={() => setSidebarOpen(true)}
+          onQuickAdd={() => setEntry({ type: "quick" })} />
         <main className={`main-scroller${!section || section === "transactions" ? " tracking-workspace" : ""}${section === "analytics" || section === "insights" ? " analytics-workspace" : ""}`} id="main-content">
           <div className="page-header">
             <div>
@@ -304,11 +321,18 @@ export default function DashboardLayout() {
           onSubmit={(data) => saveTransaction("expense", data)}
         />
       )}
-      {user &&
-        !user.hasSeenTutorial &&
-        !localStorage.getItem(`tutorial_seen_${user._id}`) && (
-          <TutorialOverlay onComplete={completeTutorial} />
-        )}
+      {entry?.type === "quick" && (
+        <QuickAddDialog
+          token={authToken}
+          onClose={() => setEntry(null)}
+          onSaved={(count) => {
+            setEntry(null)
+            toast.success(`${count} expense${count === 1 ? "" : "s"} added`)
+            window.dispatchEvent(new Event("transactions-updated"))
+          }}
+        />
+      )}
+      {tutorialOpen && <TutorialOverlay onComplete={completeTutorial} />}
     </div>
   )
 }

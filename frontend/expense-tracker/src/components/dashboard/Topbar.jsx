@@ -1,6 +1,6 @@
-import { Menu, ChevronRight, CalendarDays } from "lucide-react"
+import { Menu, ChevronRight, CalendarDays, Sparkles } from "lucide-react"
 import { useAuth } from "../../context/AuthContext"
-export default function Topbar({ title, onOpenSidebar }) {
+export default function Topbar({ title, onOpenSidebar, onQuickAdd }) {
   const { user } = useAuth()
   return (
     <header className="topbar">
@@ -19,6 +19,16 @@ export default function Topbar({ title, onOpenSidebar }) {
         </div>
       </div>
       <div className="topbar-end">
+        <button
+          className="quick-trigger"
+          onClick={onQuickAdd}
+          aria-haspopup="dialog"
+          aria-keyshortcuts="Control+k Meta+k"
+        >
+          <Sparkles size={16} aria-hidden="true" />
+          Quick add
+          <kbd aria-hidden="true">{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K"}</kbd>
+        </button>
         <span className="topbar-date">
           <CalendarDays size={14} />
           {new Date().toLocaleDateString("en-IN", {

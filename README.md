@@ -2,6 +2,8 @@
 
 A React application backed by a Java 21 / Spring Boot 4.1.1 REST API and MongoDB. The optional Python/FastAPI service supplies expense-category predictions.
 
+Use [AI Quick Add](docs/quick-add.md) from any dashboard page with **Ctrl+K** or **⌘K**. Try `Lunch 120, auto 60 and groceries 250`, review the ₹430 total, then save the three expenses together.
+
 ## Start locally
 
 Prerequisites: JDK 21+, Node.js 22+, and a reachable MongoDB instance. Maven is downloaded automatically by the checked-in Maven wrapper; no global Maven installation is needed.
