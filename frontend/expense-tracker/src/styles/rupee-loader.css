@@ -1,0 +1,97 @@
+.rupee-coin {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.rupee-runner {
+  --step: 360ms;
+  width: 72px;
+  height: auto;
+  flex: none;
+}
+
+/* The resting pose also works with motion turned off. */
+.rupee-stride { transform: rotate(-60deg); }
+.rupee-shin { transform-origin: 0 14px; transform: rotate(26deg); }
+.rupee-shoe { transform-origin: 0 28px; transform: rotate(13deg); }
+.rupee-far { --phase: calc(-1 * var(--step)); transform: rotate(39deg); }
+.rupee-far .rupee-shin { transform: rotate(54deg); }
+.rupee-far .rupee-shoe { transform: rotate(-35deg); }
+.rupee-shadow, .rupee-glint { transform-box: fill-box; transform-origin: center; }
+.rupee-sprout { transform-origin: 52px 19px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rupee-coin { animation: rupee-hop .72s ease-in-out infinite; }
+  .rupee-bob { animation: rupee-bob var(--step) ease-in-out infinite; }
+  .rupee-shadow { animation: rupee-shadow var(--step) ease-in-out infinite; }
+  .rupee-sprout { animation: rupee-sway var(--step) ease-in-out infinite; }
+  .rupee-trail { animation: rupee-trail var(--step) linear infinite; }
+  .rupee-glint { animation: rupee-glint calc(4 * var(--step)) ease-in-out infinite; }
+
+  /* Two steps per stride. Both shoes plant on the same baseline, a step apart. */
+  .rupee-stride, .rupee-shin, .rupee-shoe {
+    animation-duration: calc(2 * var(--step));
+    animation-delay: var(--phase, 0s);
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+  }
+  .rupee-stride { animation-name: rupee-stride; }
+  .rupee-shin { animation-name: rupee-shin; }
+  .rupee-shoe { animation-name: rupee-shoe; }
+}
+
+@keyframes rupee-stride {
+  0%, 100% { transform: rotate(-60deg); }
+  12.5% { transform: rotate(-32deg); }
+  25% { transform: rotate(-26deg); }
+  37.5% { transform: rotate(9deg); }
+  50% { transform: rotate(39deg); }
+  62.5% { transform: rotate(5deg); }
+  75% { transform: rotate(-38deg); }
+  87.5% { transform: rotate(-69deg); }
+}
+@keyframes rupee-shin {
+  0%, 100% { transform: rotate(26deg); }
+  12.5% { transform: rotate(18deg); }
+  25% { transform: rotate(60deg); }
+  37.5% { transform: rotate(42deg); }
+  50% { transform: rotate(54deg); }
+  62.5% { transform: rotate(105deg); }
+  75% { transform: rotate(115deg); }
+  87.5% { transform: rotate(93deg); }
+}
+@keyframes rupee-shoe {
+  0%, 100% { transform: rotate(13deg); }
+  12.5% { transform: rotate(6deg); }
+  25% { transform: rotate(-34deg); }
+  37.5% { transform: rotate(-23deg); }
+  50%, 75% { transform: rotate(-35deg); }
+  62.5% { transform: rotate(-42deg); }
+  87.5% { transform: rotate(-15deg); }
+}
+@keyframes rupee-bob {
+  0%, 100% { transform: translateY(-4px); }
+  50% { transform: translateY(1px); }
+}
+@keyframes rupee-shadow {
+  0%, 100% { transform: scaleX(.7); opacity: .09; }
+  50% { transform: scaleX(1); opacity: .19; }
+}
+@keyframes rupee-sway {
+  0%, 100% { transform: rotate(6deg); }
+  50% { transform: rotate(-12deg); }
+}
+@keyframes rupee-trail {
+  0% { transform: translateX(7px); opacity: 0; }
+  40% { opacity: .8; }
+  100% { transform: translateX(-3px); opacity: 0; }
+}
+@keyframes rupee-glint {
+  0%, 45%, 100% { transform: scale(0); }
+  22% { transform: scale(1) rotate(45deg); }
+}
+@keyframes rupee-hop {
+  0%, 100% { transform: translateY(1px) rotate(-7deg); }
+  50% { transform: translateY(-3px) rotate(9deg); }
+}

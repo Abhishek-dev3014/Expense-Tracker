@@ -1,9 +1,20 @@
+import RupeeLoader from "./RupeeLoader"
+
 export function LoadingIndicator({ children = "Loading…", className = "" }) {
   return (
     <span className={`loading-indicator ${className}`}>
-      <span className="loading-meter" aria-hidden="true"><i /><i /><i /></span>
+      <RupeeLoader inline />
       <span>{children}</span>
     </span>
+  )
+}
+
+export function LoadingCaption({ children }) {
+  return (
+    <div className="loading-state-caption" role="status">
+      <RupeeLoader />
+      <span className="loading-state-label">{children}</span>
+    </div>
   )
 }
 
@@ -11,9 +22,9 @@ function SkeletonLine({ width = "65%", large = false }) {
   return <span className={`loading-skeleton loading-line${large ? " loading-line-large" : ""}`} style={{ width }} />
 }
 
-function SkeletonRows({ rows = 5 }) {
+export function SkeletonRows({ rows = 5 }) {
   return (
-    <div className="loading-rows">
+    <div className="loading-rows" aria-hidden="true">
       {Array.from({ length: rows }, (_, index) => (
         <div className="loading-row" key={index}>
           <span className="loading-skeleton loading-avatar" />
@@ -45,12 +56,8 @@ function SkeletonChart() {
 export default function LoadingState({ label = "Loading your workspace…", variant = "dashboard", cards = 4, rows = 5 }) {
   const compact = variant === "table" || variant === "panel"
   return (
-    <div className={`loading-state loading-state-${variant}`} role="status" aria-live="polite" aria-atomic="true">
-      <div className="loading-state-caption">
-        {!compact && <img className="finance-loader" src="/favicon.svg" alt="" width="44" height="44" />}
-        <span className="loading-state-label">{compact ? <LoadingIndicator>{label}</LoadingIndicator> : label}</span>
-        {!compact && <span className="loading-caption-track" aria-hidden="true" />}
-      </div>
+    <div className={`loading-state loading-state-${variant}`}>
+      <LoadingCaption>{label}</LoadingCaption>
       {variant !== "launch" && <div className="loading-layout" aria-hidden="true">
         {compact ? <SkeletonRows rows={rows} /> : (
           <>

@@ -22,37 +22,38 @@ const CategoryRules = lazy(() => import("./pages/Dashboard/CategoryRules"))
 
 const App = () => {
   return (
-    <Suspense
-      fallback={
-        <LoadingState variant="launch" label="Opening your FinTrack workspace…" />
-      }
-    >
-      <Routes>
-        <Route path="/" element={<Landing />} />
+    <Routes>
+      <Route path="/" element={<Landing />} />
 
-        {/* Auth */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<SignUp />} />
+      {/* Auth */}
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<SignUp />} />
 
-        {/* Dashboard */}
-        <Route path="/dashboard" element={<DashboardLayout />}>
-          <Route index element={<Home />} />
-          <Route path="analytics" element={<Analytics />} />
-          <Route path="transactions" element={<Transactions />} />
-          <Route path="budget" element={<Budget />} />
-          <Route path="insights" element={<AIInsights />} />
-          <Route path="reports" element={<Reports />} />
-          <Route path="recurring" element={<Recurring />} />
-          <Route path="goals" element={<Goals />} />
-          <Route path="achievements" element={<Achievements />} />
-          <Route path="debts" element={<Debts />} />
-          <Route path="category-rules" element={<CategoryRules />} />
-        </Route>
+      {/* Dashboard */}
+      <Route
+        path="/dashboard"
+        element={
+          <Suspense fallback={<LoadingState variant="launch" label="Opening your FinTrack workspace…" />}>
+            <DashboardLayout />
+          </Suspense>
+        }
+      >
+        <Route index element={<Home />} />
+        <Route path="analytics" element={<Analytics />} />
+        <Route path="transactions" element={<Transactions />} />
+        <Route path="budget" element={<Budget />} />
+        <Route path="insights" element={<AIInsights />} />
+        <Route path="reports" element={<Reports />} />
+        <Route path="recurring" element={<Recurring />} />
+        <Route path="goals" element={<Goals />} />
+        <Route path="achievements" element={<Achievements />} />
+        <Route path="debts" element={<Debts />} />
+        <Route path="category-rules" element={<CategoryRules />} />
+      </Route>
 
-        {/* Fallback */}
-        <Route path="*" element={<Navigate to="/login" />} />
-      </Routes>
-    </Suspense>
+      {/* Fallback */}
+      <Route path="*" element={<Navigate to="/login" />} />
+    </Routes>
   )
 }
 
