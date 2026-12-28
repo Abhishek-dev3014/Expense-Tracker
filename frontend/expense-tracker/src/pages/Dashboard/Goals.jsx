@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react"
 import axios from "axios"
 import { BASE_URL } from "../../utils/apiPaths"
 import LoadingState from "../../components/ui/LoadingState"
+import RequestButton from "../../components/ui/RequestButton"
 import GoalDialog from "../../components/dashboard/GoalDialog"
 import toast from "react-hot-toast"
 import {
@@ -168,13 +169,13 @@ const Goals = () => {
                     </div>
                     <h3 className="text-2xl font-bold text-stone-800 group-hover:text-emerald-800 transition-colors">{goal.name}</h3>
                   </div>
-                  <button
+                  <RequestButton
                     aria-label={`Delete ${goal.name}`}
                     onClick={() => handleDelete(goal._id)}
                     className="p-3 rounded-lg bg-white text-stone-500 hover:text-rose-700 hover:bg-rose-500/10 transition-all"
                   >
                     <Trash2 size={18} />
-                  </button>
+                  </RequestButton>
                 </div>
 
                 <div className="space-y-6">
@@ -202,14 +203,14 @@ const Goals = () => {
                         <Calendar size={14} />
                         <span>Deadline: {goal.deadline ? new Date(goal.deadline).toLocaleDateString() : 'N/A'}</span>
                      </div>
-                     <button
+                     <RequestButton
                         disabled={goal.status === 'completed'}
                         onClick={() => addFunds(goal._id, goal.currentAmount, goal.targetAmount)}
                         className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-bold transition-all active:scale-95 ${goal.status === 'completed' ? 'bg-emerald-50 text-emerald-500 cursor-not-allowed' : 'bg-white text-stone-800 hover:bg-white border border-stone-200'}`}
                      >
                         <Wallet size={16} />
                         {goal.status === 'completed' ? 'Goal Achieved' : 'Add Funds'}
-                     </button>
+                     </RequestButton>
                   </div>
                 </div>
               </div>

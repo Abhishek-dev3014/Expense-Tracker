@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { Heart, Settings2, Trash2 } from "lucide-react"
 import { useAuth } from "../../context/AuthContext"
+import { LoadingIndicator } from "../ui/LoadingState"
 import {
   SPENDING_VALUES,
   spendingLabel,
@@ -105,7 +106,7 @@ export default function SpendingValues({ month }) {
         </p>
       )}
       {!data && !state.error && (
-        <p role="status">Preparing your personal spending review…</p>
+        <p role="status"><LoadingIndicator>Preparing your personal spending review…</LoadingIndicator></p>
       )}
       {data && (
         <>
@@ -328,7 +329,7 @@ export default function SpendingValues({ month }) {
         </>
       )}
       <p role="status" className="spending-review-notice">
-        {notice}
+        {busy ? <LoadingIndicator>{notice}</LoadingIndicator> : notice}
       </p>
     </section>
   )

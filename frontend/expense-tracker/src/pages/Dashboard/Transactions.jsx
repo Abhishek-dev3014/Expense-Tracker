@@ -21,7 +21,8 @@ import { RepeatButton } from "../../components/dashboard/RepeatEntry"
 import ImportModal from "../../components/dashboard/ImportModal"
 import SplitModal from "../../components/dashboard/SplitModal"
 import EditTransactionModal from "../../components/dashboard/EditTransactionModal"
-import LoadingState, { LoadingIndicator } from "../../components/ui/LoadingState"
+import { LoadingCaption, SkeletonRows } from "../../components/ui/LoadingState"
+import RequestButton from "../../components/ui/RequestButton"
 import { BASE_URL } from "../../utils/apiPaths"
 
 export default function Transactions() {
@@ -155,6 +156,10 @@ export default function Transactions() {
     "Food", "Grocery", "Transport", "Travel", "Shopping", "Clothing", "Electronics", "Rent", "Utilities", "Entertainment", "Health", "Education", "Other", "General",
     "Salary", "Freelance", "Business", "Investment", ...categories, ...transactions.map((tx) => tx.category).filter(Boolean), ...(category ? [category] : []),
   ])].sort((a, b) => a.localeCompare(b))
+  const countLabel = `${total} ${total === 1 ? "transaction" : "transactions"}`
+  const resultLabel = hasFilters
+    ? `${countLabel} ${total === 1 ? "matches" : "match"} your filters`
+    : `${countLabel} recorded`
   return (
     <section className="panel transaction-ledger" aria-label="Transaction history" aria-busy={loading}>
       <div className="ledger-heading">
@@ -162,9 +167,11 @@ export default function Transactions() {
           <h2>Your money journal</h2>
           <p className="ledger-description">Find an expense, check the details, or pick up where you left off.</p>
         </div>
-        <span className="ledger-count" role="status">
-          {loading ? <LoadingIndicator>Updating…</LoadingIndicator> : `${total} ${total === 1 ? "transaction" : "transactions"}`}
-        </span>
+        {loading ? (
+          <LoadingCaption>Loading transactions…</LoadingCaption>
+        ) : (
+          <span className="ledger-count">{countLabel}</span>
+        )}
       </div>
       <div className="transaction-toolbar">
         <div className="transaction-search">
@@ -212,7 +219,10 @@ export default function Transactions() {
       </div>
       {categoryError && <p className="filter-notice" role="status">Some saved categories couldn’t load. <button className="text-link" onClick={refresh}>Retry</button></p>}
       <div className="ledger-results" role="status">
-        <span>{loading ? "Finding transactions…" : error ? "Results unavailable" : `${total} ${total === 1 ? "transaction" : "transactions"}${hasFilters ? (total === 1 ? " matches your filters" : " match your filters") : " recorded"}`} <span aria-hidden="true">·</span> Newest first</span>
+        <span>
+          {!loading && <>{error ? "Results unavailable" : resultLabel} <span aria-hidden="true">·</span> </>}
+          Newest first
+        </span>
         {hasFilters && <button className="text-link" onClick={clearFilters}>Reset filters</button>}
       </div>
       {error && (
@@ -233,7 +243,7 @@ export default function Transactions() {
         </div>
       )}
       {loading ? (
-        <LoadingState variant="table" label="Loading your transactions…" rows={6} />
+        <div className="loading-state-table"><SkeletonRows rows={6} /></div>
       ) : error ? null : transactions.length ? (
         <div className="table-scroll">
           <table className="activity-table">
@@ -328,14 +338,14 @@ export default function Transactions() {
                           <Users size={14} />
                         </button>
                       )}
-                      <button
+                      <RequestButton
                         className="icon-button"
                         onClick={() => remove(tx)}
                         aria-label={`Delete ${tx.title}`}
                         title="Delete transaction"
                       >
                         <Trash2 size={14} />
-                      </button>
+                      </RequestButton>
                     </div>
                   </td>
                 </tr>
@@ -368,7 +378,7 @@ export default function Transactions() {
       )}
       <div className="table-footer">
         <span>
-          {loading ? "Updating…" : error ? "Please retry to load your history" : total ? `Showing ${(page - 1) * 10 + 1}–${(page - 1) * 10 + transactions.length} of ${total} · Page ${page} of ${totalPages}` : "No transactions to show"}
+          {loading ? null : error ? "Please retry to load your history" : total ? `Showing ${(page - 1) * 10 + 1}–${(page - 1) * 10 + transactions.length} of ${total} · Page ${page} of ${totalPages}` : "No transactions to show"}
         </span>
         <div className="flex gap-1">
           <button

@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react"
 import axios from "axios"
 import { BASE_URL } from "../../utils/apiPaths"
 import LoadingState, { LoadingIndicator } from "../../components/ui/LoadingState"
+import RequestButton from "../../components/ui/RequestButton"
 import {
   RotateCcw,
   Plus,
@@ -20,6 +21,7 @@ const Recurring = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [processing, setProcessing] = useState(false)
+  const [saving, setSaving] = useState(false)
   const [showAddForm, setShowAddForm] = useState(false)
   const [formData, setFormData] = useState({
     title: "",
@@ -69,6 +71,8 @@ const Recurring = () => {
 
   const handleAdd = async (e) => {
     e.preventDefault()
+    if (saving) return
+    setSaving(true)
     try {
       const token = localStorage.getItem("token")
       await axios.post(`${BASE_URL}/api/recurring`, formData, {
@@ -86,6 +90,8 @@ const Recurring = () => {
       })
     } catch (err) {
       console.error(err)
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -129,7 +135,7 @@ const Recurring = () => {
             disabled={processing || items.length === 0}
             className="flex items-center gap-2 px-6 py-3 rounded-lg bg-white border border-stone-200 hover:bg-white text-stone-800 transition-all active:scale-95 disabled:opacity-50"
           >
-            {processing ? <LoadingIndicator>Processing payments…</LoadingIndicator> : "Process Pending"}
+            {processing && !loading ? <LoadingIndicator>Processing payments…</LoadingIndicator> : "Process Pending"}
           </button>
 
           <button
@@ -217,19 +223,20 @@ const Recurring = () => {
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <button
+                  <RequestButton
                     onClick={() => toggleStatus(item._id, item.status)}
                     className={`p-3 rounded-xl transition-all ${item.status === 'active' ? 'bg-amber-500/10 text-amber-500 hover:bg-amber-500/20' : 'bg-emerald-50 text-emerald-500 hover:bg-emerald-50'}`}
                     title={item.status === 'active' ? 'Pause' : 'Activate'}
                   >
                     {item.status === 'active' ? <Pause size={18} /> : <Play size={18} />}
-                  </button>
-                  <button
+                  </RequestButton>
+                  <RequestButton
                     onClick={() => handleDelete(item._id)}
+                    aria-label={`Delete ${item.title}`}
                     className="p-3 rounded-xl bg-white text-stone-600 hover:bg-rose-500/10 hover:text-rose-700 transition-all"
                   >
                     <Trash2 size={18} />
-                  </button>
+                  </RequestButton>
                 </div>
               </div>
             </div>
@@ -336,9 +343,11 @@ const Recurring = () => {
                 </button>
                 <button
                   type="submit"
+                  disabled={saving}
+                  aria-busy={saving}
                   className="flex-1 py-4 rounded-lg bg-emerald-100 text-stone-800 font-semibold hover:bg-emerald-100 shadow-sm shadow-brand-500/25 transition-all active:scale-95 btn-primary"
                 >
-                  Create Rule
+                  {saving ? <LoadingIndicator>Saving…</LoadingIndicator> : "Create Rule"}
                 </button>
               </div>
             </form>

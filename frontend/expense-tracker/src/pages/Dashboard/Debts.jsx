@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 import axios from "axios"
 import { BASE_URL } from "../../utils/apiPaths"
 import LoadingState from "../../components/ui/LoadingState"
+import RequestButton from "../../components/ui/RequestButton"
 import { Users, HandMetal, CheckCircle2, Search, ArrowUpRight, ArrowDownLeft } from "lucide-react"
 
 const Debts = () => {
@@ -148,12 +149,12 @@ const Debts = () => {
 
                       <div className="flex items-center gap-6">
                         <p className="text-xl font-semibold text-emerald-800">₹{debt.amount.toLocaleString()}</p>
-                        <button
+                        <RequestButton
                           onClick={() => handleSettle(debt.transactionId, debt.person)}
                           className="px-6 py-3 rounded-xl bg-emerald-100 text-stone-800 text-[10px] font-semibold uppercase tracking-wide opacity-0 group-hover:opacity-100 transition-all shadow-sm shadow-emerald-500/20 active:scale-95"
                         >
                           Settle
-                        </button>
+                        </RequestButton>
                       </div>
                     </div>
                   ))
@@ -190,28 +191,28 @@ const Debts = () => {
 
                         {iou.status === "pending" && (
                           <div className="flex gap-2">
-                             <button
+                             <RequestButton
                                onClick={() => handleRespond(iou._id, "accepted")}
                                className="px-4 py-2 rounded-xl bg-emerald-100 text-stone-800 text-[9px] font-semibold uppercase tracking-wide transition-all"
                              >
                                Accept
-                             </button>
-                             <button
+                             </RequestButton>
+                             <RequestButton
                                onClick={() => handleRespond(iou._id, "rejected")}
                                className="px-4 py-2 rounded-xl bg-white text-stone-600 text-[9px] font-semibold uppercase tracking-wide hover:text-stone-800 transition-all"
                              >
                                Reject
-                             </button>
+                             </RequestButton>
                           </div>
                         )}
 
                         {iou.status === "accepted" && (
-                          <button
+                          <RequestButton
                             onClick={() => handleSettleSocial(iou._id)}
                             className="px-6 py-2 rounded-xl bg-emerald-100 text-stone-800 text-[9px] font-semibold uppercase tracking-wide transition-all shadow-sm shadow-emerald-500/20"
                           >
                             Mark Paid
-                          </button>
+                          </RequestButton>
                         )}
 
                         {iou.status === "settled" && (

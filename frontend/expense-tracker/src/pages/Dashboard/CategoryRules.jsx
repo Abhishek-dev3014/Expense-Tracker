@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { Pencil, Pause, Play, Trash2, Tags } from "lucide-react"
 import CategorySelect from "../../components/dashboard/CategorySelect"
 import LoadingState, { LoadingIndicator } from "../../components/ui/LoadingState"
+import RequestButton from "../../components/ui/RequestButton"
 import { useAuth } from "../../context/AuthContext"
 import { BASE_URL } from "../../utils/apiPaths"
 
@@ -136,15 +137,15 @@ export default function CategoryRules() {
                   </div>
                   <div className="category-memory-actions">
                     <button className="btn" disabled={busy || Boolean(editing)} onClick={() => { setEditing(rule._id); setDeleting(null); setError("") }}><Pencil size={14} /> Edit</button>
-                    <button className="btn" disabled={busy || Boolean(editing)} onClick={() => update(rule, { enabled: !rule.enabled })} aria-label={`${rule.enabled ? "Pause" : "Resume"} rule for ${rule.description}`}>
+                    <RequestButton className="btn" disabled={busy || Boolean(editing)} onClick={() => update(rule, { enabled: !rule.enabled })} aria-label={`${rule.enabled ? "Pause" : "Resume"} rule for ${rule.description}`}>
                       {rule.enabled ? <Pause size={14} /> : <Play size={14} />} {rule.enabled ? "Pause" : "Resume"}
-                    </button>
+                    </RequestButton>
                     <button className="btn" disabled={busy || Boolean(editing)} onClick={() => setDeleting(rule._id)} aria-label={`Remove rule for ${rule.description}`}><Trash2 size={14} /> Remove</button>
                   </div>
                   {deleting === rule._id && (
                     <div className="category-memory-delete" role="group" aria-label="Confirm rule removal">
                       <p>Remove this remembered choice? Future Auto-detect will use the model for this description.</p>
-                      <button className="btn" disabled={busy} onClick={() => remove(rule)}>Remove rule</button>
+                      <RequestButton className="btn" disabled={busy} onClick={() => remove(rule)}>Remove rule</RequestButton>
                       <button className="btn" disabled={busy} onClick={() => setDeleting(null)}>Keep rule</button>
                     </div>
                   )}
