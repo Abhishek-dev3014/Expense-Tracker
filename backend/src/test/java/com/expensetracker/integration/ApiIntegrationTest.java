@@ -134,6 +134,86 @@ class ApiIntegrationTest {
     }
 
     @Test
+    void quickAddPreviewsWithoutWritingAndConfirmsReviewedRowsOncePerAccount() throws Exception {
+        String preview = "/api/transactions/quick-add/preview";
+        String confirm = "/api/transactions/quick-add/confirm";
+        var note = Map.of("text", "Aaj 120 ka lunch kiya, 60 auto mein aur 250 ki groceries li.");
+        call(post(preview), null, note, 401);
+        var token = signup("one@quick.test");
+        var other = signup("two@quick.test");
+        call(post("/api/categories"), token, Map.of("type", "expense", "name", "Campus"), 201);
+        call(
+                post("/api/expense"),
+                token,
+                Map.of(
+                        "title",
+                        "Lunch",
+                        "amount",
+                        70,
+                        "category",
+                        "Campus",
+                        "rememberCategory",
+                        true),
+                201);
+        var draft = call(post(preview), token, note, 200);
+        var rows = draft.get("expenses");
+        assertThat(rows.size()).isEqualTo(3);
+        assertThat(rows.get(0).get("category").asString()).isEqualTo("Campus");
+        assertThat(rows.get(0).get("categoryStatus").asString()).isEqualTo("remembered");
+        assertThat(rows.get(1).get("categoryStatus").asString()).isEqualTo("unavailable");
+        assertThat(call(post(preview), other, note, 200).toString()).doesNotContain("Campus");
+        assertThat(mongo.getCollection("transactions").countDocuments()).isEqualTo(1);
+        var first =
+                Map.of(
+                        "title",
+                        "Lunch",
+                        "amount",
+                        "120.25",
+                        "date",
+                        "2025-04-01",
+                        "category",
+                        "Campus");
+        var second =
+                Map.of(
+                        "title",
+                        "Cab",
+                        "amount",
+                        "60",
+                        "date",
+                        "2025-04-02",
+                        "category",
+                        "Transport");
+        var id = draft.get("requestId").asString();
+        var batch = Map.of("requestId", id, "expenses", List.of(first, second));
+        call(post(confirm), null, batch, 401);
+        call(post(confirm), other, batch, 400);
+        call(
+                post(confirm),
+                token,
+                Map.of(
+                        "requestId",
+                        id,
+                        "expenses",
+                        List.of(first, Map.of("title", "Cab", "amount", "-1"))),
+                400);
+        assertThat(mongo.getCollection("transactions").countDocuments()).isEqualTo(1);
+        assertThat(call(post(confirm), token, batch, 200).get("count").asInt()).isEqualTo(2);
+        call(post(confirm), token, batch, 200);
+        // Simulate an interrupted ordered insert with just the first expense present.
+        mongo.getCollection("transactions").deleteOne(new Document("title", "Cab"));
+        assertThat(mongo.getCollection("transactions").countDocuments()).isEqualTo(2);
+        call(post(confirm), token, batch, 200);
+        call(post(confirm), token, Map.of("requestId", id, "expenses", List.of(second)), 409);
+        var history = call(get("/api/transactions"), token, null, 200);
+        assertThat(history.get("total").asInt()).isEqualTo(3);
+        assertThat(history.toString()).doesNotContain("quickAddFingerprint", "Aaj 120");
+        assertThat(mongo.findAll(Transaction.class))
+                .extracting(tx -> tx.getAmount().toPlainString())
+                .contains("-120.25", "-60");
+        assertThat(call(get("/api/transactions"), other, null, 200).get("total").asInt()).isZero();
+    }
+
+    @Test
     void authenticationAndTutorialPreserveTheFrontendContract() throws Exception {
         String token = signup("TEST@example.com");
         var user = call(get("/api/auth/profile"), token, null, 200);

@@ -41,6 +41,13 @@ public class CategoryService {
                 .toList();
     }
 
+    public List<String> expenseChoices(String user) {
+        var choices = new LinkedHashSet<>(DEFAULTS.get("expense"));
+        choices.addAll(list(user, "expense"));
+        choices.add("General");
+        return List.copyOf(choices);
+    }
+
     public String requireExpenseCategory(String user, String name) {
         if (name == null || name.isBlank())
             throw ApiException.badRequest("Choose a category before remembering this description.");

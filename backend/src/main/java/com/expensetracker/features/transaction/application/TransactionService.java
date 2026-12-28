@@ -76,7 +76,7 @@ public class TransactionService {
         return saved;
     }
 
-    private Transaction make(String user, String type, CreateTransactionRequest input) {
+    Transaction make(String user, String type, CreateTransactionRequest input) {
         if (!List.of("income", "expense").contains(type == null ? "" : type))
             throw ApiException.badRequest("Choose income or expense.");
         var tx = new Transaction();
@@ -105,11 +105,18 @@ public class TransactionService {
                 .anyMatch(tx -> Boolean.TRUE.equals(tx.rememberCategory())))
             throw ApiException.badRequest(
                     "Remember a category on an individual expense, rather than during import.");
-        var docs = input.transactions().stream().map(tx -> make(user, tx.type(), tx)).toList();
+        var docs = prepareBatch(user, input.transactions());
+        transactions.insert(docs);
+        return docs.size();
+    }
+
+    // Personal rules match the original description before any model-specific translation.
+    List<Transaction> prepareBatch(String user, List<CreateTransactionRequest> items) {
+        var docs = items.stream().map(tx -> make(user, tx.type(), tx)).toList();
         var pending = new LinkedHashMap<String, List<Transaction>>();
         var remembered = categoryRules.activeCategories(user);
         for (int i = 0; i < docs.size(); i++) {
-            var inputTx = input.transactions().get(i);
+            var inputTx = items.get(i);
             if ("expense".equals(docs.get(i).getType())
                     && (inputTx.category() == null || inputTx.category().isBlank())) {
                 var tx = docs.get(i);
@@ -132,8 +139,7 @@ public class TransactionService {
                 tx.setCategoryStatus(result.status());
             }
         }
-        transactions.insert(docs);
-        return docs.size();
+        return docs;
     }
 
     public TransactionPageResponse search(

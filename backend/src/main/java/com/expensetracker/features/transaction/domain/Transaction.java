@@ -32,6 +32,7 @@ public class Transaction extends BaseDocument {
     private String type;
     private String category = "General";
     private String recurringScheduleId;
+    @JsonIgnore private String quickAddFingerprint;
     private String spendingValue;
     private Instant spendingValueReviewedAt;
     private double aiConfidence;
