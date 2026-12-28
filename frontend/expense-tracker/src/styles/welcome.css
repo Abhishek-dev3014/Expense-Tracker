@@ -64,6 +64,7 @@ html:has(.welcome) { scroll-behavior: smooth; }
   isolation: isolate;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
+  column-gap: 16px;
   align-items: center;
   height: calc(100% - 4px);
   padding: 0 13px 0 28px;
@@ -132,7 +133,7 @@ html:has(.welcome) { scroll-behavior: smooth; }
   box-shadow: inset 0 0 0 1px #fff9, 0 2px 5px #13453c0d;
   font-weight: 670;
 }
-.welcome-nav-btn { min-height: 46px; font-size: 15px; padding-inline: 22px; gap: 8px; box-shadow: none; }
+.welcome-nav-btn { min-height: 46px; font-size: 15px; padding-inline: 22px; gap: 8px; box-shadow: none; white-space: nowrap; }
 .welcome-nav-btn svg { width: 18px; }
 .welcome-toggle, .welcome-menu .welcome-menu-start { display: none; }
 
@@ -284,26 +285,140 @@ html:has(.welcome) { scroll-behavior: smooth; }
 .travel-preview {
   position: absolute;
   top: calc(100% - 12px - 2cqw);
-  left: -12%;
+  left: -11%;
+  display: grid;
+  grid-template-columns: 33% 1fr;
+  align-items: center;
+  overflow: clip;
+  width: 65%;
+  background: white;
+  border-radius: max(16px, 3.8cqw);
+  animation: surface-enter .6s .18s var(--ease-out) backwards;
+  transition: transform .25s, box-shadow .25s;
+}
+.travel-preview .travel-scene {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  mask-image: linear-gradient(to right, black 69%, transparent);
+}
+.travel-summary { padding: max(11px, 2.5cqw) max(11px, 3.2cqw) max(11px, 2.5cqw) 1cqw; }
+.travel-summary strong, .travel-summary small, .tour-goal-status {
   display: flex;
   align-items: center;
-  gap: 2.6cqw;
-  padding: 2.7cqw 3.4cqw 2.7cqw 2.7cqw;
-  width: 53%;
-  background: white;
-  border-radius: 3.6cqw;
-  animation: surface-enter .6s .18s var(--ease-out) backwards;
-  transition: transform .25s;
+  letter-spacing: -.02em;
+  white-space: nowrap;
 }
-.travel-preview img { width: 11cqw; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
-.travel-preview > div { flex: 1; }
-.travel-preview strong { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: max(12px, 2.86cqw); letter-spacing: -.02em; }
-.travel-preview strong span { color: var(--accent); font-size: max(11px, 2.5cqw); }
-.travel-preview small { display: block; color: var(--muted); font-size: max(10px, 2.25cqw); }
+.travel-summary strong { justify-content: space-between; font-size: max(13px, 3.15cqw); }
+.travel-summary strong span, .tour-goal-status span {
+  border-radius: 24px;
+  color: var(--accent);
+  background: #e3f7ee;
+  padding: .16em .58em;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.travel-summary strong span { font-size: max(11px, 2.45cqw); }
+.travel-summary small { gap: .25em; color: var(--muted); font-size: max(11px, 2.45cqw); }
+.travel-summary small b { color: var(--text); font-weight: 650; }
+.travel-summary small svg { width: 1.2em; height: 1.2em; margin-left: auto; color: var(--accent); }
+
+/* The outer group tracks savings. The balloon can drift without resetting that altitude. */
+.travel-altitude { transition: transform .75s var(--ease-out); }
+.travel-balloon {
+  transform-origin: 0 27px;
+  animation: balloon-lift 1.9s .25s both;
+}
+.travel-clouds { animation: passing-clouds 3.6s ease-out both; }
+.travel-stars { animation: feature-pop .5s .18s var(--ease-out) backwards; transform-box: fill-box; transform-origin: center; }
+@keyframes balloon-lift {
+  0% { transform: translate(-6px, 33px) rotate(-7deg); }
+  55% { transform: translate(2px, -3px) rotate(4deg); }
+  80% { transform: translate(-1px, 1px) rotate(-1deg); }
+  100% { transform: none; }
+}
+@keyframes passing-clouds {
+  from { transform: translateX(-14px); }
+  to { transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .travel-preview:is(:hover, :focus-visible) .travel-scene { transform: scale(1.06); }
+  .travel-preview .travel-scene { transition: transform .65s var(--ease-out); }
+  .travel-preview:is(:hover, :focus-visible) .travel-summary small svg { transform: translate(1px, -2px); }
+  .travel-summary small svg { transition: transform .25s; }
+}
 @keyframes welcome-draw { from { clip-path: inset(-10px 100% -10px -10px); } to { clip-path: inset(-10px); } }
 
-/* Figures and copy share the same backgrounds across the cards and demo. */
 .welcome h2 { font-size: clamp(34px, 3.35vw, 48px); font-weight: 630; letter-spacing: -.055em; line-height: 1.14; text-wrap: balance; }
+
+/* A monthly total illustrated with one cup per purchase. */
+.welcome-why {
+  display: grid;
+  grid-template-columns: 1fr 46%;
+  gap: 7%;
+  align-items: center;
+  padding-block: clamp(60px, 6vw, 96px);
+  border-bottom: 1px solid var(--line);
+}
+.welcome-why p { color: #3f554e; line-height: 1.55; text-wrap: pretty; }
+.welcome-why > div > p { font-size: clamp(16px, 1.3vw, 18px); margin-top: 16px; }
+.welcome-why ul { display: grid; gap: 18px; margin-top: 26px; }
+.welcome-why li { display: flex; gap: 15px; align-items: center; }
+.welcome-why li strong { color: var(--text); font-weight: 670; }
+.welcome-why li svg {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  border-radius: 50%;
+  background: var(--mint);
+  color: var(--accent);
+}
+.welcome-why li:nth-child(2) svg { color: #286393; background: var(--sky); }
+.welcome-why li:nth-child(3) svg { color: var(--spending); background: var(--sand); }
+.coffee-example {
+  padding: clamp(26px, 3vw, 44px);
+  border-radius: 28px;
+  background: #fbefdc;
+  color: #452e23;
+}
+.coffee-controls, .coffee-total, .coffee-controls > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.coffee-controls h3 { font-size: clamp(18px, 1.7vw, 24px); font-weight: 650; letter-spacing: -.04em; }
+.coffee-controls > div { font-size: 20px; font-variant-numeric: tabular-nums; }
+.coffee-controls strong { text-align: center; min-width: 2ch; }
+.coffee-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: #fffdf8;
+  border: 1px solid #643d1c22;
+  border-radius: 50%;
+  transition: color .2s, background .2s;
+}
+.coffee-controls button:is(:hover, :focus-visible):enabled { background: #603d2c; color: white; }
+.coffee-controls button svg { width: 19px; }
+.coffee-grid { width: 100%; margin-block: 6%; }
+.coffee-grid use { transition: opacity .24s; }
+.coffee-grid use[data-filled="false"] { opacity: .16; }
+.coffee-example figcaption { padding-top: 4%; border-top: 2px dashed #975d3038; color: #735641; }
+.coffee-example figcaption p { margin-top: 8px; font-size: min(1em, 15px); color: #735641; }
+.coffee-example figcaption a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; font-weight: 650; }
+.coffee-example figcaption a:hover { color: var(--accent-hover); }
+.coffee-example figcaption strong {
+  margin-right: 2px;
+  color: #452e23;
+  font-size: clamp(26px, 2.5vw, 38px);
+  letter-spacing: -.045em;
+  vertical-align: middle;
+}
+
+/* Figures and copy share the same backgrounds across the cards and demo. */
 .welcome-features { padding-block: clamp(52px, 4.6vw, 72px) clamp(72px, 8vw, 118px); }
 .welcome-features h2, .welcome-faq h2 { text-align: center; margin-bottom: clamp(28px, 2.7vw, 40px); }
 .welcome-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 1.7vw, 26px); }
@@ -385,21 +500,47 @@ html:has(.welcome) { scroll-behavior: smooth; }
 }
 .tour-stage[data-step="1"] { background: var(--sky); }
 .tour-stage[data-step="2"] { background: var(--sand); }
+.tour-stage[data-step="2"] .tour-preview { display: flex; flex-direction: column; }
+.tour-stage[data-step="2"] .welcome-btn { margin-top: auto; }
 .tour-preview {
+  --inset: 30px;
   position: relative;
   width: min(100%, 380px);
   min-height: 336px;
   border-radius: 26px;
-  padding: 30px;
+  padding: var(--inset);
   background: white;
   box-shadow: 0 20px 46px -10px #10433424;
   animation: surface-enter .5s var(--ease-out);
 }
 .tour-preview h3, .tour-preview label { display: flex; align-items: center; gap: 9px; font-weight: 600; color: var(--muted); }
-.tour-preview h3 svg { color: var(--accent); }
 .tour-amount { display: block; font-size: 36px; margin-block: 6px 12px; letter-spacing: -.045em; }
 .tour-amount span { display: inline-block; animation: surface-enter .35s var(--ease-out); }
-.tour-reward { position: absolute; width: 20%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; top: 8%; right: 6%; animation: feature-pop .55s var(--ease-out); }
+.tour-destination {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-radius: inherit;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+  margin: calc(-1 * var(--inset)) calc(-1 * var(--inset)) 0;
+  padding: 0 var(--inset);
+  aspect-ratio: 360 / 132;
+  container-type: inline-size;
+}
+.tour-destination .travel-scene { position: absolute; inset: 0; width: 100%; z-index: -1; }
+.tour-destination h3 { padding-top: 6cqw; color: #63432d; font-size: clamp(14px, 5cqw, 16px); }
+.tour-destination .tour-amount { line-height: 1.12; margin: 1cqw 0 0; font-size: min(11cqw, 36px); }
+.tour-preview .tour-goal-status {
+  margin-top: auto;
+  padding-top: 20px;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--text);
+}
+.tour-goal-status span { font-size: 13px; }
 .tour-purchase {
   width: 100%;
   display: flex;
@@ -418,8 +559,14 @@ html:has(.welcome) { scroll-behavior: smooth; }
 .tour-preview input { accent-color: #307bb7; width: 100%; min-height: 44px; cursor: pointer; }
 .tour-meter { overflow: hidden; height: 12px; border-radius: 12px; margin: 16px 0 40px; background: var(--color-stone-100); }
 .tour-meter span { display: block; background: var(--accent); height: 100%; border-radius: inherit; transition: width .35s var(--ease-out); animation: welcome-draw .6s var(--ease-out); }
-.travel-preview .tour-meter { margin: 1.1cqw 0; height: max(5px, 1.2cqw); }
-.travel-preview .tour-meter span { background: #12a379; }
+.travel-preview .tour-meter { margin: max(7px, 1.6cqw) 0; height: max(5px, 1.25cqw); background: #e7f1ed; }
+.tour-stage[data-step="2"] .tour-meter { margin: 12px 0 26px; height: 9px; }
+.travel-preview .tour-meter span, .tour-stage[data-step="2"] .tour-meter span {
+  background: linear-gradient(90deg, #05745b, #0bad80);
+  transform-origin: left;
+  transition-duration: .75s;
+  animation: progress-reveal 1.25s .25s var(--ease-out) backwards;
+}
 .tour-stage[data-step="1"] .tour-meter span { background: #307bb7; }
 .tour-preview .welcome-btn { min-height: 48px; width: 100%; }
 
@@ -509,13 +656,14 @@ html:has(.welcome) { scroll-behavior: smooth; }
   .welcome { --gutter: 5%; --bar-inset: 14px; --bar-height: 86px; }
   .welcome-menu, .welcome-account { font-size: 14px; }
   .welcome-account { gap: 20px; }
-  .welcome-menu a { padding-inline: 13px; }
+  .welcome-menu a { padding-inline: 11px; }
   .welcome-nav-btn { padding-inline: 18px; font-size: 14px; }
   .hero-row { grid-template-columns: 47% 53%; min-height: max(628px, 50vw + 70px); padding-bottom: 12vw; }
   .balance-scene { width: 87%; }
   .travel-preview { left: -6%; }
   .hero-actions .welcome-btn { padding-inline: 20px; font-size: 15px; min-height: 51px; }
-  .welcome-card p, .tour-copy p { font-size: 15px; }
+  .welcome-card p, .tour-copy p, .welcome-why li { font-size: 15px; }
+  .welcome-why { gap: 5%; }
   .welcome-card-arrow { width: 34px; height: 34px; }
   .tour-copy { padding-right: 6%; }
   .auth-layout { padding: 14px; }
@@ -530,16 +678,17 @@ html:has(.welcome) { scroll-behavior: smooth; }
   .hero-copy p { font-size: 16px; }
   .hero-actions { gap: 10px; margin-top: 24px; }
   .hero-actions .welcome-btn { padding-inline: 12px; gap: 8px; font-size: 14px; min-height: 48px; }
-  .travel-preview { width: 60%; }
+  .travel-preview { width: 72%; }
+  .welcome-why li { gap: 10px; }
+  .coffee-example { padding: 20px; }
+  .coffee-controls > div { gap: 5px; font-size: 16px; }
+  .coffee-example figcaption { font-size: 14px; }
   .welcome-card h3 { font-size: 19px; margin-right: 54px; }
   .welcome-card p { font-size: 14px; }
   .welcome-card-arrow { width: 30px; height: 30px; right: 14px; }
   .welcome-card-arrow svg { width: 17px; }
 }
 @media (max-width: 850px) {
-  .welcome-nav-btn { padding-inline: 13px; gap: 4px; }
-  .welcome-menu a { padding-inline: 7px; }
-  .welcome-account { gap: 12px; }
   .auth-layout {
     position: relative;
     isolation: isolate;
@@ -560,8 +709,10 @@ html:has(.welcome) { scroll-behavior: smooth; }
   .auth-form-wrap { width: min(100%, 410px); padding-block: 16px; }
   .auth-form-wrap .brand { display: flex; margin: 0 0 44px; }
 }
-@media (max-width: 820px) {
+@media (max-width: 900px) {
   .welcome { --bar-inset: 12px; --bar-height: 76px; }
+  .welcome-nav-btn { padding-inline: 13px; gap: 4px; }
+  .welcome-account { gap: 12px; }
   .welcome-bar { width: calc(100% - 28px); grid-template-columns: 1fr auto auto; gap: 10px; padding-inline: 17px 10px; }
   .welcome-account { grid-column: 2; grid-row: 1; }
   .welcome-account a + .welcome-nav-btn { display: none; }
@@ -617,10 +768,13 @@ html:has(.welcome) { scroll-behavior: smooth; }
   .balance-summary > div { padding-left: 11cqw; }
   .balance-summary > div + div { padding-left: 15cqw; }
   .balance-summary svg { width: 9cqw; height: 9cqw; padding: 2cqw; }
-  .travel-preview { top: calc(100% - 2cqw); left: 0; width: 63%; border-radius: 16px; }
-  .travel-preview img { width: 12cqw; }
+  .travel-preview { top: calc(100% - 2cqw); left: 0; width: 71%; }
   .welcome h2 { font-size: clamp(30px, 7vw, 38px); }
-  .welcome-features, .welcome-tour { max-width: 500px; }
+  .welcome-features, .welcome-tour, .welcome-why { max-width: 500px; }
+  .welcome-why { grid-template-columns: 1fr; gap: 30px; padding-block: 48px; }
+  .welcome-why li { align-items: start; gap: 13px; }
+  .welcome-why ul { gap: 15px; margin-top: 22px; }
+  .coffee-example { padding: 6%; border-radius: 22px; }
   .welcome-cards, .welcome-tour { grid-template-columns: 1fr; }
   .welcome-card { --inset: 26px; border-radius: 22px; }
   .welcome-card-arrow { width: 36px; height: 36px; right: var(--inset); }
@@ -632,7 +786,7 @@ html:has(.welcome) { scroll-behavior: smooth; }
   .tour-steps button { flex: 1; display: grid; place-items: center; align-content: start; gap: 7px; font-size: 14px; padding: 10px 5px; line-height: 1.25; }
   .tour-steps span { width: 28px; height: 28px; }
   .tour-stage { margin-top: 14px; padding: 18px; border-radius: 24px; }
-  .tour-preview { padding: 22px; min-height: 310px; border-radius: 18px; }
+  .tour-preview { --inset: 22px; min-height: 310px; border-radius: 18px; }
   .welcome-faq summary { font-size: 17px; }
   .welcome-faq p { font-size: 15px; }
   .welcome-footer .welcome-btn { font-size: 14px; min-height: 46px; gap: 6px; padding: 0 16px; }
@@ -645,13 +799,18 @@ html:has(.welcome) { scroll-behavior: smooth; }
   .welcome-account .welcome-nav-btn { min-height: 40px; padding-inline: 10px; }
   .welcome-nav-btn svg { display: none; }
   .hero-copy p { font-size: 15px; }
-  .travel-preview { width: 67%; }
+  .travel-preview { width: 69%; }
+  .travel-summary strong span { padding-inline: .35em; }
+  .coffee-controls h3 { font-size: 16px; }
+  .coffee-example figcaption { font-size: 13px; }
+  .tour-preview .tour-goal-status { font-size: 14px; }
+  .tour-goal-status span { font-size: 12px; }
   .balance-tooltip { font-size: 10px; padding: 5px 6px; }
   .welcome-card h3 { font-size: 21px; }
   .welcome-card p { font-size: 15px; }
   .welcome-nav-btn, .welcome-footer .welcome-btn { padding-inline: 12px; font-size: 13px; }
   .tour-stage { padding: 12px; }
-  .tour-preview { padding: 16px; min-height: 292px; }
+  .tour-preview { --inset: 16px; min-height: 292px; }
   .tour-purchase { font-size: 14px; gap: 7px; }
 }
 @media (prefers-reduced-motion: reduce) {

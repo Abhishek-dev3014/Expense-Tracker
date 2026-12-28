@@ -47,6 +47,8 @@ The shared colors live in [index.css](../src/index.css), the public layout in [w
 
 - The homepage at `/` links to sign-in and signup. Visitors with an existing session can open the dashboard directly.
 - The landing illustration frames the sample balance with rupee coins and a sprout. The mobile layout keeps the right side of the scene below the chart.
+- The Travel fund preview and the savings demo share an SVG balloon scene. The balloon rises as the sample fund grows from ₹7,500 to ₹10,000. The amount, percentage and remaining target stay readable with motion disabled.
+- In `#why-fintrack`, visitors can adjust the number of ₹180 coffees per month and compare the cost with the ₹10,000 travel goal. This example stays separate from the purchases and savings in the demo.
 - The floating navigation highlights the current section. It becomes more opaque on scroll and uses a solid background when visitors prefer reduced transparency or the browser lacks background blur.
 - Each card in `#features` opens the matching example in `#how-it-works`. The sample resets when the visitor leaves the page.
 - The short animations settle automatically. The system preference for reduced motion disables animations, transitions and smooth scrolling.
@@ -54,7 +56,8 @@ The shared colors live in [index.css](../src/index.css), the public layout in [w
 
 ## December verification
 
-- The optimized frontend built successfully. ESLint and 56 frontend tests passed, including two tests for the sample balances.
+- The optimized frontend built successfully. ESLint and 57 frontend tests passed, including three tests for the landing page calculations.
+- At 320, 390 and 1440 px, the coffee example covered zero to 30 cups, the link to the travel goal, all five ₹500 contributions and the reset. The phone checks used reduced motion.
 - Chrome layout checks covered 27 widths from 320 to 1920 px. The interactive walkthrough, chart, navigation, FAQ, login recovery and signup flow ran at 390 and 1440 px. Automated axe scans reported no violations in the tested landing, budget demo, goal demo, login, signup or overview states at those two widths.
 - At 320, 390, 768, 1024 and 1440 px, checks covered delayed dashboard code and data, switching to expenses only, opening the expense dialog, and retrying a failed goals request. The overview card grid started at the same vertical position before and after loading in those checks. The total height changed by at most 6 px with the fixture data.
 - Signed-in checks used intercepted local API responses. No live accounts or production transactions were used.

@@ -1,7 +1,8 @@
 import { useState } from "react"
-import { ArrowUpRight, Check, Coffee, Plane, Plus, RotateCcw, ShoppingBag, TrainFront } from "lucide-react"
+import { ArrowUpRight, Check, Coffee, Plus, RotateCcw, ShoppingBag, TrainFront } from "lucide-react"
 import { formatCurrency } from "../../utils/finance"
-import { initialSavings, samplePeriod, savingsTarget } from "./sampleFinance"
+import { coffeePrice, initialSavings, percentOfGoal, samplePeriod, savingsTarget } from "./sampleFinance"
+import TravelScene from "./TravelScene"
 
 const features = [
   {
@@ -23,12 +24,12 @@ const features = [
     title: "Savings goals",
     description: "Plan for a trip or a big purchase and track every contribution.",
     step: "Grow your savings",
-    tip: "Add money to a sample travel fund and watch the goal fill up.",
+    tip: "Add ₹500 at a time. Each contribution lifts the balloon closer to your goal.",
   },
 ]
 
 const purchases = [
-  { title: "Morning coffee", amount: 180, icon: Coffee },
+  { title: "Morning coffee", amount: coffeePrice, icon: Coffee },
   { title: "Metro ride", amount: 60, icon: TrainFront },
   { title: "Shopping", amount: 1250, icon: ShoppingBag },
 ]
@@ -80,14 +81,16 @@ function Preview({ step, demo }) {
         )}
         {step === 2 && (
           <>
-            <h3><Plane /> Travel fund</h3>
-            <img className="tour-reward" key={saved} alt=""
-              src="/illustrations/savings.webp" />
-            <div aria-live="polite">
+            <div className="tour-destination">
+              <TravelScene saved={saved} />
+              <h3>Travel fund</h3>
               <strong className="tour-amount"><span key={saved}>{formatCurrency(saved)}</span></strong>
-              <p>{saved === savingsTarget ? "Goal reached!" : `${100 * saved / savingsTarget}% of your ${formatCurrency(savingsTarget)} goal`}</p>
             </div>
-            <div className="tour-meter"><span style={{ width: `${100 * saved / savingsTarget}%` }} /></div>
+            <p className="tour-goal-status" aria-live="polite" aria-atomic="true">
+              {saved === savingsTarget ? "Goal reached!" : `${formatCurrency(savingsTarget - saved)} to go`}
+              <span>{percentOfGoal(saved)}% of {formatCurrency(savingsTarget)}</span>
+            </p>
+            <div className="tour-meter"><span style={{ width: `${percentOfGoal(saved)}%` }} /></div>
             <button className="welcome-btn" onClick={() => setSaved(saved === savingsTarget ? initialSavings : saved + 500)}>
               {saved === savingsTarget ? <><RotateCcw /> Reset goal</> : <><Plus /> Add ₹500</>}
             </button>

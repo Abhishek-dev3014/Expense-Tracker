@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, CirclePlay, Menu, Plus, X } from "lucide-reac
 import Brand from "../../components/ui/Brand"
 import { useAuth } from "../../context/AuthContext"
 import BalancePreview from "./BalancePreview"
+import WhyFinTrack from "./WhyFinTrack"
 import FeatureTour from "./FeatureTour"
 import { initialSavings } from "./sampleFinance"
 
@@ -16,6 +17,7 @@ const questions = [
 
 const sections = [
   ["overview", "Overview"],
+  ["why-fintrack", "Why FinTrack"],
   ["features", "Features"],
   ["how-it-works", "How it works"],
   ["faq", "FAQ"],
@@ -47,7 +49,7 @@ function Navigation({ signedIn }) {
 
   useEffect(() => {
     if (!open) return
-    const mobile = window.matchMedia("(max-width: 820px)")
+    const mobile = window.matchMedia("(max-width: 900px)")
     const closeMenu = () => setOpen(false)
     const dismiss = (event) => {
       if (!header.current.contains(event.target)) setOpen(false)
@@ -106,6 +108,7 @@ function Navigation({ signedIn }) {
 export default function Landing() {
   const { token } = useAuth()
   const [step, setStep] = useState(0)
+  const openGoal = () => setStep(2)
   const [saved, setSaved] = useState(initialSavings)
   const [selected, setSelected] = useState([])
   const demo = { saved, setSaved, selected, setSelected }
@@ -138,9 +141,10 @@ export default function Landing() {
                 </a>
               </div>
             </div>
-            <BalancePreview saved={saved} purchases={selected} onOpenGoal={() => setStep(2)} />
+            <BalancePreview saved={saved} purchases={selected} onOpenGoal={openGoal} />
           </div>
         </section>
+        <WhyFinTrack onOpenGoal={openGoal} />
         <FeatureTour step={step} setStep={setStep} demo={demo} />
         <section id="faq" className="welcome-faq welcome-width" aria-labelledby="faq-heading">
           <h2 id="faq-heading">Frequently asked <em>questions</em></h2>

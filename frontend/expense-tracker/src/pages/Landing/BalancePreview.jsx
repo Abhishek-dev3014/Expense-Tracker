@@ -1,7 +1,8 @@
 import { useId, useMemo, useState } from "react"
 import { ArrowDownLeft, ArrowUpRight, ChevronDown, TrendingDown, TrendingUp } from "lucide-react"
 import { formatCurrency } from "../../utils/finance"
-import { samplePeriod, savingsTarget } from "./sampleFinance"
+import { percentOfGoal, samplePeriod, savingsTarget } from "./sampleFinance"
+import TravelScene from "./TravelScene"
 
 const dateFormat = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" })
 
@@ -86,7 +87,7 @@ export default function BalancePreview({ saved, purchases, onOpenGoal }) {
   const [days, setDays] = useState(30)
   const { values, expenses, balance, income, growth } = samplePeriod(days, purchases)
   const Trend = growth < 0 ? TrendingDown : TrendingUp
-  const progress = Math.round(saved / savingsTarget * 100)
+  const progress = percentOfGoal(saved)
 
   return (
     <section className="balance-scene" aria-label="Interactive preview with sample data">
@@ -118,11 +119,14 @@ export default function BalancePreview({ saved, purchases, onOpenGoal }) {
         </dl>
       </div>
       <a href="#how-it-works" className="travel-preview" onClick={onOpenGoal}>
-        <img src="/illustrations/savings.webp" width="56" height="56" alt="" />
-        <div>
+        <TravelScene saved={saved} compact />
+        <div className="travel-summary">
           <strong>Travel fund <span>{progress}%</span></strong>
           <div className="tour-meter"><span style={{ width: `${progress}%` }} /></div>
-          <small>{formatCurrency(saved)} of {formatCurrency(savingsTarget)}</small>
+          <small>
+            <b>{formatCurrency(saved)}</b> of {formatCurrency(savingsTarget)}
+            <ArrowUpRight aria-hidden="true" />
+          </small>
         </div>
         <span className="sr-only">Try the savings goal demo</span>
       </a>
