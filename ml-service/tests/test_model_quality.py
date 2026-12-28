@@ -35,6 +35,16 @@ class ModelQualityTests(unittest.TestCase):
         for text in ("chai at canteen", "SwiggyInstamart", "doodh and sabzi"):
             self.assertEqual(clean_text(clean_text(text)), clean_text(text))
 
+    def test_short_expense_descriptions_use_the_packaged_model(self):
+        artifacts = ROOT / "model_artifacts"
+        texts = ["लंच", "ऑटो", "किराना", " Auto ", "chai", "tiffin"]
+        results = categorize(joblib.load(artifacts / "vectorizer.pkl"),
+                             joblib.load(artifacts / "model.pkl"), texts,
+                             json.loads((artifacts / "metadata.json").read_text()))
+        self.assertEqual([item["predicted_category"] for item in results],
+                         ["Food", "Transport", "Grocery", "Transport", "Food", "Food"])
+        self.assertEqual(clean_text("auto parts"), "auto parts")
+
 
 if __name__ == "__main__":
     unittest.main()

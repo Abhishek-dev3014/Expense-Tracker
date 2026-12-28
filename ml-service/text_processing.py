@@ -15,10 +15,19 @@ ALIASES = {
     "autorickshaw": "rickshaw", "ubertrip": "uber", "uberindia": "uber",
     "swiggyinstamart": "instamart",
 }
+# Whole short descriptions only. Keep longer merchants like "auto parts" intact.
+# Translate before stripping punctuation, which also removes Hindi vowel marks.
+SHORT_DESCRIPTIONS = {
+    "auto": "auto fare", "ऑटो": "auto fare", "tiffin": "lunch",
+    "चाय": "tea", "किराना": "grocery", "सब्जी": "vegetables", "दूध": "milk",
+    "कॉफी": "coffee", "खाना": "food", "लंच": "lunch", "नाश्ता": "breakfast",
+    "मेट्रो": "metro", "बस": "bus", "कैब": "cab", "किराया": "rent", "दवा": "medicine",
+}
 
 
 def clean_text(text: str) -> str:
-    text = unicodedata.normalize("NFKC", str(text)).casefold()
+    text = unicodedata.normalize("NFKC", str(text)).casefold().strip()
+    text = SHORT_DESCRIPTIONS.get(text, text)
     text = re.sub(r"https?://\S+", " ", text)
     text = re.sub(r"\b([\w.+-]+)@[\w.-]+\b", r"\1", text)
     text = re.sub(r"[^\w\s]", " ", text)
