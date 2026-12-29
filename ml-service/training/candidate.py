@@ -1,6 +1,6 @@
 """Train an isolated category candidate; never overwrite the serving artifacts.
 
-python -m training.candidate --raw-dir /path/to/pinned/csvs --output training/runs/v5
+python -m training.candidate --raw-dir /path/to/pinned/csvs --output training/runs/v6
 Selection uses validation only. Test and regression results are reporting only.
 """
 import argparse
@@ -21,7 +21,7 @@ from training.metrics import metrics, quality_gate
 from training.groups import cluster_families, split
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "category-v5-candidate"
+VERSION = "category-v6-candidate"
 
 
 def predictions(vectorizer, model, rows, confidence, margin):

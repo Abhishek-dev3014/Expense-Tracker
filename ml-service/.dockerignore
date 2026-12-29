@@ -9,5 +9,6 @@
 
 !text_processing.py
 !hindi.py
+!concepts.py
 !categorization.py
 !model_artifacts/metadata.json

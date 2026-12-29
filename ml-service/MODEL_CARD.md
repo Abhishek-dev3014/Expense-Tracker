@@ -1,11 +1,40 @@
-# FinTrack expense categorization v5
+# FinTrack expense categorization v6
 
-The local model `2026-12-29-v5` suggests one of 18 purchase purposes or asks for review.
+The local model `2026-12-29-v6` suggests one of 18 purchase purposes or asks for review.
 It supports typed expenses, transcribed Quick Add descriptions and CSV imports. It
 does not process audio, infer income or learn from users' private records.
-The live release remains separate. **The grouped quality target is unmet.**
+**The local grouped check passed at 92.0%.** The live release is separate.
+No customer-confirmed benchmark was available. Speech results are measured
+[separately](../docs/quick-add.md#fast-speech-check).
 
-## What changed
+## Improving accuracy with the same data
+
+Replaying v5 yielded 2,867 correct purchases, 189 incorrect suggestions and
+662 reviews. Among these 3,718 notes, 350 had no recognized whole word.
+Accepting every top-ranked answer would have reached only 85.8%. V6 keeps
+the evidence requirement, minimum score of 0.35 and winning margin of 0.10.
+
+[Research on descriptions for text classification](https://aclanthology.org/2023.emnlp-main.853/)
+motivated enriching short descriptions. FinTrack uses its own lightweight
+[34 groups of related terms](concepts.py). For example, dhaba and cafeteria share
+a meal feature. A vet visit can supply both animal and healthcare evidence.
+The classifier learns how much to weight these features against words and
+spelling patterns. No term directly assigns an output category.
+
+We compared four configurations on folds 1–4, leaving fold 0 out of feature
+selection. The word, character and concept weights are 1.4, 1.0 and 1.6.
+Development included inspecting frequent uncovered terms on those four folds.
+After the first evaluation we tightened transfer handling and required context
+for "Ram" and "local" based on separate payment checks. That reduced the grouped
+score from 92.1% to 92.0% while removing two false positives. The final
+human-authored vocabulary is fixed across folds, so the full grouped score
+is a development estimate. Fold 0 scored **674/744 (90.6%)**. It comes from
+the same authored corpus and was used in earlier versions. It cannot establish
+accuracy for real users. The refitted model got all 72 purchase labels in the
+[additional authored notes](tests/fixtures/field_notes.json) and sent 12 ambiguous
+or credit notes to review. They share domain vocabulary with development data.
+
+## Purchase purposes
 
 [Monarch](https://help.monarch.com/hc/en-us/articles/360048883851-Default-Categories)
 lets people correct suggested categories and define rules. [Copilot](https://help.copilot.money/en/articles/8182433-copilot-intelligence-for-spending)
@@ -52,18 +81,16 @@ so the measurements below cover text after transcription.
 
 ## Evidence and limits
 
-The [Hindi regression suite](tests/fixtures/hindi_expenses.json) was written before
-training. Both local versions received the same raw text with their own preprocessing.
-The examples informed development. They share vocabulary with the training set,
-although no normalized evaluation description is in the v5 training input.
+The [Hindi regression suite](tests/fixtures/hindi_expenses.json) informs development.
+The trainer rejects normalized matches between regression and training descriptions.
 
-| Authored regression check | v4 correct | v5 correct |
+| Authored regression check | v5 correct | v6 correct |
 | --- | ---: | ---: |
-| Devanagari purchases | 49 / 72 | 72 / 72 |
-| Romanized Hindi purchases | 43 / 72 | 72 / 72 |
-| Mixed-script purchases | 68 / 72 | 72 / 72 |
-| Ambiguous or credit cases sent for review | 19 / 24 | 24 / 24 |
-| [India purchases](tests/fixtures/india_expenses.json) across 18 categories | 175 / 180 | 179 / 180 |
+| Devanagari purchases | 72 / 72 | 72 / 72 |
+| Romanized Hindi purchases | 72 / 72 | 72 / 72 |
+| Mixed-script purchases | 72 / 72 | 72 / 72 |
+| Ambiguous or credit cases sent for review | 24 / 24 | 24 / 24 |
+| [India purchases](tests/fixtures/india_expenses.json) across 18 categories | 179 / 180 | 179 / 180 |
 | India cases requiring review | 20 / 20 | 20 / 20 |
 | [Original checks](tests/fixtures/evaluation.json) including ten review cases | 82 / 82 | 82 / 82 |
 
@@ -71,47 +98,46 @@ although no normalized evaluation description is in the v5 training input.
 
 For a harder [five-fold check](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedGroupKFold.html),
 the trainer keeps all three versions of each purchase, shared templates and similar
-families together. It learns the prediction vocabulary, feature weights and
-classifier separately in each training partition. Each normalized description
+families together. It fits each vectorizer and classifier separately in each training partition. Each normalized description
 receives one prediction while its family is held out. The final local model is then
 refitted on all examples.
 
-| Source | Correct / evaluated | Suggested | Accuracy including misses for reviews | Correct among suggestions |
+| Source | v5 accuracy | v6 correct / evaluated | v6 accuracy | v6 suggested |
 | --- | ---: | ---: | ---: | ---: |
-| Devanagari | 327 / 432 | 355 | 75.7% | 92.1% |
-| Romanized Hindi | 334 / 432 | 356 | 77.3% | 93.8% |
-| Mixed script | 357 / 432 | 375 | 82.6% | 95.2% |
-| All unique training descriptions | 2,867 / 3,718 | 3,056 | 77.1% | 93.8% |
+| Devanagari | 75.7% | 412 / 432 | 95.4% | 427 |
+| Romanized Hindi | 77.3% | 400 / 432 | 92.6% | 414 |
+| Mixed script | 82.6% | 411 / 432 | 95.1% | 422 |
+| All unique descriptions | 77.1% | 3,421 / 3,718 | 92.0% | 3,540 |
 
-The first three rows count phrasings in each source column. When two phrasings
-normalize identically they share a prediction. The final row counts unique inputs
-from all sources. Overall coverage was 82.2%, macro precision 93.8%, macro recall
-77.5% and macro F1 84.6%. Shopping recall was 57.2%. One India regression still
-confuses a vet consultation with human healthcare.
+The first three rows count each source column. Equivalent normalized phrasings
+share one prediction. The last row includes all sources and counts unique inputs.
+V5 and v6 have identical training and fold assignment hashes. Reviews count
+as misses. V6 produced 119 wrong suggestions and 178 reviews. Coverage reached
+95.2%, accuracy among suggestions 96.6%, macro precision 96.7%, macro recall
+92.1% and macro F1 94.3%. Utilities (83.6% recall), Shopping (86.5%),
+Home Services (87.2%) and Clothing (89.5%) still fall below 90% recall.
 
 ### Synthetic bank descriptions
 
-The model also has limits outside short purchase notes. Both versions were scored
-on the same rows from [two pinned synthetic sources](training/DATA_SOURCES.md),
-using v5 family selection and exclusions. This selection differs from the earlier
-v4 report. Merchants can recur across families.
+Both models used identical exclusions and rows from
+[two pinned synthetic sources](training/DATA_SOURCES.md). Merchants can recur across families.
 
-| Source | v4 correct | v5 correct | v5 suggested |
+| Source | v5 correct | v6 correct | v6 suggested |
 | --- | ---: | ---: | ---: |
-| India | 269 / 293 | 268 / 293 | 271 / 293 |
-| US | 2,042 / 5,524 | 1,995 / 5,524 | 2,639 / 5,524 |
+| India | 268 / 293 | 272 / 293 | 279 / 293 |
+| US | 1,995 / 5,524 | 2,142 / 5,524 | 2,771 / 5,524 |
 
-Both public checks declined slightly. All results are development measurements.
+Accuracy reached 92.8% for Indian narrations and only 38.8% for US narrations.
 The [release criteria](../docs/ml-quality-architecture.md) require at least 90%
-accuracy, coverage, macro precision, recall and F1, plus a separate consented
-customer benchmark. The grouped check falls short and no customer benchmark
-was available. Keep review enabled and avoid bulk reclassification.
+accuracy, coverage, macro precision, recall and F1 on grouped data, followed by
+a separate consented customer benchmark. Only the grouped gate has passed.
+Keep review enabled and avoid bulk reclassification.
 
 ## Reproduction
 
 From `ml-service`, in a virtual environment with the pinned training dependencies,
 use the commands below. `train.py` rebuilds the local bundle after cross-validation.
-It rejects exact normalized overlap with all three regression fixtures. The public check
+It rejects exact normalized overlap with all four regression fixtures. The public check
 uses the two CSVs for evaluation only. Their separate use in older candidate experiments
 makes these sources unsuitable as a fresh independent release test.
 
@@ -123,9 +149,9 @@ python -m training.fetch_sources --output training/raw
 python -m training.public_benchmark --raw-dir training/raw
 ```
 
-Word unigrams and bigrams and character 3–5 gram TF-IDF features feed balanced
+Word and character TF-IDF plus binary concept features feed balanced
 logistic regression. Normalization preserves Hindi combining marks and translates
-common short terms inside longer phrases. Known word evidence, a score of at least
+common short terms inside longer phrases. Whole-word or concept evidence, a score of at least
 0.35 and a winning margin of at least 0.10 are required. Scores are uncalibrated.
 Explicit credits, refunds and unsupported bank charges request review. `General`
 has zero confidence and `needs_review=true`. Per-class results, confusion matrices

@@ -47,7 +47,7 @@ def training_hash(examples):
 
 
 HINDI_FORMS = ("devanagari", "romanized", "mixed")
-FIXTURES = ("evaluation", "india_expenses", "hindi_expenses")
+FIXTURES = ("evaluation", "india_expenses", "hindi_expenses", "field_notes")
 
 
 def hindi_groups():

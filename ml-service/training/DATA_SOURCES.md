@@ -2,7 +2,7 @@
 
 ## December 2026 local model
 
-The [v5 model](../MODEL_CARD.md) uses the original CSV, authored JSON examples
+The [v6 model](../MODEL_CARD.md) uses the original CSV, authored JSON examples
 and [Hindi expense groups](../data/hindi_expenses.tsv). No personal records, audio
 or previously trained translation models are used. Each of the 18 purposes has
 24 groups of three phrasings. They are related examples of a purchase purpose
@@ -16,6 +16,11 @@ studies word pairs across scripts. These projects informed the paired examples a
 [spelling variants](../hindi.py). FinTrack uses its own examples and word list.
 No data from either project was imported.
 
+V6 keeps v5 training data unchanged. [Domain terms](../concepts.py) supply
+shared input features. Keep those terms independent of test answers. The
+[additional authored notes](../tests/fixtures/field_notes.json) include 72
+purchases and 12 ambiguous or credit cases. They are reserved for evaluation.
+
 The trainer validates script columns and labels, deduplicates normalized descriptions
 and rejects overlaps with all regression fixtures. The [grouping code](groups.py)
 binds variants to one fold even when another source has an identical rendering.
@@ -23,7 +28,7 @@ The candidate experiment additionally quarantines families with conflicting labe
 For example, phone and phone bill can share a family when generic words are removed.
 The main trainer keeps these distinct descriptions in the same fold.
 
-The public CSVs below are evaluation inputs only for v5. The public check takes
+The public CSVs below are evaluation inputs only for v5 and v6. The public check takes
 one representative per unambiguous family, drops credits and training families and
 uses the compatible mappings below plus Insurance. It skips broad or incompatible
 source labels. Both datasets were inspected during development. Compare versions on

@@ -1,0 +1,21 @@
+{
+  "Food": ["Tapri pe adrak wali chai", "दफ्तर के नीचे पोहे खाए", "दोस्तों संग veg biryani खाई", "paid for takeaway dumplings on my way back"],
+  "Grocery": ["दुकान से नमक हल्दी धनिया", "doodh ka packet ghar laaya", "आज के लिए fresh फल खरीदे", "oats and yoghurt from the grocer"],
+  "Transport": ["चौराहे से बैटरी रिक्शा", "aaj rapido wale ko payment", "सुबह का metro token लिया", "paid to fix a punctured bike tyre"],
+  "Travel": ["सूरत से जयपुर की रेल यात्रा", "hawai jahaj se patna gaya", "नागपुर की sleeper train", "extra night in the beach resort"],
+  "Shopping": ["बैठक के लिए नई मेज़", "almari ka naya handle liya", "बेडरूम के लिए side table", "bought a saucepan for the kitchen"],
+  "Clothing": ["बच्चे की बरसाती जैकेट", "school wali vardi li", "दर्जी को trousers की सिलाई", "two linen blouses at the market"],
+  "Electronics": ["दुकान से वायरलेस कीबोर्ड", "naya fone aur uska charger", "फोन के लिए earphones लिये", "external drive for my computer"],
+  "Utilities": ["बिजली का पिछला बकाया", "naya wifi lagwaya", "घर का broadband recharge", "municipal water usage payment"],
+  "Rent": ["इस बार कमरे का भाड़ा भेजा", "makaan maalik ko mahine ka kiraya", "किराये के flat का deposit", "split the monthly apartment lease"],
+  "Health": ["कान के डॉक्टर की पर्ची", "bukhar ki dawaai le li", "हॉस्पिटल में ECG test", "eye exam at an optometrist"],
+  "Education": ["गणित की कोचिंग ली", "beti ke liye tuition lagaya", "बेटे की school की किताबें", "evening language classes at university"],
+  "Entertainment": ["कल रात नाटक देखने गया", "movie dekhne ka paisa", "इस बार का Spotify renewal", "two seats for a comedy show"],
+  "Personal Care": ["दाढ़ी बनवाने नाई के पास गया", "salon pe baal chhote karaye", "पार्लर वाली की facial fees", "trimmed my beard at the barbershop"],
+  "Pets": ["पिल्ले का इलाज करवाया", "meri billi ka injection", "कुत्ते के लिए dog biscuits", "vaccination for the kittens at the vet"],
+  "Insurance": ["गाड़ी के बीमे की किस्त", "scooty ka beema renew hua", "परिवार का health cover premium", "homeowners insurance for this year"],
+  "Home Services": ["रसोई का नल सुधरवाया", "ghar ki safai ke liye bai", "कमरे की wiring के लिए electrician", "drain unclogged by the plumber"],
+  "Donations": ["बाढ़ पीड़ितों के लिये चंदा", "mandir mein thoda daan", "स्कूल की charity drive", "contributed to a disaster relief fund"],
+  "Bank Fees": ["बैंक ने लॉकर की फीस काटी", "atm nikasi pe charge", "कार्ड का annual शुल्क कटा", "foreign exchange fee on my debit card"],
+  "General": ["आज कुछ खरीदा था", "खाते में रकम जमा हुई", "राशन का पैसा वापस मिला", "ऑटो का रिफंड आ गया", "cash nikala kal", "dost ko paise diye", "bhai ko upi kiya", "paise wapas aa gaye", "netflix ka refund aa gaya", "दूध का cashback आया", "merchant xyz987", "did some work today"]
+}

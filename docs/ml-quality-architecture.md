@@ -1,7 +1,7 @@
 # FinTrack measurable ML improvements
 
 The [December 2026 model card](../ml-service/MODEL_CARD.md) documents the local
-18-category v5 model, its grouped evaluation and the remaining release checks.
+18-category v6 model, its grouped evaluation and the remaining release checks.
 The v3 results below describe the October 2026 experiment.
 
 ## Two different learning problems
@@ -9,7 +9,7 @@ The v3 results below describe the October 2026 experiment.
 ```mermaid
 flowchart LR
   D[Expense description] --> P[Explicit category or saved personal rule]
-  P --> C[Versioned word + character category classifier]
+  P --> C[Word, character and concept classifier]
   C --> Q{Enough evidence?}
   Q -->|yes| S[Suggested category]
   Q -->|no| R[Ask for review]
@@ -40,7 +40,7 @@ explains how to add a purchase group. No microphone or account data is needed.
 1. Fetch pinned public CSV revisions and verify SHA-256. See
    [source audit](../ml-service/training/DATA_SOURCES.md).
 2. Keep compatible labels, deduplicate narration families, and quarantine conflicts.
-3. Reserve the original, Indian and Hindi regression fixtures. Check that none
+3. Reserve the original, Indian, Hindi and field note fixtures. Check that none
    of their normalized descriptions appears in the data used to fit the model.
 4. Link Devanagari, Romanized Hindi and mixed-script variants of each purchase.
    Cluster exact and similar template families (character TF-IDF cosine ≥0.85)
@@ -49,7 +49,7 @@ explains how to add a purchase group. No microphone or account data is needed.
    hashes, source, category and group membership in a split manifest. Clustering
    reduces leakage; it does not establish merchant-disjoint or user-disjoint data.
 6. Train balanced logistic regression over word unigram/bigram and character
-   3–5-gram TF-IDF. Select regularization and abstention thresholds using validation
+   3–5-gram TF-IDF plus binary purchase concepts. Select regularization and abstention thresholds using validation
    macro F1 only. Nine predeclared combinations are evaluated.
 7. Evaluate the exact candidate on the untouched grouped test. Report accuracy,
    macro precision/recall/F1, per-category metrics, confusion matrix, coverage,
@@ -102,7 +102,7 @@ python3 -m venv .venv-training
 ```
 
 The downloader uses verified HTTPS and pinned hashes. The training process can run
-offline after fetching. Run `python train.py` to rebuild the local v5 model from authored examples.
+offline after fetching. Run `python train.py` to rebuild the local v6 model from authored examples.
 Use the candidate command for isolated experiments with external sources.
 
 ## Personal-rating evaluation

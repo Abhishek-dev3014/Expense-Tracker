@@ -11,11 +11,57 @@ ROOT = Path(os.environ.get("FINTRACK_BUNDLE", Path(__file__).resolve().parents[1
 sys.path[:0] = [str(ROOT), str(ROOT / "vendor")]
 import joblib  # noqa: E402
 from categorization import categorize  # noqa: E402
+from concepts import purchase_concepts  # noqa: E402
 from hindi import script_form  # noqa: E402
 from text_processing import clean_text  # noqa: E402
 
 
 class ModelQualityTests(unittest.TestCase):
+    def test_grouped_target_includes_reviews_and_all_hindi_forms(self):
+        meta = json.loads((ROOT / "model_artifacts/metadata.json").read_text())
+        self.assertTrue(meta["offline_target_passed"])
+        grouped = meta["grouped_cross_validation"]
+        folds = meta["fold_scores"]
+        self.assertEqual(len(folds), 5)
+        self.assertEqual(sum(f["count"] for f in folds), grouped["count"])
+        self.assertAlmostEqual(sum(f["correct"] for f in folds) / grouped["count"], grouped["accuracy"])
+        self.assertGreater(grouped["accuracy"], 0.90)
+        for name, result in meta["hindi_grouped_cross_validation"].items():
+            self.assertGreater(result["correct"] / result["count"], 0.90, name)
+
+    def test_field_notes_and_unknowns_against_serving_bundle(self):
+        artifacts = ROOT / "model_artifacts"
+        meta = json.loads((artifacts / "metadata.json").read_text())
+        self.assertEqual(hashlib.sha256((ROOT / "concepts.py").read_bytes()).hexdigest(), meta["concepts_sha256"])
+        examples = json.loads((Path(__file__).parent / "fixtures/field_notes.json").read_text())
+        negatives = examples.pop("General")
+        self.assertEqual(set(examples), set(meta["categories"]))
+        vectorizer = joblib.load(artifacts / "vectorizer.pkl")
+        model = joblib.load(artifacts / "model.pkl")
+        labels, texts = zip(*[(y, t) for y, group in examples.items() for t in group])
+        results = categorize(vectorizer, model, texts, meta)
+        accuracy = sum(r["predicted_category"] == y for r, y in zip(results, labels, strict=True)) / len(labels)
+        self.assertAlmostEqual(accuracy, meta["field_notes"]["overall"]["accuracy"])
+        self.assertGreater(accuracy, 0.90)
+        for result in categorize(vectorizer, model, negatives, meta):
+            self.assertTrue(result["needs_review"])
+
+    def test_concepts_require_whole_tokens_and_keep_competing_evidence(self):
+        self.assertEqual(purchase_concepts("supermarketplace"), [])
+        self.assertIn("accessories", purchase_concepts("power bank"))
+        self.assertIn("animals", purchase_concepts(clean_text("कुत्ते की दवा")))
+        self.assertIn("medication", purchase_concepts(clean_text("कुत्ते की दवा")))
+
+    def test_payment_context_does_not_turn_names_into_purchases(self):
+        artifacts = ROOT / "model_artifacts"
+        notes = ["Ram ko diye", "cash sent to Ram", "payment to local shop", "transfer to Apple",
+                 "local train", "laptop RAM upgrade"]
+        results = categorize(joblib.load(artifacts / "vectorizer.pkl"),
+                             joblib.load(artifacts / "model.pkl"), notes,
+                             json.loads((artifacts / "metadata.json").read_text()))
+        self.assertEqual([r["predicted_category"] for r in results],
+                         ["General"] * 4 + ["Transport", "Electronics"])
+
     def test_independent_quality_and_abstention(self):
         artifacts = ROOT / "model_artifacts"
         metadata = json.loads((artifacts / "metadata.json").read_text())

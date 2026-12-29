@@ -17,6 +17,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import FeatureUnion
 
 from threadpoolctl import threadpool_limits
+from concepts import purchase_concepts
 from hindi import script_form
 from training.seed import HINDI_FORMS, STOP_WORDS, hindi_groups, load_training, training_hash
 from training.metrics import metrics, quality_gate
@@ -26,9 +27,13 @@ from categorization import categorize
 from training.groups import cluster_families, folds
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "2026-12-29-v5"
+VERSION = "2026-12-29-v6"
 THRESHOLD = 0.35
 MARGIN = 0.10
+# Ram can be a person's name and "local" describes both shops and transit.
+# Keep these exclusions specific to prediction. STOP_WORDS also defines the
+# evaluation families, which must stay stable when changing model features.
+WORD_EXCLUSIONS = sorted(set(STOP_WORDS) | {"ram", "local"})
 
 
 def features():
@@ -39,13 +44,14 @@ def features():
                 TfidfVectorizer(
                     token_pattern=r"(?u)[\w\u0900-\u0963\u0970-\u097f]{2,}",
                     ngram_range=(1, 2),
-                    stop_words=STOP_WORDS,
+                    stop_words=WORD_EXCLUSIONS,
                     sublinear_tf=True,
                 ),
             ),
             ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=2, sublinear_tf=True)),
+            ("concept", TfidfVectorizer(analyzer=purchase_concepts, binary=True, use_idf=False)),
         ],
-        transformer_weights={"word": 1.5, "char": 0.6},
+        transformer_weights={"word": 1.4, "char": 1.0, "concept": 1.6},
     )
 
 
@@ -105,13 +111,15 @@ def grouped_hindi_report(records, predicted):
     }
 
 
-def hindi_report(vectorizer, model, examples, labels):
-    texts, expected = fixture("hindi_expenses", examples)
+def fixture_report(name, vectorizer, model, examples, labels):
+    texts, expected = fixture(name, examples)
     answers = predict(vectorizer, model, texts)
     known = [(y, p) for y, p in zip(expected, answers) if y != "General"]
     negative = [p for y, p in zip(expected, answers) if y == "General"]
     summary = {}
-    for script in HINDI_FORMS:
+    # The field notes include English, which cannot be distinguished from
+    # Romanized Hindi by script alone.
+    for script in HINDI_FORMS if name == "hindi_expenses" else ():
         rows = [
             (y, p)
             for t, y, p in zip(texts, expected, answers, strict=True)
@@ -138,10 +146,14 @@ def main():
         [Record(t, y, "fintrack_seed", family(t) or t) for t, y in sorted(examples.items())]
     )
     predicted = [None] * len(records)
-    for train, test in folds(records):
+    assignments = []
+    fold_scores = []
+    for index, (train, test) in enumerate(folds(records)):
         holdout = fit([records[i].text for i in train], [records[i].label for i in train])
         answers = predict(*holdout, [records[i].text for i in test])
+        fold_scores.append(counts([(records[i].label, p) for i, p in zip(test, answers, strict=True)]))
         for i, answer in zip(test, answers, strict=True):
+            assignments.append((index, records[i].text, records[i].group))
             predicted[i] = answer
     grouped = metrics([r.label for r in records], predicted, labels)
 
@@ -160,6 +172,9 @@ def main():
         "model_version": VERSION,
         "sklearn_version": sklearn.__version__,
         "training_sha256": training_hash(examples),
+        "concepts_sha256": hashlib.sha256((ROOT / "concepts.py").read_bytes()).hexdigest(),
+        "fold_assignments_sha256": hashlib.sha256(json.dumps(assignments).encode()).hexdigest(),
+        "fold_scores": fold_scores,
         "source_rows": source_rows,
         "unique_training_descriptions": len(examples),
         "training_by_category": dict(sorted(Counter(examples.values()).items())),
@@ -175,7 +190,8 @@ def main():
         },
         "india_expenses": india,
         "hindi_grouped_cross_validation": grouped_hindi_report(records, predicted),
-        "hindi_expenses": hindi_report(vectorizer, model, examples, labels),
+        "hindi_expenses": fixture_report("hindi_expenses", vectorizer, model, examples, labels),
+        "field_notes": fixture_report("field_notes", vectorizer, model, examples, labels),
         "unknown_review": {"count": len(unknown), "abstained": unknown.count("General")},
         "production_ready": False,
         "limitations": "Authored data. Grouped 5-fold development check precedes refitting. Scores are not calibrated probabilities. Requires a consented customer benchmark before promotion.",

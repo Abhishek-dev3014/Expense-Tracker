@@ -17,20 +17,32 @@ CREDIT = re.compile(
     r"(?![\w\u0900-\u0963])",
     re.I,
 )
+TRANSFER = re.compile(r"\b(?:transfer(?:red)?|sent|remitted)\s+to\b|ट्रांसफर", re.I)
 
 
 def categorize(vectorizer, model, descriptions, metadata):
     descriptions = list(descriptions)
     texts = [clean_text(text) for text in descriptions]
-    scores = model.predict_proba(vectorizer.transform(texts))
-    evidence = dict(vectorizer.transformer_list)["word"].transform(texts)
+    matrix = vectorizer.transform(texts)
+    scores = model.predict_proba(matrix)
+    # FeatureUnion concatenates fitted vocabularies in declaration order.
+    # Require a whole word or a known concept. Character fragments alone
+    # cannot authorize a suggestion, including for older two-branch models.
+    evidence = np.zeros(len(texts), dtype=bool)
+    offset = 0
+    for name, transformer in vectorizer.transformer_list:
+        end = offset + len(transformer.vocabulary_)
+        if name in ("word", "concept"):
+            evidence |= np.diff(matrix[:, offset:end].indptr) > 0
+        offset = end
     results = []
     for index, probabilities in enumerate(scores):
         ranked = np.argsort(probabilities)[::-1]
         best, second = ranked[:2]
         accepted = bool(
-            evidence[index].nnz
+            evidence[index]
             and not CREDIT.search(fold(descriptions[index]))
+            and not (TRANSFER.search(descriptions[index]) and not FEE.search(texts[index]))
             # An ATM withdrawal or a card repayment is not evidence of a fee.
             and (model.classes_[best] != "Bank Fees" or FEE.search(texts[index]))
             and probabilities[best] >= metadata["min_confidence"]
