@@ -1,12 +1,16 @@
 import tempfile
+from collections import Counter
 from pathlib import Path
 import unittest
 
 from training.corpus import Record, family, load_corpus
-from training.candidate import cluster_families, split
+from training.groups import cluster_families, folds, split
+from train import features, fixture, load_training
+from text_processing import clean_text
 from training.metrics import metrics, quality_gate
-from training.benchmark import load_rows
+from training.benchmark import excluded_hashes, load_rows
 from training.corpus import fingerprint
+from training.seed import FIXTURES, HINDI_FORMS, hindi_groups, training_hash
 
 
 class TrainingPipelineTests(unittest.TestCase):
@@ -54,6 +58,50 @@ class TrainingPipelineTests(unittest.TestCase):
             path.write_text('description,category,consented\n')
             with self.assertRaisesRegex(ValueError, 'actual confirmed'):
                 load_rows(path, ['Grocery'], set())
+
+    def test_training_has_no_normalized_regression_overlap_or_empty_evidence(self):
+        examples, _ = load_training()
+        analyzer = dict(features().transformer_list)["word"].build_analyzer()
+        self.assertEqual([], [text for text in examples if not analyzer(text)])
+        self.assertEqual([], [text for text in examples if clean_text(text) != text])
+        for name in FIXTURES:
+            texts, labels = fixture(name, examples)
+            self.assertTrue(set(map(clean_text, texts)).isdisjoint(examples))
+            self.assertIn("General", labels)
+
+    def test_all_cross_validation_groups_are_evaluated_exactly_once(self):
+        rows = [Record(str(i), "A" if i < 20 else "B", "seed", str(i // 2)) for i in range(40)]
+        seen = []
+        for train, test in folds(rows):
+            seen.extend(test)
+            self.assertTrue({rows[i].group for i in train}.isdisjoint(rows[i].group for i in test))
+        self.assertEqual(sorted(seen), list(range(len(rows))))
+
+    def test_hindi_variants_are_balanced_and_cannot_cross_folds(self):
+        examples, _ = load_training()
+        groups = list(hindi_groups())
+        self.assertEqual(len(set(groups)), len(groups))
+        counts = Counter(label for label, _ in groups)
+        self.assertEqual(set(counts), set(examples.values()))
+        self.assertGreaterEqual(min(counts.values()), 24)
+        for i, script in enumerate(HINDI_FORMS):
+            self.assertEqual(len({variants[i] for _, variants in groups}), len(groups), script)
+        records = cluster_families([
+            Record(text, label, "seed", family(text) or text) for text, label in sorted(examples.items())
+        ])
+        held_out = {records[i].text: fold for fold, (_, test) in enumerate(folds(records)) for i in test}
+        for label, variants in groups:
+            self.assertEqual(len(variants), len(HINDI_FORMS))
+            self.assertEqual({examples[t] for t in variants}, {label})
+            self.assertEqual(len({held_out[t] for t in variants}), 1)
+
+    def test_benchmark_excludes_local_training_and_regression_examples(self):
+        examples, _ = load_training()
+        used = excluded_hashes(None, {"training_sha256": training_hash(examples)})
+        self.assertIn(fingerprint(clean_text("haircut")), used)
+        self.assertIn(fingerprint(clean_text("दोपहर का खाना")), used)
+        with self.assertRaisesRegex(ValueError, "no longer match"):
+            excluded_hashes(None, {"training_sha256": "unknown"})
 
     def test_source_checksum_is_required(self):
         with tempfile.TemporaryDirectory() as directory:

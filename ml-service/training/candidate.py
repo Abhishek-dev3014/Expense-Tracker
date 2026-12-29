@@ -1,72 +1,27 @@
 """Train an isolated category candidate; never overwrite the serving artifacts.
 
-python -m training.candidate --raw-dir /path/to/pinned/csvs --output training/runs/v3
+python -m training.candidate --raw-dir /path/to/pinned/csvs --output training/runs/v5
 Selection uses validation only. Test and regression results are reporting only.
 """
 import argparse
-import hashlib
-from dataclasses import replace
 import json
 from pathlib import Path
 import time
 import platform
 
-import joblib
 import sklearn
-from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import StratifiedGroupKFold
-from sklearn.neighbors import NearestNeighbors
 
 from categorization import categorize
 from text_processing import clean_text
-from train import features
+from train import features, save_artifacts
+from training.seed import FIXTURES
 from training.corpus import load_corpus, fingerprint
 from training.metrics import metrics, quality_gate
+from training.groups import cluster_families, split
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "category-v3-candidate"
-
-
-def cluster_families(records):
-    """Keep exact and >=0.85 cosine-similar narration families in one split.
-
-    Connected components are label blind; chaining is intentionally conservative.
-    This reduces template leakage but does not guarantee unseen-merchant testing.
-    """
-    families = sorted({r.group for r in records})
-    parent = list(range(len(families)))
-    def root(i):
-        while parent[i] != i:
-            parent[i] = parent[parent[i]]
-            i = parent[i]
-        return i
-    matrix = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5)).fit_transform(families)
-    neighbours = NearestNeighbors(metric="cosine", algorithm="brute").fit(matrix)
-    for offset in range(0, len(families), 128):
-        rows = neighbours.radius_neighbors(matrix[offset:offset + 128], radius=0.15, return_distance=False)
-        for i, matches in enumerate(rows, offset):
-            for j in matches:
-                a, b = root(i), root(int(j))
-                parent[max(a, b)] = min(a, b)
-    group = {s: fingerprint(families[root(i)])[:20] for i, s in enumerate(families)}
-    return [replace(r, group=group[r.group]) for r in records]
-
-
-def split(records):
-    labels = [r.label for r in records]
-    groups = [r.group for r in records]
-    folds = list(StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42).split(labels, labels, groups))
-    test = set(folds[0][1])
-    validation = set(folds[1][1])
-    train = set(range(len(records))) - test - validation
-    parts = [[records[i] for i in sorted(indices)] for indices in (train, validation, test)]
-    group_sets = [{r.group for r in part} for part in parts]
-    if any(group_sets[i] & group_sets[j] for i, j in ((0, 1), (0, 2), (1, 2))):
-        raise ValueError("Group leakage detected")
-    if set(r.label for r in parts[0]) != set(labels):
-        raise ValueError("Insufficient independent groups to train every category")
-    return parts
+VERSION = "category-v5-candidate"
 
 
 def predictions(vectorizer, model, rows, confidence, margin):
@@ -87,7 +42,12 @@ def main():
         parser.error("Use a NEW candidate directory; serving artifacts cannot be overwritten")
     records, audit = load_corpus(args.raw_dir, args.per_category)
     regression = json.loads((ROOT / "tests/fixtures/evaluation.json").read_text())
-    reserved = {clean_text(t) for texts in regression.values() for t in texts}
+    reserved = {
+        clean_text(t)
+        for name in FIXTURES
+        for texts in json.loads((ROOT / f"tests/fixtures/{name}.json").read_text()).values()
+        for t in texts
+    }
     audit["reserved_regression_overlap_removed"] = sum(r.text in reserved for r in records)
     records = cluster_families([r for r in records if r.text not in reserved])
     train, validation, test = split(records)
@@ -138,10 +98,7 @@ def main():
     categorize(vectorizer, model, texts, meta)
     meta["local_batch_ms"] = round((time.perf_counter() - start) * 1000, 2)
     output.mkdir(parents=True)
-    joblib.dump(model, output / "model.pkl")
-    joblib.dump(vectorizer, output / "vectorizer.pkl")
-    meta["artifact_sha256"] = {name: hashlib.sha256((output / name).read_bytes()).hexdigest()
-                               for name in ("model.pkl", "vectorizer.pkl")}
+    meta["artifact_sha256"] = save_artifacts(output, vectorizer, model)
     meta["model_version"] = VERSION + "-" + fingerprint(json.dumps(meta["artifact_sha256"], sort_keys=True))[:12]
     (output / "metadata.json").write_text(json.dumps(meta, indent=2, allow_nan=False) + "\n")
     # Fingerprints rather than raw descriptions in the reproducibility manifest.

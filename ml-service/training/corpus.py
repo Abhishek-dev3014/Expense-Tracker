@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 
 from text_processing import clean_text
-from train import load_training, STOP_WORDS
+from training.seed import load_training, STOP_WORDS
 
 SOURCES = {
     "us": {"repository": "DoDataThings/us-bank-transaction-categories-v2",

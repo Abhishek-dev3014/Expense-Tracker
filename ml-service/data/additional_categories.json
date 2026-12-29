@@ -1,0 +1,81 @@
+{
+  "Personal Care": [
+    "haircut", "hair cut", "haircuts", "hair cutting", "hair salon", "hair trim", "hair wash", "hair colouring", "hair dye service",
+    "hair spa", "hair styling", "hairstylist", "hair straightening", "hair treatment", "keratin treatment", "blow dry", "hairdresser",
+    "barber", "barbershop", "barber shop", "salon", "saloon haircut", "mens salon", "ladies salon", "salon appointment", "salon at home",
+    "gents hair cut", "beard trim", "beard shaping", "beard grooming", "shave", "wet shave at barber", "shaving service", "shaving cream",
+    "grooming", "personal grooming", "beauty salon", "beauty parlour", "parlor", "parlour", "beautician", "makeup artist", "bridal makeup service",
+    "facial", "face cleanup", "eyebrow threading", "threading", "eyebrow shaping", "waxing", "body waxing", "spa", "spa massage", "body massage",
+    "manicure", "pedicure", "nail salon", "nail art", "nail extensions", "nail spa", "skin care treatment", "skincare routine", "personal care",
+    "naturals salon", "lakme salon", "jawed habib haircut", "enrich salon", "urban company haircut", "salon haircut and shave",
+    "baal katana", "nai ki dukaan", "hajamat", "daadhi trim", "baal cutting", "parlour ka bill",
+    "बाल कटाई", "बाल काटने", "बालों की कटिंग", "हेयर कट", "सैलून", "नाई", "दाढ़ी बनवाई", "ब्यूटी पार्लर", "पार्लर", "फेशियल", "मसाज", "स्पा", "वैक्सिंग"
+  ],
+  "Pets": [
+    "pets", "pet", "pet care", "pet supplies", "pet shop", "pet store", "pet accessories", "pet food", "pet toys", "pet shampoo",
+    "dog", "puppy", "pup", "cat", "kitten", "fish food", "bird seed", "parrot feed", "aquarium supplies", "rabbit feed",
+    "dog food", "dog biscuits", "dog treats", "dog bones", "puppy food", "cat food", "kitten food", "cat treats", "cat litter", "litter tray",
+    "litter box", "kibble", "wet food for kittens", "chew toy", "pet bed", "cat tree", "puppy leash", "dog collar", "dog harness", "dog walker",
+    "puppy training", "kennel", "pet boarding", "dog boarding", "pet sitter", "cat sitter", "pet daycare", "dog park pass",
+    "vet", "veterinary", "veterinarian", "veterinary clinic", "vet bill", "emergency vet", "animal hospital", "dog vaccination", "cat vaccine",
+    "rabies shot for dog", "vet medicines", "puppy deworming", "flea treatment for cat", "pet grooming", "dog bath", "pet salon", "dog haircut",
+    "pedigree dog food", "whiskas", "royal canin", "drools pet food", "supertails", "heads up for tails", "me o cat food",
+    "kutte ka khana", "billi ka khana", "kutte ki dawai", "paltu janwar", "कुत्ता", "कुत्ते की दवा", "कुत्ते को टीका", "कुत्ते का पट्टा",
+    "बिल्ली", "बिल्ली का खाना", "बिल्ली की दवा", "पालतू जानवर", "पशु चिकित्सक", "डॉग फूड", "कैट फूड", "पिल्ले का खाना", "मछली का दाना"
+  ],
+  "Insurance": [
+    "insurance", "insurance policy", "insurance premium", "policy premium", "insurance instalment", "insurance renewal", "annual insurance",
+    "premium for insurance cover", "premium payment policy", "life insurance", "life cover premium", "whole life insurance", "term life policy",
+    "term insurance", "term plan premium", "term cover", "endowment policy", "life policy", "money back policy premium", "LIC", "LIC premium",
+    "LIC policy renewal", "LIC of India", "life insurance corporation", "hdfc life", "sbi life", "icici prudential life", "max life insurance",
+    "mediclaim", "mediclaim policy", "health insurance", "health insurance premium", "health plan insurance", "medical insurance", "medical policy premium",
+    "family health cover", "family floater policy", "parents mediclaim", "star health insurance", "care health insurance", "niva bupa", "health policy renewal",
+    "vehicle insurance", "motor policy", "motor insurance premium", "car insurance", "car policy renewal", "bike insurance", "two wheeler insurance",
+    "scooter insurance", "four wheeler policy", "third party insurance", "comprehensive car cover", "roadside insurance premium", "accident insurance",
+    "travel insurance", "travel insurance for holiday", "trip insurance", "pet insurance", "home insurance", "property insurance", "home loan insurance",
+    "tata aig insurance", "icici lombard", "bajaj allianz", "hdfc ergo", "policybazaar", "acko insurance", "digit insurance", "general insurance premium",
+    "bima", "beema", "jeevan bima", "lic ki kisht", "bike ka beema", "policy ka premium", "बीमा", "बीमा प्रीमियम", "जीवन बीमा",
+    "बाइक बीमा", "एलआईसी", "पॉलिसी की किश्त", "मेडिकल बीमा", "बीमे की किस्त", "हेल्थ इंश्योरेंस", "कार इंश्योरेंस"
+  ],
+  "Home Services": [
+    "plumber", "plumbing", "plumbing repair", "tap repair", "pipe repair", "leaking faucet", "blocked drain cleaning", "water tank cleaning",
+    "electrician", "house wiring", "switchboard repair", "fan installation", "ceiling fan repair", "geyser repair", "inverter service", "fridge repair",
+    "washing machine service", "refrigerator repair", "microwave repair", "appliance repair", "ac repair", "ac service", "air conditioner cleaning", "ac gas refill",
+    "water purifier service", "ro repair", "carpenter", "carpentry", "door repair", "cupboard repair", "furniture assembly", "locksmith", "lock repair",
+    "painter", "house painting", "wall repainting", "mason", "house repairs", "renovation work", "roof repair", "floor tiling", "home repair service",
+    "maid", "house maid", "maid salary", "domestic help", "domestic worker wages", "housekeeper", "housekeeping", "cook wages", "cook salary",
+    "home cleaning", "deep cleaning", "bathroom cleaning", "kitchen cleaning", "sofa cleaning", "carpet cleaning", "laundry", "dry cleaning", "ironing clothes",
+    "laundry service", "gardener", "garden maintenance service", "pest control", "termite treatment", "cockroach control", "packers and movers", "moving service",
+    "urban company cleaning", "urbanclap electrician", "dhobi", "kaamwali", "bai ka paisa", "safai", "ghar ki safai", "ghar ki marammat",
+    "कामवाली", "कामवाली बाई", "सफाई", "घर की मरम्मत", "घर में पेंट", "प्लंबर", "नल की मरम्मत", "बिजली मिस्त्री", "धोबी", "माली",
+    "बढ़ई", "कपड़े धुलाई", "एसी सर्विस", "पंखा ठीक कराया", "झाड़ू पोछा", "घरेलू काम"
+  ],
+  "Donations": [
+    "donation", "donations", "donate", "donated", "charity", "charitable giving", "charitable trust", "charity contribution", "charity event",
+    "fundraiser", "fundraising", "fundraising drive", "crowdfunding donation", "relief fund", "disaster relief", "flood relief donation", "earthquake relief",
+    "emergency relief fund", "prime minister relief fund", "pm cares donation", "community fundraiser", "social cause donation", "poverty relief",
+    "ngo", "ngo donation", "ngo contribution", "orphanage", "orphanage donation", "old age home donation", "animal shelter donation", "stray dog charity",
+    "animal rescue fundraiser", "child sponsorship donation", "donated to school", "education charity", "cancer care fundraiser", "hospital charity fund",
+    "meal donation", "food donation", "donation to food pantry", "feeding the homeless", "blanket donation", "clothes donation", "book donation",
+    "temple donation", "temple offering", "temple hundi", "mandir donation", "mosque donation", "church offering", "church tithe", "religious offering",
+    "gurudwara donation", "langar seva", "langar contribution", "zakat", "sadaqah", "tithe", "dasvandh", "annadanam", "daan", "chanda",
+    "mandir chanda", "seva donation", "gau seva", "gaushala donation", "giveindia", "give foundation donation", "ketto donation",
+    "milaap donation", "akshaya patra donation", "unicef donation", "red cross donation", "cry charity", "goonj donation", "iskcon donation",
+    "दान", "मंदिर दान", "चंदा", "गुरुद्वारे में सेवा", "लंगर सेवा", "गौशाला दान", "राहत कोष", "गरीबों को दान", "अनाथालय", "धर्मार्थ दान", "ज़कात"
+  ],
+  "Bank Fees": [
+    "bank fees", "bank charges", "bank service fee", "banking charges", "bank penalty", "bank service charges", "account maintenance fee",
+    "savings account charges", "account fees", "bank processing fee", "account closure fee", "minimum balance charge", "low balance penalty",
+    "non maintenance of balance fee", "minimum balance fine", "amb non maintenance penalty", "overdraft fee", "overdraft charges", "insufficient funds fee",
+    "atm fee", "atm charges", "atm withdrawal fee", "atm usage fees", "extra atm transaction charges", "cash withdrawal charge", "atm service charge",
+    "annual card fee", "debit card fee", "debit card annual charge", "credit card fees", "credit card annual fee", "card renewal fee",
+    "card replacement charges", "card issuance fee", "card maintenance charges", "card late payment fee", "late fee on credit card", "debit card amc",
+    "credit card joining fee", "credit card surcharge", "foreign transaction fee", "currency conversion fee", "forex markup", "forex fees",
+    "international card markup", "cross border bank fees", "cash deposit charges", "fund transfer fee", "upi charges", "upi convenience fee",
+    "imps fees", "neft service charge", "international wire fee", "bank transfer charges", "outward remittance fee", "payment gateway charges", "gateway convenience fee",
+    "bank sms charges", "sms alert fee", "sms banking charge", "bank statement fee", "cheque bounce charge", "cheque book fee", "cheque return charges",
+    "ecs return charge", "nach bounce penalty", "loan processing fee", "loan prepayment charge", "bank locker fee", "demat account charges",
+    "sbi atm charge", "hdfc bank fee", "icici bank charges", "axis bank service fee", "bank account ka charge", "khata seva shulk", "bank penalty charge",
+    "बैंक चार्ज", "बैंक की फीस", "बैंक सेवा शुल्क", "एटीएम शुल्क", "कार्ड का चार्ज", "चेक बाउंस शुल्क", "क्रेडिट कार्ड फीस", "बैंक जुर्माना", "एटीएम चार्ज"
+  ]
+}

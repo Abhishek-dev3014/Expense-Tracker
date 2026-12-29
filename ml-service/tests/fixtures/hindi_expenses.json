@@ -1,0 +1,98 @@
+{
+  "Food": [
+    "रास्ते में कचौड़ी खाई", "चाय वाले को तीस रुपये", "आज मेस में दोपहर का भोजन", "स्टेशन के पास छोले कुलचे",
+    "subah ki chaai pi", "shaam ko golgappe khaaye", "dhabe pe roti aur paneer", "aaj bahar ka khaana mangwaya",
+    "ऑफिस canteen की थाली", "Swiggy से रात का खाना मंगाया", "शाम की coffee पी", "चौराहे पर veg momos"
+  ],
+  "Grocery": [
+    "मंडी से टमाटर आलू गोभी", "सुबह दूधवाले को दिए", "घर के लिये दालें और मसाला", "किराने की दुकान से चीनी",
+    "gehu ka aata aur cheeni", "sabzee wale ko diye", "ghar ke liye daal chaaval", "doodhwale ka hisaab",
+    "दही और milk के पैकेट", "Blinkit से हरी सब्ज़ियां", "महीने की grocery आ गयी", "आज fruits और पनीर खरीदा"
+  ],
+  "Transport": [
+    "ई रिक्शे से दफ्तर", "बस का भाड़ा दिया", "मेट्रो से वापसी का किराया", "बाइक में पेट्रोल भरवाया",
+    "auto wale ko kirayaa", "ricksha se bazar gaya", "scooty me tel bharaya", "office jaane ki cab li",
+    "Rapido से स्टेशन तक", "आज का metro पास", "गाड़ी की parking दी", "ऑटो से railway station आया"
+  ],
+  "Travel": [
+    "रेल की आरक्षित सीट", "विमान का किराया दिया", "यात्रा में होटल का खर्च", "तत्काल में ट्रेन की टिकट ली",
+    "hawai jahaaz ka ticket", "goa me hotel liya", "rail gaadi ka reservation", "chuttiyo ka tour package",
+    "दिल्ली की flight बुक की", "IRCTC से बर्थ ली", "घूमने के लिए resort बुकिंग", "ट्रेन से Jaipur जाने का किराया"
+  ],
+  "Shopping": [
+    "रसोई के लिए कुकर", "कमरे के लिये परदे लिये", "बच्चे का खिलौना खरीदा", "स्टील के बर्तन लिये",
+    "ghar ka furniture kharida", "naya bartan set liya", "bache ke khilone", "bed ki chaadar khareedi",
+    "IKEA से कुर्सियां खरीदी", "रसोई का dinner set", "Amazon पर पानी की बोतल", "Flipkart से तकिया लिया"
+  ],
+  "Clothing": [
+    "बहन के लिए सलवार कमीज़", "दर्जी को सिलाई के पैसे", "सर्दी के ऊनी कपड़े", "बाजार से जूता लिया",
+    "nayi chappalein li", "shaadi ka kurta silwaya", "bachhon ke kapde kharide", "maa ki saadi li",
+    "Myntra से कमीज़ खरीदी", "नया office वाला जूता", "दुकान से school uniform ली", "सर्दियों की jacket मंगाई"
+  ],
+  "Electronics": [
+    "कंप्यूटर का नया कीबोर्ड", "फ़ोन का चार्जर लिया", "मोबाइल की स्क्रीन बदलवाई", "कान में लगाने वाले इयरफोन",
+    "fone ka charger khareeda", "laptop ki battery badli", "naya mobile liya", "bluetooth wale headphone",
+    "फोन के लिए USB केबल", "नयी smart watch ली", "Flipkart से लैपटॉप मंगाया", "दफ्तर के लिए wireless माउस"
+  ],
+  "Rent": [
+    "मकान मालिक को भाड़ा", "इस माह कमरे का किराया दिया", "किराए का फ्लैट लिया", "सोसाइटी का रखरखाव शुल्क",
+    "kamre ka kirayaa bheja", "ghar ka kirya diya", "iss baar makaan ka bhaada", "pg wale ko rent diya",
+    "महीने भर का flat rent", "PG वाले को किराया", "hostel रूम का रेंट", "घर के landlord को भाड़ा"
+  ],
+  "Utilities": [
+    "घरेलू गैस का सिलिंडर", "बिजली का बकाया भरा", "फोन में रिचार्ज करवाया", "जल विभाग का बिल",
+    "bijlee ka bil jama", "rasoi gas cylinder bharwaya", "pani ka bill bhara", "mobile ka richarge hua",
+    "Jio में डेटा डलवाया", "इस बार का wifi बिल", "घर का internet भर दिया", "Airtel का रिचार्ज खत्म था"
+  ],
+  "Entertainment": [
+    "दोस्तों के संग पिक्चर देखी", "फिल्म देखने की टिकट", "संगीत कार्यक्रम की एंट्री", "सिनेमा घर में खर्च",
+    "dosto ke saath movie dekhi", "picture dekhne gaye", "gaane waala subscription", "match dekhne ki ticket",
+    "PVR में फ़िल्म देखी", "Netflix का महीना भर दिया", "मैच की stadium टिकट", "गेम का pass लिया"
+  ],
+  "Health": [
+    "दवाइयों का खर्चा", "दाँत के इलाज के पैसे", "डॉक्टर को दिखाया", "खून की जाँच कराई",
+    "dawaa lekar aaya", "aspataal mein ilaaj", "doctor ko fees di", "davaiyan khareedi",
+    "सुबह का blood test करवाया", "Apollo से दवा मंगाई", "माँ को clinic ले गया", "दाँत की dental filling कराई"
+  ],
+  "Education": [
+    "कोचिंग की मासिक फीस", "बेटी की कक्षा की किताबें", "विद्यालय का प्रवेश शुल्क", "परीक्षा का फॉर्म भरा",
+    "bachche ki school fees bhari", "padhai ki kitaabein li", "tution ki fees di", "pariksha ka form bhara",
+    "बेटे की maths tuition", "college की पढ़ाई का खर्च", "स्कूल की exam fee", "ऑनलाइन coding course लिया"
+  ],
+  "Personal Care": [
+    "नाई से कटिंग कराई", "सैलून में दाढ़ी बनवाई", "पार्लर में भौहें बनवाई", "आज बाल कटवाये",
+    "nai ko paise diye", "daadhi banwayi", "baal katwa ke aaya", "parlour mein facial karaya",
+    "बालों में hair colour", "salon में शेव कराई", "spa में मसाज ली", "पार्लर वाली को waxing के पैसे"
+  ],
+  "Pets": [
+    "कुत्ते के लिये बिस्किट", "बिल्ली को टीका लगवाया", "पिल्ले की दवाई खरीदी", "पालतू जानवर के डॉक्टर को दिए",
+    "kutte ke biscuit", "billi ki dawai li", "paltu ki dekhbhal", "puppy ka teeka lagwaya",
+    "बिल्ली के लिए cat litter", "कुत्ते की vet फीस", "pet के लिए दाना लिया", "पिल्ले का dog food"
+  ],
+  "Insurance": [
+    "बीमे की सालाना किस्त", "स्वास्थ्य बीमा का भुगतान", "दोपहिया वाहन का बीमा", "जीवन बीमा पॉलिसी जमा की",
+    "bike ka bimaa karaya", "jeevan beema ki kist", "gaadi ki policy renew", "medical cover ka premium diya",
+    "LIC की किश्त भरी", "कार का insurance कराया", "health बीमा रिन्यू किया", "term plan की प्रीमियम राशि"
+  ],
+  "Home Services": [
+    "नल ठीक करवाया", "मिस्त्री ने पंखा ठीक किया", "झाड़ू पोछे वाली को दिए", "धोबी को कपड़े धुलवाने के पैसे",
+    "kaam waali bai ko diye", "ghar ki safaai karwai", "nal ki marammat ke paise", "kapde dhobi ko diye",
+    "AC की सर्विस करवाई", "घर पर plumber बुलाया", "मिस्त्री को fan repair के पैसे", "laundry वाले को कपड़े दिए"
+  ],
+  "Donations": [
+    "गुरुद्वारे में चढ़ावा", "मंदिर को चंदा दिया", "बाढ़ राहत में योगदान", "अन्न दान के लिए दिए",
+    "mandir me daan diya", "gurudware ka langar seva", "chandaa de diya", "garibon ko daan",
+    "NGO को दान दिया", "मंदिर के लिए donation", "राहत के लिए charity की", "लंगर का contribution दिया"
+  ],
+  "Bank Fees": [
+    "बैंक ने सेवा शुल्क काटा", "एटीएम से निकासी का चार्ज", "डेबिट कार्ड की सालाना फीस", "चेक लौटने का शुल्क",
+    "bank ne charge kaata", "atm nikalne ki fees", "card ka saalana shulk", "bank ki penalty lagi",
+    "SBI खाते पर शुल्क", "ATM का चार्ज लगा", "credit card पर जुर्माना लगा", "बैंक से SMS फीस कटी"
+  ],
+  "General": [
+    "भाई को पैसे भेजे", "खाते से नकद निकाला", "आज का कुल खर्च", "पैसे वापस मिले", "रिचार्ज का रिफंड आया", "मकान का किराया मिला",
+    "किराने का पैसा वापस आया", "किसी को भुगतान किया", "ghar pe paise bheje", "saman liya", "cash nikala", "bhai ko diye",
+    "chai ke paise wapas mile", "kiraya mila", "pata nahi kis cheez ka", "aaj ka kharcha", "UPI से भुगतान किया", "ATM से रुपये निकाले",
+    "Amazon का रिफंड मिला", "बैंक में पैसे transfer किए", "Zomato se cashback mila", "salary आ गयी", "mobile का refund मिला", "पुराना payment"
+  ]
+}

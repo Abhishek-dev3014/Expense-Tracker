@@ -1,4 +1,6 @@
-"""Independent quality gate run against the exact artifacts shipped in Docker."""
+"""Regression checks against the exact artifacts shipped in Docker."""
+from collections import Counter
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -7,9 +9,10 @@ import unittest
 
 ROOT = Path(os.environ.get("FINTRACK_BUNDLE", Path(__file__).resolve().parents[1]))
 sys.path[:0] = [str(ROOT), str(ROOT / "vendor")]
-import joblib
-from categorization import categorize
-from text_processing import clean_text
+import joblib  # noqa: E402
+from categorization import categorize  # noqa: E402
+from hindi import script_form  # noqa: E402
+from text_processing import clean_text  # noqa: E402
 
 
 class ModelQualityTests(unittest.TestCase):
@@ -28,11 +31,81 @@ class ModelQualityTests(unittest.TestCase):
                 self.assertTrue(result["needs_review"])
                 self.assertEqual(result["confidence"], 0)
 
+    def test_indian_regression_includes_every_category_and_unknowns(self):
+        artifacts = ROOT / "model_artifacts"
+        metadata = json.loads((artifacts / "metadata.json").read_text())
+        for file in ("model.pkl", "vectorizer.pkl"):
+            self.assertEqual(hashlib.sha256((artifacts / file).read_bytes()).hexdigest(),
+                             metadata["artifact_sha256"][file])
+        examples = json.loads((Path(__file__).parent / "fixtures/india_expenses.json").read_text())
+        self.assertEqual(set(examples), set(metadata["categories"]) | {"General"})
+        vectorizer = joblib.load(artifacts / "vectorizer.pkl")
+        model = joblib.load(artifacts / "model.pkl")
+        self.assertEqual(list(model.classes_), metadata["categories"])
+        correct = count = 0
+        for label, texts in examples.items():
+            with self.subTest(label=label):
+                answers = categorize(vectorizer, model, texts, metadata)
+                if label == "General":
+                    self.assertTrue(all(answer["needs_review"] for answer in answers))
+                    continue
+                hits = sum(answer["predicted_category"] == label for answer in answers)
+                self.assertGreaterEqual(hits / len(texts), 0.8)
+                correct += hits
+                count += len(texts)
+        self.assertGreaterEqual(correct / count, 0.9)
+        self.assertAlmostEqual(correct / count, metadata["india_expenses"]["accuracy"])
+
+    def test_hindi_quality_by_script_and_review_for_non_purchases(self):
+        artifacts = ROOT / "model_artifacts"
+        meta = json.loads((artifacts / "metadata.json").read_text())
+        data = json.loads((Path(__file__).parent / "fixtures/hindi_expenses.json").read_text())
+        self.assertEqual(set(data), set(meta["categories"]) | {"General"})
+        vectorizer = joblib.load(artifacts / "vectorizer.pkl")
+        model = joblib.load(artifacts / "model.pkl")
+        negatives = data.pop("General")
+        reviews = categorize(vectorizer, model, negatives, meta)
+        self.assertGreaterEqual(len(reviews), 24)
+        for text, answer in zip(negatives, reviews, strict=True):
+            self.assertTrue(answer["needs_review"], text)
+            self.assertEqual(answer["confidence"], 0)
+        self.assertEqual(meta["hindi_expenses"]["ambiguous_or_credit"],
+                         {"count": len(negatives), "abstained": len(negatives)})
+        for script in ("devanagari", "romanized", "mixed"):
+            with self.subTest(script=script):
+                rows = [(label, t) for label, texts in data.items() for t in texts if script_form(t) == script]
+                expected, texts = zip(*rows)
+                counts = Counter(expected)
+                self.assertEqual(set(counts), set(data))
+                self.assertGreaterEqual(min(counts.values()), 4)
+                results = categorize(vectorizer, model, texts, meta)
+                hits = sum(r["predicted_category"] == y for r, y in zip(results, expected, strict=True))
+                suggested = sum(not r["needs_review"] for r in results)
+                self.assertGreaterEqual(hits / len(rows), 0.90)
+                self.assertEqual(meta["hindi_expenses"][script],
+                                 {"count": len(rows), "correct": hits, "suggested": suggested})
+
+    def test_hindi_spelling_variants_and_phrase_boundaries(self):
+        for terms in [
+            ("फ़ोन", "फ़ोन", "फोन", "fone"),
+            ("स\u200dब्ज़ियाँ", "सब्जियां", "sabzee", "sabjee"),
+            ("चाय", "chai", "chaay"), ("पानी पूरी", "पानीपुरी", "pani puri"),
+            ("दवाई", "दवाइयाँ", "davaai"),
+        ]:
+            self.assertEqual(len({clean_text(t) for t in terms}), 1, terms)
+        self.assertEqual(clean_text("pet dard"), "stomach pain")
+        self.assertEqual(clean_text("pet food"), "pet food")
+        self.assertEqual(clean_text("chaipoint"), "chaipoint")
+
     def test_normalization_keeps_merchant_words_and_handles_bank_noise(self):
         self.assertEqual(clean_text("UPI/UBER@paytm/123456789"), "uber")
         self.assertEqual(clean_text("POS refuel at terminal"), "refuel at terminal")
         self.assertEqual(clean_text("1mg and Zee5"), "1mg and zee5")
-        for text in ("chai at canteen", "SwiggyInstamart", "doodh and sabzi"):
+        self.assertEqual(clean_text("मंदिर में दान"), "मंदिर में donation")
+        self.assertEqual(clean_text("[debit] UBER 901 MAIN ST BOSTON"), "uber")
+        self.assertEqual(clean_text("NETFLIX WEB ID: 12345"), "netflix")
+        for text in ("chai at canteen", "SwiggyInstamart", "doodh and sabzi", "ऑटो का किराया",
+                     "बैंक का चार्ज", "H&M", "मकान का किराया"):
             self.assertEqual(clean_text(clean_text(text)), clean_text(text))
 
     def test_short_expense_descriptions_use_the_packaged_model(self):

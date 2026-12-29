@@ -1,0 +1,106 @@
+{
+  "Food": [
+    "office breakfast poha and chai", "snack vada pav", "ordered lunch thali via zomato", "street food chaat", "momos takeaway from stall",
+    "pav bhaji dinner", "rasam rice meal", "dhaba paratha with curd", "eatclub food delivery", "idli vada sambar breakfast",
+    "cafe me lassi", "canteen lunch and juice", "faasos rolls for dinner", "swiggy delivery of burgers", "zomato food parcel", "hotel me nashta",
+    "सड़क पर चाय पी", "थाली और रोटी", "रेस्टोरेंट का खाना", "मेस का खाना"
+  ],
+  "Grocery": [
+    "zepto fruit and bread", "grocery order instamart", "rice and pulses from kirana", "blinkit kitchen groceries", "milk from dmart",
+    "ration and cleaning supplies", "eggs bread paneer curd", "bananas and apples from local market", "flour and groceries bigbasket",
+    "tata salt at supermarket", "oil ghee wheat rice", "dairy butter milk", "garlic onions and tomatoes", "fruit sabji market", "masala and groceries",
+    "grocery staples big basket", "fresh meat and groceries", "dishwashing detergent dish soap", "अमूल दूध और दही", "रसोई का राशन"
+  ],
+  "Transport": [
+    "station auto fare", "airport drop uber", "ola cab rent", "uber auto office", "car mechanic repair", "car wheel balancing",
+    "bike repair", "scooter puncture repair", "bike service centre", "garage car servicing", "car fuel cng", "petrol bunk scooter",
+    "commute scooter charging", "city bus commute", "local mumbai train pass", "transit fare dmrc", "bpcl petrol pump", "toll paid by fastag",
+    "namma yatri auto", "rickshaw to market", "बस किराया", "मेट्रो टिकट"
+  ],
+  "Travel": [
+    "rail reservation irctc", "tatkal ticket irctc", "outstation train booking", "shatabdi express fare", "railway sleeper berth",
+    "rail ticket waitlist", "train journey tickets", "indigo baggage charges", "akasa air flights", "hotel booking through makemytrip", "flight reservation goibibo",
+    "travel package via yatra", "agoda resort stay", "airbnb holiday home", "vacation homestay", "airport lounge before flight", "trip visa charges",
+    "railway booking ixigo", "रेलवे की टिकट", "गोवा होटल में ठहरना"
+  ],
+  "Shopping": [
+    "ikea coffee table", "sofa at furniture store", "new dining chair set", "decorative flower vase", "kitchen wall decor", "cookware on amazon",
+    "furniture and curtains", "new wardrobe purchase", "office desk from pepperfry", "bed frame and mattress", "steel lunch box", "water bottle set",
+    "kitchenware pressure cooker", "window curtains purchase", "storage shelf for kitchen", "mall toy shopping", "zepto stationery order",
+    "gift handbag", "new wallet from amazon", "bedroom furniture cupboard", "curtain rod purchase", "दुकान से बर्तन खरीदे"
+  ],
+  "Clothing": [
+    "myntra shirts and jeans", "saree and blouse tailoring", "leggings from ajio", "sweater and jacket", "zudio fashion tshirt",
+    "bata leather sandals", "myntra winter clothes", "handloom silk saree", "school uniform trousers", "amazon footwear slippers",
+    "running shoes online", "salwar kameez dress", "tailor stitched kurti", "sneaker order flipkart", "jeans westside", "socks and shoes",
+    "formal shirt and pants", "hoodie and track pants", "जूते और मोजे", "दर्जी से कपड़े सिलवाए"
+  ],
+  "Electronics": [
+    "phone charger from instamart", "blinkit usb cable", "charging adapter zepto", "bluetooth earbuds from flipkart", "mouse and keyboard set",
+    "gaming laptop", "gaming pc monitor", "iphone screen repair service", "phone case from amazon", "new phone battery",
+    "smart television croma", "hdmi adapter and cable", "ssd storage drive", "airpods wireless earphones", "laptop from reliance digital",
+    "croma mobile phone", "apple watch", "mobile phone screen protector", "laptop service centre", "इयरफोन और चार्जर"
+  ],
+  "Rent": [
+    "tenant lease renewal", "apartment rent contribution", "landlord rent advance", "flat security bond", "shared room monthly rent",
+    "deposit for paying guest room", "pg hostel rent", "warehouse lease rent", "pg accommodation charges", "residential society maintenance fee",
+    "rental house security", "room rent for hostel", "paying guest monthly fee", "owners association dues", "housing society maintenance charges",
+    "makaan ka rent", "makan ka kiraya", "kamra rent", "सोसायटी का मेंटेनेंस", "पीजी रेंट"
+  ],
+  "Utilities": [
+    "airtel postpaid phone plan", "jio mobile recharge", "vi mobile data", "jio fiber wifi", "sim card data recharge", "phone balance top up",
+    "bescom electricity meter", "gas agency cylinder refill", "lpg cooking cylinder", "wifi monthly plan", "mobile phone data bill",
+    "water bill municipal supply", "internet pack recharge", "water and electricity bill", "tata play dth pack", "gas bill indane",
+    "prepaid phone topup", "paani ke paise", "फोन का रिचार्ज", "गैस सिलेंडर बुकिंग"
+  ],
+  "Entertainment": [
+    "pvr movie show", "movie ticket bookmyshow", "theatre tickets for film", "concert pass", "sports event tickets",
+    "tickets to ipl cricket", "netflix movies plan", "spotify music", "music subscription on youtube", "prime video shows",
+    "hotstar streaming pass", "amazon prime entertainment", "jiocinema cricket streaming", "playstation video game", "online gaming pass",
+    "cinema tickets and snacks", "comedy show entry", "live concert via bookmyshow", "फिल्म देखने गए सिनेमा", "मूवी शो"
+  ],
+  "Health": [
+    "medical appointment doctor", "dental check up at clinic", "apollo doctor appointment", "netmeds medicines", "medicine from chemist",
+    "hospital ambulance charges", "dental consultation", "baby vaccination clinic", "pharmacy medicines on 1mg", "blood tests at lab",
+    "therapist counselling session", "yoga fitness classes", "cult gym workout", "eye clinic vision check", "physiotherapy treatment",
+    "medical treatment for fever", "dava ki dukan", "online medicine refill", "अस्पताल में इलाज", "डॉक्टर की दवा"
+  ],
+  "Education": [
+    "school fee for kids", "classes at tuition centre", "fees for coaching institute", "school library books", "entrance registration exam",
+    "college admission form", "test series for neet", "competitive exams preparation", "course on coursera", "certification through udemy",
+    "unacademy course fees", "tuition for mathematics", "tuition centre books", "students academic stationery", "school textbook purchase",
+    "college exam dues", "learning app course", "school books amazon", "बच्चे की कोचिंग फीस", "कॉलेज की किताबें"
+  ],
+  "Personal Care": [
+    "spa and manicure", "barber haircut", "trim and shave", "hair styling salon", "hair care spa", "hair and beard cut",
+    "grooming appointment", "salon threading", "waxing at parlour", "facial cleanup parlour", "salon hair colouring", "men's grooming service",
+    "pedicure appointment", "bridal salon bill", "barber ki cutting", "beauty parlour charges", "बालों की कटाई", "सैलून में दाढ़ी"
+  ],
+  "Pets": [
+    "cat grooming at pet salon", "dog checkup at veterinary hospital", "cat medicine from vet", "puppy vaccine vet clinic", "dog biscuits online",
+    "vet visit for puppy", "kitten food delivery", "dog shampoo grooming", "pet food blinkit", "pet boarding kennel", "cat litter supplies",
+    "dog food delivery", "pet clinic consultation", "prescription dog medicine", "vet and pet supplies", "pet fish feed", "बिल्ली का टीका"
+  ],
+  "Insurance": [
+    "yearly insurance instalment", "car insurance policy", "mediclaim policy renewal", "acko car insurance", "health cover premium", "annual vehicle policy",
+    "term plan insurance", "bike policy insurance", "LIC life premium", "lic policy payment", "health insurance for parents", "motor cover insurance",
+    "renewal of medical insurance", "home policy insurance", "holiday trip insurance", "vehicle policy premium", "हेल्थ बीमा", "जीवन बीमा की किस्त"
+  ],
+  "Home Services": [
+    "deep cleaning apartment", "maid for house cleaning", "maid monthly pay", "gas stove repair", "washing machine repair service",
+    "electrician labour charges", "plumber service visit", "fix plumbing leak", "cleaning and laundry", "carpenter labour", "electrician for switchboard",
+    "bathroom leak plumber", "geyser installation electrician", "ac mechanic service", "laundry for clothes", "घर की पुताई", "कामवाली के पैसे",
+    "water purifier maintenance", "pest control service", "sofa dry cleaning", "fan repair electrician"
+  ],
+  "Donations": [
+    "donation for charity trust", "donation to school library", "donated for child education", "donation for medical treatment", "donated meals",
+    "animal shelter charity", "food charity drive", "fundraiser contribution", "charitable donation for books", "donation to temple trust",
+    "donated clothes", "donation for stray animals", "contribution to charity", "relief fund donation", "meal charity", "मंदिर का चंदा", "सेवा के लिए दान"
+  ],
+  "Bank Fees": [
+    "bank account service charge", "hdfc card fee", "bank debit card annual fee", "icici credit card charge", "bank account penalty",
+    "atm cash withdrawal fees", "credit card forex markup", "bank overdraft penalty", "debit card charges bank", "sms charges savings account",
+    "annual atm card charge", "credit card late payment charge", "minimum balance bank fee", "international transfer bank fee",
+    "bank cheque return penalty", "banking service charge", "कार्ड शुल्क", "बैंक सेवा चार्ज"
+  ]
+}

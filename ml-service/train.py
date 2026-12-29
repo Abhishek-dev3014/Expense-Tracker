@@ -1,71 +1,52 @@
 """Reproducible training with unique descriptions and a separate evaluation corpus.
 
 Run in the pinned ML runtime: python train.py
-The repeated 8,500-row dataset is deduplicated BEFORE splitting. Independent
-curated evaluation descriptions are never fitted; metrics are not a claim of
-accuracy on unseen customer transactions.
+The legacy CSV and authored examples are deduplicated before splitting.
+Curated regression descriptions are excluded from fitting.
 """
-import csv
+
 import hashlib
 import json
+from collections import Counter
 from pathlib import Path
 
 import joblib
 import sklearn
-from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, TfidfVectorizer
+from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, classification_report
-from sklearn.model_selection import train_test_split
 from sklearn.pipeline import FeatureUnion
 
+from threadpoolctl import threadpool_limits
+from hindi import script_form
+from training.seed import HINDI_FORMS, STOP_WORDS, hindi_groups, load_training, training_hash
+from training.metrics import metrics, quality_gate
+from training.corpus import Record, family
 from text_processing import clean_text
 from categorization import categorize
+from training.groups import cluster_families, folds
 
 ROOT = Path(__file__).resolve().parent
+VERSION = "2026-12-29-v5"
 THRESHOLD = 0.35
 MARGIN = 0.10
-LABELS = {"Bills": "Utilities", "Healthcare": "Health", "Online Shopping": "Shopping"}
-CORRECTIONS = {
-    "Amazon order for shoes": "Clothing", "Ajio clothing order": "Clothing",
-    "Bought headphones from Myntra": "Electronics", "Diesel for generator": "Utilities",
-    "Bus booking RedBus": "Transport", "Transaction at Myntra": "Clothing",
-    "Transaction at Ajio": "Clothing",
-}
-# Generic transaction words should not masquerade as evidence of a category.
-STOP_WORDS = sorted(set(ENGLISH_STOP_WORDS) | {
-    "bought", "new", "monthly", "purchase", "purchased", "paid", "payment",
-    "order", "booking", "fee", "fees", "charges", "bill", "subscription",
-    "membership", "week", "weekly", "weekend", "annual", "online", "store",
-    "shop", "friends", "family", "home", "renewal", "renewed", "delivered",
-    "transaction", "sent", "money", "transfer", "reference", "yesterday", "bank",
-})
-
-
-def load_training():
-    examples = {}
-    with (ROOT / "personal_finance_dataset_8000_extended.csv").open() as file:
-        rows = list(csv.DictReader(file))
-    for row in rows:
-        label = CORRECTIONS.get(row["Description"], LABELS.get(row["Category"], row["Category"]))
-        normalized = clean_text(row["Description"])
-        if normalized in examples and examples[normalized] != label:
-            raise ValueError("Conflicting normalized labels in the legacy source")
-        examples[normalized] = label
-    curated = json.loads((ROOT / "data/category_examples.json").read_text())
-    for label, texts in curated.items():
-        for text in texts:
-            normalized = clean_text(text)
-            if normalized in examples and examples[normalized] != label:
-                raise ValueError(f"Conflicting labels for {text!r}")
-            examples[normalized] = label
-    return examples, len(rows)
 
 
 def features():
-    return FeatureUnion([
-        ("word", TfidfVectorizer(ngram_range=(1, 2), stop_words=STOP_WORDS, sublinear_tf=True)),
-        ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=2, sublinear_tf=True)),
-    ], transformer_weights={"word": 1.5, "char": 0.6})
+    return FeatureUnion(
+        [
+            (
+                "word",
+                TfidfVectorizer(
+                    token_pattern=r"(?u)[\w\u0900-\u0963\u0970-\u097f]{2,}",
+                    ngram_range=(1, 2),
+                    stop_words=STOP_WORDS,
+                    sublinear_tf=True,
+                ),
+            ),
+            ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=2, sublinear_tf=True)),
+        ],
+        transformer_weights={"word": 1.5, "char": 0.6},
+    )
 
 
 def fit(texts, labels):
@@ -76,52 +57,146 @@ def fit(texts, labels):
     return vectorizer, model
 
 
+def save_artifacts(directory, vectorizer, model):
+    # scikit-learn 1.8 caches id(stop_words), a process-local pointer, during
+    # tokenization. It is recalculated on first use and is not a fitted weight.
+    for _, transformer in vectorizer.transformer_list:
+        vars(transformer).pop("_stop_words_id", None)
+    joblib.dump(model, directory / "model.pkl")
+    joblib.dump(vectorizer, directory / "vectorizer.pkl")
+    return {
+        name: hashlib.sha256((directory / name).read_bytes()).hexdigest()
+        for name in ("model.pkl", "vectorizer.pkl")
+    }
+
+
 def predict(vectorizer, model, texts):
-    metadata = {"min_confidence": THRESHOLD, "min_margin": MARGIN, "model_version": "2026-10-17-v2"}
-    return [result["predicted_category"] for result in categorize(vectorizer, model, texts, metadata)]
+    config = {"min_confidence": THRESHOLD, "min_margin": MARGIN, "model_version": VERSION}
+    return [result["predicted_category"] for result in categorize(vectorizer, model, texts, config)]
+
+
+def fixture(name, examples):
+    data = json.loads((ROOT / f"tests/fixtures/{name}.json").read_text())
+    rows = [(text, category) for category, texts in data.items() for text in texts]
+    if any(clean_text(text) in examples for text, _ in rows):
+        raise ValueError(f"Normalized {name} descriptions overlap training")
+    if len({text for text, _ in rows}) != len(rows):
+        raise ValueError(f"Repeated evaluation example in {name}")
+    if not set(data) <= set(examples.values()) | {"General"}:
+        raise ValueError(f"Unexpected category in {name}")
+    return tuple(zip(*rows))
+
+
+def counts(rows):
+    return {
+        "count": len(rows),
+        "correct": sum(y == p for y, p in rows),
+        "suggested": sum(p != "General" for _, p in rows),
+    }
+
+
+def grouped_hindi_report(records, predicted):
+    """Score each source column using predictions from its held-out family."""
+    by_text = {row.text: answer for row, answer in zip(records, predicted, strict=True)}
+    groups = list(hindi_groups())
+    return {
+        script: counts([(label, by_text[variants[i]]) for label, variants in groups])
+        for i, script in enumerate(HINDI_FORMS)
+    }
+
+
+def hindi_report(vectorizer, model, examples, labels):
+    texts, expected = fixture("hindi_expenses", examples)
+    answers = predict(vectorizer, model, texts)
+    known = [(y, p) for y, p in zip(expected, answers) if y != "General"]
+    negative = [p for y, p in zip(expected, answers) if y == "General"]
+    summary = {}
+    for script in HINDI_FORMS:
+        rows = [
+            (y, p)
+            for t, y, p in zip(texts, expected, answers, strict=True)
+            if y != "General" and script_form(t) == script
+        ]
+        summary[script] = counts(rows)
+    summary["ambiguous_or_credit"] = {"count": len(negative), "abstained": negative.count("General")}
+    result = metrics(*zip(*known), labels)
+    summary["overall"] = {
+        key: result[key]
+        for key in ("count", "accuracy", "coverage", "accepted_accuracy", "macro_precision", "macro_f1")
+    }
+    return summary
 
 
 def main():
     examples, source_rows = load_training()
-    texts = list(examples)
-    labels = [examples[text] for text in texts]
-    train_x, test_x, train_y, test_y = train_test_split(texts, labels, test_size=0.2, stratify=labels, random_state=42)
-    assert not set(train_x) & set(test_x)
-    heldout_vectorizer, heldout_model = fit(train_x, train_y)
-    heldout_predictions = predict(heldout_vectorizer, heldout_model, test_x)
+    legacy_x, legacy_y = fixture("evaluation", examples)
+    india_x, india_y = fixture("india_expenses", examples)
+    labels = sorted(set(examples.values()))
+    # Out-of-fold predictions cover every seed once, including rare categories.
+    # Fit vocabulary and IDF only on the four training folds in each iteration.
+    records = cluster_families(
+        [Record(t, y, "fintrack_seed", family(t) or t) for t, y in sorted(examples.items())]
+    )
+    predicted = [None] * len(records)
+    for train, test in folds(records):
+        holdout = fit([records[i].text for i in train], [records[i].label for i in train])
+        answers = predict(*holdout, [records[i].text for i in test])
+        for i, answer in zip(test, answers, strict=True):
+            predicted[i] = answer
+    grouped = metrics([r.label for r in records], predicted, labels)
 
-    vectorizer, model = fit(texts, labels)
-    evaluation = json.loads((ROOT / "tests/fixtures/evaluation.json").read_text())
-    eval_x = [clean_text(text) for samples in evaluation.values() for text in samples]
-    eval_y = [label for label, samples in evaluation.items() for _ in samples]
-    overlap = set(eval_x) & set(texts)
-    if overlap:
-        raise ValueError(f"Evaluation descriptions overlap training: {sorted(overlap)}")
-    predicted = predict(vectorizer, model, eval_x)
-    failures = [{"description": text, "expected": expected, "actual": actual}
-                for text, expected, actual in zip(eval_x, eval_y, predicted) if expected != actual]
+    vectorizer, model = fit(list(examples), list(examples.values()))
+    legacy = predict(vectorizer, model, legacy_x)
+    failures = [
+        {"description": t, "expected": y, "actual": p}
+        for t, y, p in zip(legacy_x, legacy_y, legacy)
+        if y != p
+    ]
+    predictions = predict(vectorizer, model, india_x)
+    known = [(y, p) for y, p in zip(india_y, predictions) if y != "General"]
+    unknown = [p for y, p in zip(india_y, predictions) if y == "General"]
+    india = metrics(*zip(*known), labels)
     report = {
-        "model_version": "2026-10-17-v2",
+        "model_version": VERSION,
         "sklearn_version": sklearn.__version__,
-        "training_sha256": hashlib.sha256(json.dumps(examples, sort_keys=True).encode()).hexdigest(),
-        "source_rows": source_rows, "unique_training_descriptions": len(texts),
-        "categories": list(model.classes_), "min_confidence": THRESHOLD, "min_margin": MARGIN,
-        "unique_description_holdout": {"count": len(test_x), "accuracy": accuracy_score(test_y, heldout_predictions),
-                                       "coverage": sum(p != "General" for p in heldout_predictions) / len(test_x),
-                                       "accepted_accuracy": accuracy_score([y for y, p in zip(test_y, heldout_predictions) if p != "General"], [p for p in heldout_predictions if p != "General"]),
-                                       "report": classification_report(test_y, heldout_predictions, output_dict=True, zero_division=0)},
-        "independent_curated_evaluation": {"count": len(eval_x), "accuracy": accuracy_score(eval_y, predicted),
-                                           "failures": failures},
-        "limitations": "Small English and Hinglish seed corpus, not representative customer data. Confidence is a model score, not a calibrated probability of correctness. Unknown or ambiguous descriptions require review."
+        "training_sha256": training_hash(examples),
+        "source_rows": source_rows,
+        "unique_training_descriptions": len(examples),
+        "training_by_category": dict(sorted(Counter(examples.values()).items())),
+        "categories": labels,
+        "min_confidence": THRESHOLD,
+        "min_margin": MARGIN,
+        "grouped_cross_validation": grouped,
+        "offline_target_passed": quality_gate(grouped),
+        "independent_curated_evaluation": {
+            "count": len(legacy_x),
+            "accuracy": 1 - len(failures) / len(legacy_x),
+            "failures": failures,
+        },
+        "india_expenses": india,
+        "hindi_grouped_cross_validation": grouped_hindi_report(records, predicted),
+        "hindi_expenses": hindi_report(vectorizer, model, examples, labels),
+        "unknown_review": {"count": len(unknown), "abstained": unknown.count("General")},
+        "production_ready": False,
+        "limitations": "Authored data. Grouped 5-fold development check precedes refitting. Scores are not calibrated probabilities. Requires a consented customer benchmark before promotion.",
     }
     artifacts = ROOT / "model_artifacts"
     artifacts.mkdir(exist_ok=True)
-    joblib.dump(model, artifacts / "model.pkl")
-    joblib.dump(vectorizer, artifacts / "vectorizer.pkl")
-    (artifacts / "metadata.json").write_text(json.dumps(report, indent=2) + "\n")
-    print(json.dumps({key: report[key] for key in ["model_version", "unique_training_descriptions", "independent_curated_evaluation"]}, indent=2))
-    print("Unique-description holdout accuracy:", report["unique_description_holdout"]["accuracy"])
+    report["artifact_sha256"] = save_artifacts(artifacts, vectorizer, model)
+    (artifacts / "metadata.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    print(VERSION, len(examples), "examples across", len(labels), "categories")
+    for name, result in (("grouped cross-validation", grouped), ("India regression", india)):
+        print(
+            name,
+            {
+                key: result[key]
+                for key in ("count", "accuracy", "macro_precision", "coverage", "accepted_accuracy")
+            },
+        )
+    print("Hindi regression:", report["hindi_expenses"])
+    print("Legacy failures:", failures, "Unknown review:", report["unknown_review"])
 
 
 if __name__ == "__main__":
-    main()
+    with threadpool_limits(limits=1):
+        main()

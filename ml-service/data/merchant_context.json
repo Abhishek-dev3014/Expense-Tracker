@@ -1,0 +1,73 @@
+{
+  "Food": [
+    "burger king restaurant", "chicken wings", "fried chicken", "thai kitchen", "grilled chicken", "tandoori chicken", "chicken curry",
+    "taco", "burrito", "mexican grill", "noodle house", "fresh sushi", "sushi bar", "japanese steakhouse", "waffle house",
+    "pancake house", "pizza kitchen", "curry house", "espresso bar", "coffee house", "breakfast cafe", "ramen", "italian restaurant",
+    "deli sandwich", "soup and salad", "tofu bowl", "falafel and gyro", "diner", "bbq grill", "sandwich shop", "bakery pastries",
+    "doughnuts", "ice cream parlour", "kebab house", "pizza hut", "chipotle mexican grill", "taco bell", "dunkin donuts", "doordash restaurant",
+    "uber eats delivery", "mcdonalds", "dominos", "kfc", "starbucks", "buffet meal", "masala kitchen restaurant", "chai point", "chaayos",
+    "breakfast at saravana bhavan", "udupi restaurant", "indian sweets", "panipuri", "pasta and garlic bread", "frankie roll", "dining at steak house"
+  ],
+  "Grocery": [
+    "produce market", "fresh market", "farmers market produce", "fruit market", "seafood market", "vegetable market", "grocery mart",
+    "grocery delivery instacart", "food market", "asian food market", "organic market", "super mart", "supermarkets", "grocery outlet", "food bazaar",
+    "trader joes groceries", "whole foods market", "aldi groceries", "kroger supermarket", "food lion", "fresh produce", "bakery supplies",
+    "safeway grocery", "costco groceries", "walmart groceries", "publix supermarket", "spar hypermarket", "fairprice groceries", "patel brothers grocery",
+    "reliance fresh", "spencers supermarket", "big bazaar groceries", "blinkit grocery order", "organic fruits and vegetables", "rice and curry powder"
+  ],
+  "Utilities": [
+    "power company", "energy bill", "municipal electric", "gas and electric", "electric utility", "power and light", "water utility",
+    "water services", "water department", "water and sewer", "sewer utility", "waste management", "city sanitation services", "water and trash",
+    "telephone", "phone plan", "cell phone bill", "cellular service", "mobile wireless plan", "wireless bill", "phone service",
+    "internet provider", "cable tv", "cable provider", "cable bill", "cable internet", "cable subscription", "cable company", "cable services",
+    "fiber broadband", "wifi plan", "broadband connection", "verizon wireless", "att wireless", "t mobile bill", "comcast xfinity",
+    "spectrum internet", "dish network", "at t phone", "recharged phone", "mobile recharged", "postpaid phone", "tataplay", "hathway cable"
+  ],
+  "Transport": [
+    "auto service", "auto repair shop", "auto parts", "automotive service", "auto garage", "car servicing", "oil change",
+    "auto detailing", "car tires", "tyre service", "vehicle inspection", "brake repair", "gas station", "gasoline", "diesel fuel",
+    "station fuel stop", "fuel express", "car charging", "public charging station", "city parking", "parking garage", "parking meter",
+    "park and ride bus", "metro transit", "train commute", "subway fare", "public transit", "e toll", "toll road",
+    "lyft ride", "ride with uber", "uber trip fare", "cab service", "ola trip fare", "chevron fuel", "exxonmobil gas", "costco gas station"
+  ],
+  "Travel": [
+    "inn and suites", "holiday inn", "hotel express", "luxury suites", "motel", "inn", "airport hotel", "lodging", "hotel booking",
+    "car rental", "rent a car", "rental car", "enterprise car rental", "cruise line", "airlines", "airways flight",
+    "united airlines", "american airlines", "delta air lines", "british airways", "emirates airline", "southwest airlines", "marriott hotel",
+    "hyatt hotel", "hilton garden inn", "best western hotel", "radisson hotel", "sheraton hotel", "expedia trip", "priceline booking",
+    "trip to airport for flight", "airport lounge access", "tripadvisor vacation", "hotel taxes and fees"
+  ],
+  "Education": [
+    "academy", "online learning", "student tuition", "community college", "state university", "student tuition payment", "educational fees",
+    "childcare preschool", "university fees", "school district tuition", "college campus books", "tutoring", "certification course",
+    "language lessons", "test prep", "exam registration", "khan academy lessons", "edx course", "duolingo lessons", "linkedin learning",
+    "professional training", "online degree", "math tutoring", "college library", "campus bookstore", "professional learning subscription"
+  ],
+  "Health": [
+    "urgent care", "primary care", "medical group", "medical center", "medical clinic", "family medicine", "dental office", "orthodontics",
+    "medical associates", "urgent care clinic", "paediatrics", "pediatrics", "dermatology", "psychiatry", "therapist session", "counseling",
+    "optometrist", "optical clinic", "hospital services", "imaging center", "pathology laboratory", "dental care", "eye care",
+    "cardiology", "physical therapy clinic", "cvs pharmacy", "walgreens pharmacy", "health care", "medical specialists", "pharmacy prescription"
+  ],
+  "Entertainment": [
+    "cinemas", "movie theater", "community theatre", "theater tickets", "event tickets", "live sports", "sporting events", "theatre admission",
+    "comedy club show", "festival admission", "waterpark", "adventure park", "roller skating", "escape game", "golf course",
+    "bowling alley admission", "art museum", "aquarium tickets", "play zone", "stadium tickets", "movie pass", "box office tickets",
+    "netflix streaming video", "movie streaming", "music streaming plan", "ticketmaster concert", "hulu streaming", "twitch gaming"
+  ],
+  "Insurance": [
+    "insurance company", "insurance coverage", "insurance payment", "mutual insurance", "auto insurance", "insurance services",
+    "auto policy", "vehicle insurance policy", "life assurance", "state farm insurance", "geico insurance", "progressive insurance",
+    "allstate auto insurance", "liberty mutual insurance", "travelers insurance", "farmers insurance", "renters insurance", "dental insurance",
+    "homeowners policy", "insurance for rented apartment", "medical coverage premium", "life insurance plan", "personal accident policy"
+  ],
+  "Rent": [
+    "residential apartments rent", "rent collection", "property management rent", "lease rent payment", "residence monthly rent", "rent pmt",
+    "rent for house", "lease a flat", "residential building rent", "shared accommodation monthly rent", "tenant housing association fee"
+  ],
+  "Bank Fees": [
+    "account service fees", "atm operator fee", "account minimum fee", "card usage fee", "international banking charges",
+    "checking account fee", "atm surcharge", "foreign exchange markup", "out of network atm fee", "wire transfer charges",
+    "card processing charge", "annual maintenance fee debit card", "card convenience fee", "transaction fees bank"
+  ]
+}

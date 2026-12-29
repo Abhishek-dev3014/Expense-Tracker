@@ -93,10 +93,55 @@ class DeploymentTests(unittest.TestCase):
             self.assertTrue(body["predictions"][0]["needs_review"])
             self.assertEqual(body["predictions"][0]["confidence"], 0)
 
+    def test_new_purposes_and_financial_narrations(self):
+        samples = {
+            "Haircut at the salon": "Personal Care",
+            "Dog food delivery": "Pets",
+            "Health insurance renewal": "Insurance",
+            "Plumber visit": "Home Services",
+            "Donation to relief fund": "Donations",
+            "ATM withdrawal fee": "Bank Fees",
+            "UPI/UBER@paytm/55661233": "Transport",
+            "ऑटो का किराया": "Transport",
+            "घर का किराया": "Rent",
+            "चाय और समोसा": "Food",
+            "बिजली का बिल": "Utilities",
+        }
+        uncertain = [
+            "ATM withdrawal", "credit card bill payment", "bank transfer via SBI",
+            "Salary credited", "Refund from Zomato", "[credit] Netflix", "premium subscription"
+        ]
+        status, body = self.request("/predict/batch", {"texts": [*samples, *uncertain]}, self.key)
+        self.assertEqual(status, 200)
+        results = body["predictions"]
+        self.assertEqual([p["predicted_category"] for p in results],
+                         list(samples.values()) + ["General"] * len(uncertain))
+        for result in results[len(samples):]:
+            self.assertTrue(result["needs_review"])
+            self.assertEqual(result["confidence"], 0)
+
     def test_batch_authentication_and_limits(self):
         self.assertEqual(self.request("/predict/batch", {"texts": ["Uber"]})[0], 401)
         for texts in ([], ["x"] * 1001, [""], ["x" * 501]):
             self.assertEqual(self.request("/predict/batch", {"texts": texts}, self.key)[0], 422)
+
+    def test_hindi_context_and_refunds(self):
+        examples = {
+            "मकान का किराया": "Rent", "Uber ka kiraya": "Transport", "rail ka kiraya": "Travel",
+            "पानी पूरी": "Food", "पानी का बिल": "Utilities",
+            "नया फ़ोन": "Electronics", "फ़ोन का रिचार्ज": "Utilities",
+            "pet dard": "Health", "pet food": "Pets", "कुत्ते की दवा": "Pets",
+            "फेशियल": "Personal Care", "गाड़ी का बीमा": "Insurance", "दूधवाले को दिए": "Grocery",
+            "भाई को दिए": "General", "paise diye": "General", "कुछ सामान खरीदा": "General",
+            "चाय के ५० पैसे वापिस आए": "General", "रेंट मिला": "General", "chai ke paise wapas mile": "General",
+            "ऑटो डेबिट": "General", "auto debit payment": "General", "Netflix auto-debit": "Entertainment",
+            "फोन का बिल": "Utilities", "phone svc": "Utilities", "USB cable": "Electronics",
+        }
+        status, body = self.request("/predict/batch", {"texts": list(examples)}, self.key)
+        self.assertEqual(status, 200)
+        for (text, label), result in zip(examples.items(), body["predictions"], strict=True):
+            self.assertEqual(result["predicted_category"], label, text)
+            self.assertEqual(result["needs_review"], label == "General", text)
 
     def test_invalid_input(self):
         for body in ({}, {"text": ""}, {"text": "123 !!!"}, {"text": "x" * 501}):

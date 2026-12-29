@@ -13,6 +13,7 @@ from categorization import categorize
 from text_processing import clean_text
 from training.corpus import fingerprint
 from training.metrics import metrics, quality_gate
+from training.seed import FIXTURES, ROOT, load_training, training_hash
 
 
 def load_rows(path, labels, training_hashes):
@@ -27,10 +28,29 @@ def load_rows(path, labels, training_hashes):
                 raise ValueError(f'Unconfirmed or invalid benchmark row {line}')
             if text in seen or fingerprint(text) in training_hashes:
                 raise ValueError(f'Duplicate or training-overlapping benchmark row {line}')
-            seen.add(text); texts.append(row['description']); expected.append(row['category'])
+            seen.add(text)
+            texts.append(row['description'])
+            expected.append(row['category'])
     if not texts:
         raise ValueError('Provide actual confirmed examples; the empty template is not data')
     return texts, expected
+
+
+def excluded_hashes(directory, metadata):
+    # A refit of the local seed uses the entire corpus. Isolated experiments
+    # instead store an explicit manifest of all three development partitions.
+    if "training_sha256" in metadata:
+        examples, _ = load_training()
+        if training_hash(examples) != metadata["training_sha256"]:
+            raise ValueError("Training examples no longer match the saved model")
+        used = {fingerprint(text) for text in examples}
+    else:
+        manifest = json.loads((directory / "split_manifest.json").read_text())
+        used = {r["text_sha256"] for r in manifest}
+    for name in FIXTURES:
+        fixture = json.loads((ROOT / f"tests/fixtures/{name}.json").read_text())
+        used.update(fingerprint(clean_text(t)) for rows in fixture.values() for t in rows)
+    return used
 
 
 def main():
@@ -40,9 +60,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     metadata = json.loads((args.model / 'metadata.json').read_text())
-    manifest = json.loads((args.model / 'split_manifest.json').read_text())
-    # Exclude validation and public test too: this should add new evidence.
-    used = {r['text_sha256'] for r in manifest}
+    used = excluded_hashes(args.model, metadata)
     texts, expected = load_rows(args.csv, metadata['categories'], used)
     for name in ('model.pkl', 'vectorizer.pkl'):
         expected_hash = metadata.get('artifact_sha256', {}).get(name)

@@ -1,0 +1,79 @@
+{
+  "Food": [
+    "Chole bhature at the dhaba", "Swiggy order for colleagues", "दोपहर का खाना", "do plate momos", "Cold coffee with a friend",
+    "UPI/KITCHEN/ZOMATO@icici/638039441001", "आज की चाय और समोसा", "masala dosa parcel", "mess ka khana", "vada pav from station"
+  ],
+  "Grocery": [
+    "Order from Blinkit for the week", "दूध और ब्रेड", "tomatoes and coriander", "UPI/MART/Zepto@axis/225741983211", "refined oil and pulses",
+    "ghar ka ration", "आटा और चावल", "sunday sabzi mandi", "curd packet and paneer", "Big Basket fruit delivery"
+  ],
+  "Transport": [
+    "Rapido to the office", "ऑटो का किराया", "scooter petrol refill", "Mumbai local ticket", "UPI/TRANSIT/DMRC@icici/122220111999",
+    "parking at airport terminal", "कैब से घर", "bike chain servicing", "Namma Yatri trip", "metro ka recharge"
+  ],
+  "Travel": [
+    "tatkal train seat", "होटल का कमरा", "Vande Bharat reservation", "fly to Mumbai on Akasa", "booked a Goa homestay",
+    "rail ki ticket", "UPI/STAYS/MAKEMYTRIP@icici/726454557700", "फ्लाइट का टिकट", "checked luggage add on for flight", "vacation resort in the hills"
+  ],
+  "Shopping": [
+    "Pepperfry wooden wardrobe", "thermos flask from the mall", "दिवाली की खरीदारी", "wall clock for kitchen", "bookshelf for study",
+    "UPI/RETAIL/MEESHO@paytm/224122311123", "bought a pressure cooker", "curtains for the hall", "balcony planters", "dining chairs online"
+  ],
+  "Clothing": [
+    "Flipkart sandals for dad", "बच्चों के कपड़े", "tailoring salwar suit", "cotton kurti online", "formal pants for work",
+    "UPI/FASHION/AJIO@axis/775812661251", "जूतों की खरीदारी", "naye kapde liye", "woollen sweater from market", "stitched blouse at boutique"
+  ],
+  "Electronics": [
+    "type c cable from Blinkit", "नया मोबाइल फोन", "wireless mouse for office", "AirPods bought online", "UPI/DIGITAL/CROMA@hdfc/445508551025",
+    "replacement iPhone screen", "gaming monitor on Amazon", "ब्लूटूथ स्पीकर", "smart watch band and charger", "external SSD for backups"
+  ],
+  "Rent": [
+    "iss mahine ka room rent", "फ्लैट का किराया", "paying guest deposit", "landlord ko kiraya", "flat lease instalment",
+    "housing association dues for December", "hostel room rent paid", "भाड़ा मकान का", "shared apartment rent split", "refundable rental bond"
+  ],
+  "Utilities": [
+    "बिजली का बिल", "mobile data pack from Jio", "paani ka bill", "wifi recharge done", "UPI/URBAN/BESCOM@okaxis/553344112211",
+    "पानी और गैस बिल", "refill for cooking gas", "Tata Play monthly plan", "prepaid SIM top up", "internet connection at flat"
+  ],
+  "Entertainment": [
+    "UPI/AUTOPAY/NETFLIX@icici/118390006540", "weekend cricket match tickets", "फिल्म की टिकट", "Prime Video for the month", "PlayStation digital game",
+    "concert at the stadium", "सिनेमा में मूवी", "JioHotstar annual plan", "PVR popcorn and movie tickets", "Spotify for students"
+  ],
+  "Health": [
+    "दवाई की दुकान", "blood work at pathology centre", "OPD visit at Apollo", "dawai aur tablets", "UPI/RX/PHARMEASY@okaxis/994277865590",
+    "vision test at eye hospital", "डॉक्टर की फीस", "tooth filling dentist visit", "vaccines for baby at clinic", "gym class pass"
+  ],
+  "Education": [
+    "बच्चों की स्कूल फीस", "entrance coaching centre", "semester exam form at college", "school ki kitaab", "coding lessons on Udemy",
+    "UPI/STUDY/UNACADEMY@upi/2652384591", "गणित की ट्यूशन", "annual library card", "NEET preparation course", "university application charge"
+  ],
+  "Personal Care": [
+    "barber for a quick trim", "बाल कटवाए", "parlour threading eyebrows", "beard shaping at salon", "nail polish manicure service",
+    "facial before wedding", "hair spa for sister", "salon mein haircut", "सैलून की फीस", "waxing appointment after work"
+  ],
+  "Pets": [
+    "dry cat food on Amazon", "कुत्ते का खाना", "puppy vaccination at the vet", "cat litter bags", "boarding for dog during trip",
+    "aquarium feed for fish", "vet consultation and tablets", "बिल्ली के लिए दूध", "leash for puppy", "dog grooming appointment"
+  ],
+  "Insurance": [
+    "LIC policy instalment", "स्वास्थ्य बीमा", "bike insurance renewal online", "term cover for family", "mediclaim premium for mother",
+    "gaadi ka bima", "life insurance via bank", "कार का बीमा", "annual travel insurance plan", "two wheeler policy premium"
+  ],
+  "Home Services": [
+    "plumber to repair tap", "घर की सफाई", "electrician fixed fan", "daily maid wages", "AC gas servicing at home",
+    "sofa deep cleaning service", "carpenter to fix the door", "कामवाली की तनख्वाह", "pest control for kitchen", "washing machine repair visit"
+  ],
+  "Donations": [
+    "charity drive at work", "मंदिर में दान", "contributed to flood relief", "monthly donation to NGO", "gurudwara seva contribution",
+    "zakat for the poor", "mandir ka daan", "food bank donation", "अनाथालय को दान", "fundraiser for animal shelter"
+  ],
+  "Bank Fees": [
+    "ATM usage charge from SBI", "बैंक शुल्क", "annual debit card charges", "bank account minimum balance penalty", "forex markup on card",
+    "cheque return fee", "UPI transaction convenience fee", "credit card late fees", "बैंक का चार्ज", "bank SMS alert charges"
+  ],
+  "General": [
+    "UPI sent to Mohan", "money moved between accounts", "cash withdrawal at ATM", "phonepe transfer", "₹1200 paid", "bought something",
+    "annual membership paid", "monthly payment done", "कल का खर्चा", "राहुल को पैसे", "bank transfer via HDFC", "balance transfer", "other expenses",
+    "UPI/nikhil123@oksbi/440066115511", "reward credited", "misc bill", "yesterday online", "ref 812FFE7120035", "premium subscription", "regular instalment"
+  ]
+}

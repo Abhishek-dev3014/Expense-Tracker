@@ -1,8 +1,8 @@
 # FinTrack measurable ML improvements
 
-Implemented 27 October 2026. This adds an offline training/evaluation path. The
-production model and customer preferences are unchanged. No 90% production-quality
-claim is made.
+The [December 2026 model card](../ml-service/MODEL_CARD.md) documents the local
+18-category v5 model, its grouped evaluation and the remaining release checks.
+The v3 results below describe the October 2026 experiment.
 
 ## Two different learning problems
 
@@ -26,15 +26,25 @@ separation. Explicit choices stay authoritative; predictions do not silently
 become training labels. The personal classifier is already an instance-based
 learning model; adding another customer's preferences would teach the wrong task.
 
+## Local Hindi category model
+
+The local trainer evaluates all five held-out folds before refitting the full
+dataset. It reports per-script suggestions and correct predictions alongside
+overall accuracy and coverage. Normalization is shared by the HTTP service,
+training and evaluation. A [separate regression suite](../ml-service/tests/fixtures/hindi_expenses.json)
+also checks ambiguous payments and credits. The [data guide](../ml-service/training/DATA_SOURCES.md)
+explains how to add a purchase group. No microphone or account data is needed.
+
 ## Category candidate pipeline
 
 1. Fetch pinned public CSV revisions and verify SHA-256. See
    [source audit](../ml-service/training/DATA_SOURCES.md).
 2. Keep compatible labels, deduplicate narration families, and quarantine conflicts.
-3. Reserve the old curated regression fixture. It is a known regression suite,
-   not a fresh independent customer benchmark.
-4. Cluster exact and similar template families (character TF-IDF cosine ≥0.85)
-   before splitting. Fit the prediction vectorizers only on training data.
+3. Reserve the original, Indian and Hindi regression fixtures. Check that none
+   of their normalized descriptions appears in the data used to fit the model.
+4. Link Devanagari, Romanized Hindi and mixed-script variants of each purchase.
+   Cluster exact and similar template families (character TF-IDF cosine ≥0.85)
+   before splitting. Fit prediction vectorizers only on training data.
 5. Use five stratified group folds: three train, one validation, one test. Record
    hashes, source, category and group membership in a split manifest. Clustering
    reduces leakage; it does not establish merchant-disjoint or user-disjoint data.
@@ -70,8 +80,7 @@ A larger corpus alone has not established a better production model.
 The isolated HTTP test run also failed one of seven tests: `Netflix subscription`
 abstained as General. This is an additional release blocker, not a test to weaken.
 
-The next training revision needs purpose-specific shopping, clothing, electronics
-and rental examples. Never repeatedly tune against this experiment's test set to
+The v4 data adds purpose-specific shopping, clothing, electronics and rental examples. Never repeatedly tune against this experiment's test set to
 claim an independent result. Treat it as a development benchmark after inspecting
 errors, and obtain a new locked customer test cohort for a release claim.
 
@@ -93,8 +102,8 @@ python3 -m venv .venv-training
 ```
 
 The downloader uses verified HTTPS and pinned hashes. The training process can run
-offline after fetching. Old `train.py` remains available for reproducing the serving
-v2 seed model; use the candidate command for new experiments.
+offline after fetching. Run `python train.py` to rebuild the local v5 model from authored examples.
+Use the candidate command for isolated experiments with external sources.
 
 ## Personal-rating evaluation
 
@@ -125,7 +134,7 @@ UPI handles, names or passwords into chat or Git. Keep de-identified files under
 the ignored `ml-service/evaluation/private-data/` directory.
 
 **Categories:** copy `evaluation/category-benchmark-template.csv`; fill descriptions,
-one of the 12 existing category labels, and `consented=true` only with actual
+one of the 18 model category labels, and `consented=true` only with actual
 permission. Aim initially for at least 100 genuinely different descriptions per
 category. Lock a separate untouched benchmark before model selection. More rows
 are not proof of 90%; inspect confidence intervals, coverage and subgroup results.

@@ -13,7 +13,9 @@ corrections. Build a personalized categorization system combining explicit user
 preferences, confirmed transaction history, a fast global model, and a short
 review workflow. Evaluate the whole experience, including latency and mistakes.
 
-## What the current code establishes
+## October 2026 baseline
+
+See the [v5 Hindi and Hinglish model card](../ml-service/MODEL_CARD.md) for the subsequent training update.
 
 - Training uses 651 unique curated/normalized descriptions and 12 fixed labels.
   The 8,500-row original dataset contains only 173 distinct descriptions.

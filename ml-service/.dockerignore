@@ -8,5 +8,6 @@
 !model_artifacts/vectorizer.pkl
 
 !text_processing.py
+!hindi.py
 !categorization.py
 !model_artifacts/metadata.json

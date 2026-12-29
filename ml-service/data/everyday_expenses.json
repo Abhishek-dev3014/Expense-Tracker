@@ -1,0 +1,112 @@
+{
+  "Food": [
+    "swiggy", "zomato", "eatsure", "freshmenu", "behrouz biryani", "faasos wraps", "eatclub meals", "box8 thali",
+    "poha", "upma", "pav bhaji", "vada pav", "momos", "dhaba", "mess", "tiffin service", "maggi", "rajma chawal", "chole kulche",
+    "paratha", "masala chai", "uttapam", "vada sambar", "lassi", "chaat", "pakora", "kachori", "golgappe", "bhel puri", "pani puri",
+    "chinese takeaway", "shawarma roll", "food stall", "chai tapri", "coffee shop", "restaurant bill", "tea break", "sandwich parcel",
+    "चाय की टपरी", "नाश्ते में पोहा", "कैंटीन का खाना", "ढाबे की थाली", "रात का डिनर", "भोजन", "समोसे और जलेबी", "दही पूरी",
+    "छोले भटूरे", "बिरयानी", "चाय नाश्ता", "पाव भाजी", "दोसा", "मोमोज", "खाने का ऑर्डर", "रेस्टोरेंट बिल", "स्विगी", "जोमैटो"
+  ],
+  "Grocery": [
+    "blinkit", "zepto", "instamart", "bigbasket", "big basket", "dmart", "jiomart", "milkbasket", "bbdaily", "star bazaar",
+    "nature's basket", "reliance smart bazaar", "country delight milk", "amul dairy", "mother dairy", "sabzi mandi shopping", "ration",
+    "tomatoes", "onions", "potatoes", "fresh coriander", "curry leaves", "lemon", "garlic", "ginger", "paneer", "curd", "ghee", "buttermilk",
+    "pulses", "chana dal", "sugar", "wheat flour", "sunflower oil", "basmati rice", "apples", "bananas", "salt", "masala spices", "kitchen staples",
+    "rashan", "aata", "chawal", "phal", "sabziwala", "pyaaz tamatar", "ande", "दाल", "सब्जी मंडी", "फल सब्जियां", "गेंहू का आटा",
+    "राशन का सामान", "घर का किराना", "अंडे", "तेल और मसाले", "ब्रेड मक्खन", "दही पनीर", "चावल की बोरी", "ताजा फल", "दूध का पैकेट", "आलू प्याज"
+  ],
+  "Transport": [
+    "dmrc", "bmrcl", "delhi metro", "namma metro", "namma yatri", "blusmart", "best bus", "local train", "suburban railway pass", "city bus fare",
+    "rickshaw fare", "auto ride", "auto stand", "shared auto", "cycle rickshaw", "kaali peeli taxi", "tuk tuk fare", "bike taxi", "cab to station",
+    "prepaid airport cab", "office shuttle", "metro recharge", "fastag", "nhai toll plaza", "highway toll tax", "valet parking", "car park",
+    "iocl", "bpcl fuel", "hpcl", "scooter fuel", "cng tank refill", "ev charging station", "vehicle repairs", "bike servicing", "tyre puncture",
+    "wheel alignment", "car battery", "motorcycle chain", "scooty service", "gaadi petrol", "auto ka bhada", "bus ka kiraya", "metro se office",
+    "पेट्रोल", "डीजल", "रिक्शा", "बस का पास", "ऑटो किराया", "मेट्रो कार्ड रिचार्ज", "टैक्सी बुकिंग", "टोल टैक्स", "पार्किंग",
+    "बाइक की सर्विस", "स्कूटर में पेट्रोल", "कैब बुकिंग", "लोकल ट्रेन पास", "सीएनजी"
+  ],
+  "Travel": [
+    "indigo", "akasa air", "spicejet", "vistara", "air india express", "airline baggage allowance", "excess baggage", "flight cancellation",
+    "airport lounge pass", "return airfare", "air ticket", "flight seat upgrade", "international visa", "tour operator", "travel agent",
+    "train reservation", "tatkal", "train ticket", "rajdhani express", "vande bharat", "railway ticket", "sleeper train", "train pnr booking",
+    "irctc rail connect", "rail ticket", "ixigo", "confirmtkt", "booking.com hotel", "goibibo", "cleartrip", "airbnb", "agoda", "homestay",
+    "holiday villa", "hotel stay", "hotel accommodation", "resort booking", "hotel room booking", "trip package", "backpacker hostel", "holiday cruise",
+    "sightseeing", "safar ki ticket", "rail yatra", "होटल बुकिंग", "ट्रेन टिकट", "रेलवे आरक्षण", "यात्रा", "हवाई टिकट",
+    "फ्लाइट बुकिंग", "घूमने का पैकेज", "रिसॉर्ट", "तत्काल बुकिंग", "रेल टिकट", "छुट्टी का सफर"
+  ],
+  "Shopping": [
+    "sofa", "living room furniture", "dining table", "folding chair", "wardrobe", "cupboard", "bookshelf", "wooden shelf", "storage cabinet",
+    "study desk", "office chair", "shoe rack", "bean bag", "bed frame", "mattress", "pillow covers", "cotton bedsheets", "duvet", "fleece blanket",
+    "curtains", "door mat", "bath towel", "carpet", "rug", "wall clock", "picture frame", "flower vase", "hanging planters", "table lamp",
+    "water bottle", "thermos", "lunch box", "kitchen appliances", "steel utensils", "pressure cooker", "frying pan", "nonstick cookware", "dinner set",
+    "mug set", "flask", "crockery", "cutlery", "plastic bucket", "storage boxes", "travel suitcase", "school backpack", "handbag", "purse", "wallet",
+    "umbrella", "festival decor", "wedding present", "birthday decorations", "rakhi gift", "gift voucher", "plush toys", "perfume purchase", "lipstick",
+    "home centre furniture", "ikea", "miniso", "firstcry toy order", "amazon retail order", "department store merchandise", "ghar ka samaan", "bartan",
+    "खरीदारी", "शॉपिंग", "बर्तन", "घरेलू सामान", "फर्नीचर", "सोफा सेट", "घर के पर्दे", "तकिया", "चादर", "अलमारी", "टेबल कुर्सी", "खिलौने"
+  ],
+  "Clothing": [
+    "tshirt", "pants", "shorts", "trouser", "formal suit", "uniform", "sweater", "hoodie", "pullover", "coat", "raincoat", "windcheater",
+    "activewear", "gym wear", "leggings", "track pants", "pyjamas", "nightwear", "underwear", "vest", "joggers", "kurtis", "kurti", "salwar suit",
+    "lehenga", "blouse", "sari", "sherwani", "dupatta", "shawl", "scarf", "skirt", "frock", "blazer", "denim", "sandals", "slippers", "chappal",
+    "boots", "heels", "formal shoes", "shoe repair", "tailoring", "kurta stitching", "boutique dress", "fabric for suit", "clothing alteration",
+    "westside", "zudio", "uniqlo", "decathlon sportswear", "bata footwear", "liberty shoes", "trends fashion", "flipkart fashion sale", "amazon tshirt",
+    "kapde", "kapde ki dukaan", "naye joote", "darzi", "silai", "कपड़े", "जूते", "जूतों की जोड़ी", "चप्पल", "जीन्स",
+    "सूट की सिलाई", "साड़ी", "नई शर्ट", "पैंट", "कुर्ती", "दर्जी", "स्कूल ड्रेस", "स्वेटर"
+  ],
+  "Electronics": [
+    "airpods", "earbuds", "earphones", "soundbar", "smart tv", "oled tv", "bluetooth speaker", "webcam", "microphone", "computer monitor",
+    "smartwatch", "smart watch", "fitness tracker", "smartphone", "iphone", "ipad", "android mobile", "mobile phone", "feature phone", "tablet computer",
+    "usb cable", "charging cable", "lightning cable", "usb type c adapter", "hdmi cable", "wireless charger", "phone charger", "earphone case",
+    "screen guard", "laptop screen repair", "mobile display replacement", "iphone battery replacement", "phone cover", "desktop", "graphics card", "cpu",
+    "pc parts", "ssd", "portable hard disk", "pen drive", "memory card", "laptop ram", "wireless mouse", "printer", "router", "wifi router purchase",
+    "dslr camera", "gaming console", "apple store macbook", "vijay sales electronics", "reliance digital", "amazon electronics", "zepto usb charger",
+    "मोबाइल", "फोन", "लैपटॉप", "चार्जर", "केबल", "स्पीकर", "हेडफोन", "कंप्यूटर", "मॉनिटर", "कीबोर्ड", "माउस",
+    "फोन की स्क्रीन", "ब्लूटूथ ईयरफोन", "टीवी खरीदा", "मोबाइल रिपेयर", "बैटरी वाला पावर बैंक"
+  ],
+  "Rent": [
+    "room rental", "apartment rental", "flat rental", "house rental", "landlady", "landlord monthly dues", "monthly tenancy", "residential lease",
+    "lease agreement", "rent agreement", "deposit for rented accommodation", "rent deposit", "rental bond", "security deposit flat", "pg deposit",
+    "paying guest rent", "girls pg", "boys pg room", "hostel room payment", "mens hostel rent", "hostel accommodation dues", "dorm rent",
+    "coliving rent", "stanza living rent", "zolo pg rent", "room share rent", "roommate share of rent", "rented flat", "house owner payment",
+    "monthly apartment dues", "society dues", "housing association maintenance", "apartment maintenance", "flat maintenance", "housing society bill",
+    "residential rent", "shop lease", "office lease", "warehouse rent", "garage rental", "rent for studio apartment", "studio rent", "tenant monthly dues",
+    "makaan kiraya", "ghar ka kiraya", "kamre ka kiraya", "pg ka kiraya", "rent diya", "monthly room bhada", "ghar ka bhada", "makan malik",
+    "घर का किराया", "मकान किराया", "कमरे का रेंट", "मकान मालिक", "पीजी का किराया", "सोसायटी मेंटेनेंस", "हॉस्टल किराया",
+    "किराये का कमरा", "घर का भाड़ा", "साझा फ्लैट का मासिक रेंट", "महीने का किराया", "मकान का डिपॉजिट", "अपार्टमेंट का किराया"
+  ],
+  "Utilities": [
+    "bescom", "tata power", "adani electricity", "mahadiscom", "bses rajdhani", "uppcl", "electricity board", "meter bill", "power bill",
+    "water charges", "municipal water supply", "piped water", "jal board", "pani bill", "paani bill", "gas connection", "indane cylinder",
+    "bharatgas", "hp gas", "cooking gas", "lpg cylinder refill", "piped natural gas", "mahanagar gas", "igl gas payment", "dth connection",
+    "jiofiber", "airtel xstream", "act broadband", "wifi", "mobile data pack", "data plan", "mobile top up", "mobile recharge plan", "prepaid sim",
+    "postpaid plan", "landline phone bill", "fiber internet", "bsnl recharge", "airtel phone recharge", "jio postpaid", "bijli ka kharcha",
+    "बिजली", "पानी का बिल", "गैस सिलेंडर", "रीचार्ज", "मोबाइल रिचार्ज", "नेट का बिल", "इंटरनेट", "वाईफाई", "ब्रॉडबैंड",
+    "बिजली बिल", "गैस का रिफिल", "फोन बिल", "जियो रिचार्ज", "एयरटेल का बिल", "केबल टीवी बिल"
+  ],
+  "Entertainment": [
+    "jiohotstar", "jiocinema", "prime video", "amazon mx player", "disney hotstar", "apple tv plus", "netflix autopay", "netflix streaming",
+    "ott renewal", "streaming service", "primevideo", "bookmyshow", "pvr", "inox", "cinema show", "film ticket", "movie night", "imax tickets",
+    "standup comedy", "comedy club", "music festival", "live show", "theater show", "music streaming", "wynk music", "youtube music",
+    "spotify family", "apple music plan", "playstation", "xbox games", "steam purchase", "game credits", "video games", "escape room",
+    "bowling", "water park", "theme park", "ipl tickets", "stadium pass", "match ticket", "sporting event", "arcade games pass",
+    "मूवी", "फिल्म", "सिनेमा हॉल", "मूवी टिकट", "नेटफ्लिक्स", "हॉटस्टार", "कॉन्सर्ट", "मनोरंजन", "गेम", "मैच टिकट",
+    "थिएटर", "पिक्चर देखने गए", "फिल्म देखने", "शो का टिकट", "गाने का सब्सक्रिप्शन"
+  ],
+  "Health": [
+    "apollo", "wellness forever", "tata 1mg", "pharmeasy", "practo", "lal pathlabs", "diagnostics", "pharmacy refill", "prescription drugs",
+    "painkillers", "cough syrup", "vitamin tablets", "insulin", "medication", "tablets", "paediatrician", "vaccines", "opd", "hospital opd",
+    "eye test", "vision checkup", "dental treatment", "tooth filling", "orthodontist", "braces", "medical consultation", "doctor fees", "surgeon",
+    "physical therapy", "therapist", "physio", "mri scan", "x ray", "ultrasound", "diagnostic tests", "blood work", "pathology", "blood tests",
+    "medical lab", "medicine delivery", "ambulance", "fitness studio", "cult fit", "yoga class", "gym fees", "dava", "davaai", "dawaiyan",
+    "दवाई", "दवाइयां", "दवाइयाँ", "दवा खरीदी", "मेडिकल स्टोर", "डॉक्टर", "अस्पताल", "जांच", "खून की जांच", "क्लिनिक",
+    "दांत के डॉक्टर", "इलाज", "गोली", "जिम", "योग क्लास", "दवाई का बिल"
+  ],
+  "Education": [
+    "tuition classes", "school admission", "exam fee", "tutor", "semester fees", "school books", "textbook", "workbooks", "school bag and books",
+    "school notebook", "library fees", "school bus pass", "university application", "college tuition", "college fest fees",
+    "coaching classes", "coaching centre", "exam prep", "test series", "neet coaching", "jee coaching", "upsc books", "entrance test fee",
+    "private tuition", "maths class", "computer classes", "dance lessons", "guitar lessons", "piano tutor", "coding bootcamp", "training course",
+    "professional course", "online class", "certification", "udemy", "unacademy", "coursera", "physics wallah", "skillshare course", "vedantu",
+    "kitaab", "padhai", "school ki fees", "tution fees", "पढ़ाई", "स्कूल फीस", "कॉलेज", "कोर्स", "कोचिंग", "परीक्षा शुल्क", "किताबें",
+    "स्कूल की किताब", "ट्यूशन फीस", "प्रवेश परीक्षा", "कोचिंग क्लास", "ट्यूटर", "लाइब्रेरी", "परीक्षा फॉर्म"
+  ]
+}

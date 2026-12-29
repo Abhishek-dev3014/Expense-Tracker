@@ -156,7 +156,7 @@ Events indicate interaction, not causation or achieved savings. A clicked button
 
 Provisional readiness policy: show facts and user-entered plans immediately; consider a baseline outlook after roughly 4–8 weeks of confirmed coverage and enough relevant transactions. Two or more cycles help assess monthly recurrence. Three to six months of historical imports can accelerate a pilot, but do not guarantee forecast accuracy. Annual seasonality needs longer observation or explicit future plans. Final readiness rules must follow measured errors, not a transaction-count promise.
 
-The current 651 description examples cannot train expenditure forecasting. Synthetic histories are useful for testing edge cases but must not be presented as customer-validation evidence. A small pilot can validate usability; pooled model training requires a sufficiently diverse consented corpus and separate evaluation. If there is insufficient evidence, keep the baseline or suppress the forecast.
+The expense description examples cannot train expenditure forecasting. Synthetic histories are useful for testing edge cases but must not be presented as customer-validation evidence. A small pilot can validate usability; pooled model training requires a sufficiently diverse consented corpus and separate evaluation. If there is insufficient evidence, keep the baseline or suppress the forecast.
 
 ## 8. Architecture and proposed API contract
 

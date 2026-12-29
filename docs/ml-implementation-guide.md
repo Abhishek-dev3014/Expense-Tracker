@@ -2,11 +2,9 @@
 
 Audience: students and salaried individuals. Prepared 17 October 2026.
 
-This is an implementation guide, not a report that these features have already
-been built. Current functionality includes the v2 text classifier, batch expense
-prediction, custom categories, and prediction/review/unavailable status. Personal
-rules, correction learning, suggestion endpoints and challenger trainers below
-are proposed work.
+This guide records the October v2 baseline and the implementation plan at that
+time. See the [current model card](../ml-service/MODEL_CARD.md) for the local
+Hindi and Hinglish model, the training inputs and updated evaluations.
 
 ## 1. Establish a reproducible baseline
 
@@ -213,9 +211,9 @@ consistently labeled. Personal categories have not contaminated canonical labels
 
 ## 8. Add the real-data loader and safe evaluation splits
 
-The CURRENT `ml-service/train.py` reads only the checked-in legacy CSV and
-`data/category_examples.json`. Running it does not automatically incorporate the
-private export from step 7. Implement a loader before claiming real-data training.
+The local `ml-service/train.py` reads the checked-in legacy CSV, curated JSON
+examples and `data/hindi_expenses.tsv`. The private export from step 7 remains
+outside model training.
 
 Add configurable input/output paths and training configuration. Validate columns,
 labels, text limits, consent eligibility, duplicates and label conflicts. Reject
