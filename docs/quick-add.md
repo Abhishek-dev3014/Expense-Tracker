@@ -14,13 +14,40 @@ Open **Quick add** in the workspace header with a tap, **Ctrl+K** or **⌘K**. T
 
 ## Speak expenses
 
-Select **English (India)** or **हिन्दी (भारत)**, then **Speak expenses**. Allow microphone access only when ready. Try “I spent one hundred and twenty rupees on lunch, sixty on auto and two hundred and fifty on groceries” or “आज एक सौ बीस रुपये का लंच और ऑटो साठ रुपये”. Common Hinglish amounts such as “ek sau bees” are supported when the recognizer returns those words.
+Select **English (India)** for primarily English notes or **हिन्दी / Hinglish** for primarily Hindi notes, then **Speak expenses**. Allow microphone access only when ready. For fast lists, say “रुपये” with each price and leave a short gap between purchases. Try “बीस रुपये की चाय और पचास रुपये का दूध” or “chai twenty rupees, milk fifty rupees”. The same language stays selected when you return from review.
+
+Quick Add converts “ek sau bees” to 120, “डेढ़ सौ” to 150, “ढाई हज़ार” to 2,500 and “saadhe teen sau” to 350. It handles joined forms such as “dosau”, and can keep a purchase together across speech segments. Use “phir”, “उसके बाद” or “और” between purchases when changing the order of names and amounts.
+
+The browser can confuse सात (7) with साठ (60), or miss a purchase altogether. The first reading stays editable. If other readings appear, select the full wording you meant or edit the note. Some options are suggested spelling corrections for similar-sounding words. No alternative price is substituted automatically. Check the number of purchases as well as the total.
 
 Choose **Stop** or pause for about four seconds after a final phrase. The browser can end a session earlier. Each session has a 45-second limit followed by a short wait for final words. **Speak more** appends to the existing note. The small × beside Stop discards the current dictation. Review and edit the transcript, especially the amounts, before selecting **Review expenses**. The microphone alone cannot submit or save expenses.
 
 The browser handles [speech recognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition). It may send microphone audio to its own service. FinTrack does not record or upload audio. Only the text you submit for review goes to the FinTrack API. Browser support varies. HTTPS or localhost is required. If recognition is unavailable, use the keyboard microphone or type amounts as digits.
 
 The client replaces tentative words as recognition updates arrive. Only finalized speech enters the note. It converts common spoken amounts, including hundreds, thousands, lakhs and paise, into digits. Review handles the resulting text the same way as typed input. The separate API parser still expects numeric amounts.
+
+## Fast speech check
+
+[Hindi-English speech research](https://www.isca-archive.org/interspeech_2022/antony22_interspeech.html) treats switching languages as a recognition problem. FinTrack's [category model](../ml-service/MODEL_CARD.md) only sees the resulting words. The browser can return [several alternatives](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/maxAlternatives). Quick Add requests four and rebuilds the note from [final segments](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognitionEvent/results). Chrome returned `phrases-not-supported` when tested with contextual hints. Slowing eight synthesized recordings to 76% speed also failed to recover a missed price. Neither experiment is enabled in the app.
+
+We played 16 synthetic lists in three styles, with the same 37 purchases per style. The macOS voices Lekha and Rishi used rate settings of 185–230. We passed the first transcript through a local Spring preview and the v6 model, without personal rules. A list counts as correct only if every expected value appears in order and the number of purchases matches. A rejected preview counts as a miss.
+
+| Style | All amounts in transcript | All amounts in preview | All amounts and categories in preview |
+| --- | ---: | ---: | ---: |
+| Natural lists, including runs without separators | 12/16 | 12/16 | 9/16 |
+| Amount first, with rupees | 14/16 | 13/16 | 9/16 |
+| Item first, with rupees and pauses | 14/16 | 14/16 | 8/16 |
+| Accurate input transcripts across all styles | 48/48 | 48/48 | 48/48 |
+
+These are development checks with two synthetic voices. The audio result of 26/48 complete lists cannot establish accuracy with human accents, devices or noise. For example, Chrome sometimes returned ₹7 for ₹60 or omitted the last item. Saying “rupees” helped amount capture in this run, with little effect on full-list accuracy. A real speech benchmark needs consented Hindi and Hinglish recordings, held-out speakers and separate amount, category and whole-list scores at different speeds.
+
+Run `npm test` in `frontend/expense-tracker` for deterministic transcript tests. For an optional acoustic check, use macOS with those voices, Chrome and Playwright available to Node. The [test script](../frontend/expense-tracker/scripts/check-fast-speech.cjs) denies microphone permission and sends only generated audio to the browser recognizer. It prints expected categories, transcripts and whether their amount sequences match. To evaluate the preview columns, submit each returned `text` to a local test account's preview endpoint and compare the ordered amounts and categories. Never confirm the drafts.
+
+```sh
+node scripts/check-fast-speech.cjs
+node scripts/check-fast-speech.cjs --amount-first
+node scripts/check-fast-speech.cjs --with-rupees
+```
 
 ## Why this workflow
 
@@ -32,7 +59,7 @@ For the three-purchase example with default dates and accepted categories, the e
 
 1. React keeps the sentence and drafts in the open dialog. Preview sends the text only when requested. Closing the dialog discards unsaved drafts. Going back to edit the sentence also discards row edits.
 2. Spring authenticates the account and parses one explicit INR amount per purchase. Amounts use decimal arithmetic. The server resolves relative dates using `APP_TIME_ZONE`, which defaults to Asia/Kolkata. A single date applies to the entire list. When dates change within a list, each new date applies until the next date.
-3. The transaction service checks personal category rules against the original descriptions first. One request to FastAPI's `/predict/batch` covers the remaining distinct descriptions. The [existing classifier](../ml-service/MODEL_CARD.md) uses TF-IDF features and logistic regression. Short Hindi descriptions are normalized before inference. The model receives descriptions without the account ID, amount fields, date fields or full input note. A model outage or low confidence leaves an editable **General** category with a reason.
+3. The transaction service checks personal category rules against the original descriptions first. One request to FastAPI's `/predict/batch` covers the remaining distinct descriptions. The [classifier](../ml-service/MODEL_CARD.md) uses TF-IDF, purchase concepts and logistic regression. Short Hindi descriptions are normalized before inference. The model receives descriptions without the account ID, amount fields, date fields or full input note. A model outage or low confidence leaves an editable **General** category with a reason.
 4. React shows the source text, editable rows and sum in integer paise. It flags matching descriptions, dates and amounts within the draft. Legitimate repeated purchases remain possible. The user decides which entries to keep.
 5. Spring validates every reviewed row, including ownership of custom categories, before writing to the existing MongoDB `transactions` collection. Each row is a standard expense with a negative Decimal128 amount. Reviewed categories are saved as manual selections. Saving skips prediction and leaves personal rules unchanged. A matching receipt triggers the existing `transactions-updated` refresh.
 

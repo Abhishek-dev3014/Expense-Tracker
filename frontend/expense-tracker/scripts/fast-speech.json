@@ -1,0 +1,18 @@
+[
+  ["Lekha", 185, "चाय बीस रुपये और ऑटो साठ रुपये और किराना दो सौ पचास रुपये", [20,60,250], ["Food","Transport","Grocery"]],
+  ["Lekha", 205, "चाय बीस रुपये दूध पचास रुपये बिजली पाँच सौ रुपये", [20,50,500], ["Food","Grocery","Utilities"]],
+  ["Lekha", 190, "मेट्रो चालीस रुपये और खाना एक सौ बीस रुपये", [40,120], ["Transport","Food"]],
+  ["Lekha", 215, "किराया आठ हज़ार और दवाई तीन सौ रुपये", [8000,300], ["Rent","Health"]],
+  ["Lekha", 195, "लंच एक सौ पचास और मोबाइल रिचार्ज तीन सौ रुपये", [150,300], ["Food","Utilities"]],
+  ["Lekha", 205, "कॉफी पचास पेट्रोल पाँच सौ और टैक्सी अस्सी रुपये", [50,500,80], ["Food","Transport","Transport"]],
+  ["Rishi", 190, "chai twenty rupees auto sixty rupees and milk fifty rupees", [20,60,50], ["Food","Transport","Grocery"]],
+  ["Rishi", 215, "metro forty rupees and lunch one hundred twenty rupees", [40,120], ["Transport","Food"]],
+  ["Lekha", 210, "सब्जी अस्सी रुपये फिर राशन ढाई सौ रुपये", [80,250], ["Grocery","Grocery"]],
+  ["Lekha", 230, "दूध सत्तर रुपये और ब्रेड चालीस रुपये", [70,40], ["Grocery","Grocery"]],
+  ["Lekha", 220, "नाश्ता पचास ऑटो अस्सी मोबाइल रिचार्ज दो सौ", [50,80,200], ["Food","Transport","Utilities"]],
+  ["Lekha", 200, "बस तीस रुपये और डॉक्टर चार सौ रुपये", [30,400], ["Transport","Health"]],
+  ["Lekha", 205, "पेट्रोल साढ़े तीन सौ रुपये और पार्किंग बीस रुपये", [350,20], ["Transport","Transport"]],
+  ["Lekha", 225, "पिज्जा ढाई सौ फिर कैब डेढ़ सौ", [250,150], ["Food","Transport"]],
+  ["Rishi", 210, "auto ninety rupees and dosa forty rupees", [90,40], ["Transport","Food"]],
+  ["Rishi", 225, "lunch two hundred rupees and metro fifty rupees", [200,50], ["Food","Transport"]]
+]

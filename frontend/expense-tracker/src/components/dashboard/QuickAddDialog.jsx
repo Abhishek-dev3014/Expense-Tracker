@@ -105,6 +105,7 @@ export default function QuickAddDialog({ token, onClose, onSaved }) {
   const [rows, setRows] = useState([])
   const [busy, setBusy] = useState(false)
   const [dictating, setDictating] = useState(false)
+  const [speechLanguage, setSpeechLanguage] = useState("en-IN")
   const [error, setError] = useState("")
   const [retry, setRetry] = useState(null)
   const { issue, total, duplicate, missingDate } = reviewSummary(rows, preview?.today)
@@ -298,6 +299,8 @@ export default function QuickAddDialog({ token, onClose, onSaved }) {
         ) : (
           <div className="quick-content">
             <ExpenseVoiceInput
+              language={speechLanguage}
+              onLanguageChange={setSpeechLanguage}
               value={text}
               disabled={busy}
               onActive={setDictating}

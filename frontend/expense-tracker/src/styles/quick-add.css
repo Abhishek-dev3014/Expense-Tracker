@@ -106,6 +106,21 @@
 .quick-voice select { background: white; border: 1px solid #bdccc6; font-weight: 500; }
 .quick-voice-hint { margin: 0 0 14px; color: var(--muted); font-size: 12px; line-height: 1.45; }
 .quick-voice .quick-voice-hint { margin: 9px 0 0; }
+.quick-readings { display: grid; gap: 6px; margin-top: 12px; font-size: 14px; }
+.quick-readings p { margin: 0; font-weight: 650; }
+.quick-readings button {
+  padding: 10px 12px;
+  text-align: left;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.quick-readings button[aria-pressed="true"] {
+  background: #effaf6;
+  border-color: var(--accent);
+  font-weight: 650;
+}
 .quick-voice[data-active="true"] { background: #effaf6; border-color: #80cdb9; }
 .quick-voice-status { margin-right: auto; color: var(--accent); font-weight: 700; }
 .quick-voice-controls .icon-button { width: 36px; height: 40px; }

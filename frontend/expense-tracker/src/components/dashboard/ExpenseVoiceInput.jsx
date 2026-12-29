@@ -8,12 +8,20 @@ const labels = {
   finishing: "Finishing…",
 }
 
-export default function ExpenseVoiceInput({ value, disabled, onChange, onError, onActive }) {
+export default function ExpenseVoiceInput({
+  value,
+  disabled,
+  language,
+  onLanguageChange,
+  onChange,
+  onError,
+  onActive,
+}) {
   const engine = speechEngine(window)
   const session = useRef(null)
-  const [language, setLanguage] = useState("en-IN")
   const [phase, setPhase] = useState("")
   const [heard, setHeard] = useState("")
+  const [readings, setReadings] = useState(null)
 
   useEffect(() => {
     function onVisibility() {
@@ -43,6 +51,7 @@ export default function ExpenseVoiceInput({ value, disabled, onChange, onError, 
 
   function listen() {
     if (session.current || disabled) return
+    setReadings(null)
     onError("")
     onActive(true)
     session.current = createDictation(engine, language, {
@@ -50,15 +59,22 @@ export default function ExpenseVoiceInput({ value, disabled, onChange, onError, 
         setPhase(next)
         setHeard(result)
       },
-      onFinish(text, error) {
+      onFinish(text, error, other) {
         reset()
         if (text) {
-          const combined = value.trim() ? value.trimEnd() + "\n" + text : text
+          const prefix = value.trim() ? value.trimEnd() + "\n" : ""
+          const combined = prefix + text
           if (combined.length > 1000) {
             onError(
               "That recording would exceed 1,000 characters. Review this list first or speak a shorter note.",
             )
             return
+          }
+          if (other) {
+            const options = [text, ...other.alternatives].filter(
+              (option) => prefix.length + option.length <= 1000,
+            )
+            setReadings({ prefix, options, conflict: other.differentAmounts })
           }
           onChange(combined)
         }
@@ -118,10 +134,10 @@ export default function ExpenseVoiceInput({ value, disabled, onChange, onError, 
               aria-label="Spoken language"
               value={language}
               disabled={disabled}
-              onChange={(e) => setLanguage(e.target.value)}
+              onChange={(e) => onLanguageChange(e.target.value)}
             >
               <option value="en-IN">English (India)</option>
-              <option value="hi-IN">हिन्दी (भारत)</option>
+              <option value="hi-IN">हिन्दी / Hinglish</option>
             </select>
           </>
         )}
@@ -130,14 +146,39 @@ export default function ExpenseVoiceInput({ value, disabled, onChange, onError, 
         <p className="quick-heard" lang={language}>
           {heard ||
             (language === "hi-IN"
-              ? "जैसे, चाय बीस रुपये और ऑटो साठ रुपये"
+              ? "बीस रुपये की चाय और ढाई सौ रुपये का किराना"
               : "Try “Tea twenty rupees and auto sixty”")}
         </p>
       ) : (
         <p className="quick-voice-hint" id="quick-voice-privacy">
-          Your browser may send microphone audio to its speech service. Check the text before you
-          review.
+          {language === "hi-IN" && !value.trim() && (
+            <span lang="hi">
+              हर रकम के साथ “रुपये” बोलें। जैसे, बीस रुपये की चाय और पचास रुपये का दूध।{" "}
+            </span>
+          )}
+          Your browser may send audio to its speech service. Check every amount before saving.
         </p>
+      )}
+      {!phase && readings && readings.options.some((text) => readings.prefix + text === value) && (
+        <div className="quick-readings">
+          <p role="status">
+            {readings.conflict
+              ? "Different amounts were heard. Check the numbers or edit the note."
+              : "Did you mean one of these?"}
+          </p>
+          {readings.options.length > 1 &&
+            readings.options.map((text) => (
+              <button
+                type="button"
+                key={text}
+                disabled={disabled}
+                aria-pressed={value === readings.prefix + text}
+                onClick={() => onChange(readings.prefix + text)}
+              >
+                {text}
+              </button>
+            ))}
+        </div>
       )}
     </div>
   )
