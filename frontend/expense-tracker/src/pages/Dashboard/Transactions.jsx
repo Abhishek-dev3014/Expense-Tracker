@@ -24,6 +24,7 @@ import EditTransactionModal from "../../components/dashboard/EditTransactionModa
 import { LoadingCaption, SkeletonRows } from "../../components/ui/LoadingState"
 import RequestButton from "../../components/ui/RequestButton"
 import { BASE_URL } from "../../utils/apiPaths"
+import { defaultCategories } from "../../utils/categories"
 
 export default function Transactions() {
   const [transactions, setTransactions] = useState([])
@@ -153,8 +154,8 @@ export default function Transactions() {
     URL.revokeObjectURL(url)
   }
   const categoryOptions = [...new Set([
-    "Food", "Grocery", "Transport", "Travel", "Shopping", "Clothing", "Electronics", "Rent", "Utilities", "Entertainment", "Health", "Education", "Other", "General",
-    "Salary", "Freelance", "Business", "Investment", ...categories, ...transactions.map((tx) => tx.category).filter(Boolean), ...(category ? [category] : []),
+    ...defaultCategories.expense, ...defaultCategories.income, "General",
+    ...categories, ...transactions.map((tx) => tx.category).filter(Boolean), ...(category ? [category] : []),
   ])].sort((a, b) => a.localeCompare(b))
   const countLabel = `${total} ${total === 1 ? "transaction" : "transactions"}`
   const resultLabel = hasFilters

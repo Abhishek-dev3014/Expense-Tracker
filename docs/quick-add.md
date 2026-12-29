@@ -7,6 +7,8 @@ Open **Quick add** in the workspace header with a tap, **Ctrl+K** or **⌘K**. T
 | I spent ₹120 on lunch, ₹60 on an auto and ₹250 on groceries. | Three expenses totaling ₹430 |
 | Aaj 120 ka lunch kiya, 60 auto mein aur 250 ki groceries li. | The same purchases dated today |
 | आज १२० रुपये का लंच, ऑटो ६० और किराना २५० | Hindi descriptions with rupee amounts in decimal digits |
+| पानी पूरी ३० और पानी का बिल ४०० और कुत्ते की दवा ९० | Food, Utilities and Pets totaling ₹520 |
+| ghar ka kiraya 7000, pet dard ki dava 100 aur doodhwale ko 60 diye | Rent, Health and Grocery totaling ₹7,160 |
 | kal chai 20, auto 60 | Both dates need confirmation. **Use yesterday** fills only the missing dates. |
 | Tea 20, lunch | The second expense needs an amount. The original sentence stays available to edit. |
 

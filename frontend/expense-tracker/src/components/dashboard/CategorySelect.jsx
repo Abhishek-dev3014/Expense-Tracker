@@ -3,25 +3,8 @@ import { Plus } from "lucide-react"
 import { BASE_URL } from "../../utils/apiPaths"
 import { useAuth } from "../../context/AuthContext"
 import { LoadingIndicator } from "../ui/LoadingState"
+import { defaultCategories as defaults } from "../../utils/categories"
 
-const defaults = {
-  expense: [
-    "Food",
-    "Grocery",
-    "Transport",
-    "Travel",
-    "Shopping",
-    "Clothing",
-    "Electronics",
-    "Rent",
-    "Utilities",
-    "Entertainment",
-    "Health",
-    "Education",
-    "Other",
-  ],
-  income: ["Salary", "Freelance", "Business", "Investment", "Other"],
-}
 export default function CategorySelect({ type, value: controlledValue, defaultValue = "", onBusyChange = () => {}, onValueChange = () => {}, id = "transaction-category", allowAutoDetect = true }) {
   const { token } = useAuth()
   const [categories, setCategories] = useState([])

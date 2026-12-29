@@ -29,6 +29,14 @@ test("Hindi and Hinglish words work with numbers in both scripts", () => {
   assert.equal(spoken("सौ रुपये की चाय"), "100 रुपये की चाय")
 })
 
+test("Hinglish dictation keeps social context separate from rupee amounts", () => {
+  assert.equal(spoken("doston ke saath chai bees rupaye"), "doston ke saath chai 20 rupaye")
+  assert.equal(spoken("chai ke saath rupaye aur auto sattar"), "chai ke 60 rupaye aur auto 70")
+  assert.equal(spoken("riksha chaalis aur coffee ek sau pachpan"), "riksha 40 aur coffee 155")
+  assert.equal(spoken("chai pachchees, doodh paintalis aur auto pachhattar"), "chai 25, doodh 45 aur auto 75")
+  assert.equal(spoken("आज chai पच्चीस और auto chaalis"), "आज chai 25 और auto 40")
+})
+
 test("keeps paise, decimal digits, dates and grouped numbers intact", () => {
   assert.equal(spoken("coffee thirty rupees and five paise"), "coffee 30.05")
   assert.equal(spoken("tea fifty paise"), "tea 0.50")

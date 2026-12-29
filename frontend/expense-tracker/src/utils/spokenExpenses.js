@@ -22,7 +22,14 @@ register("नब्बे इक्यानवे बानवे तिरा�
 register(
   "zero ek do teen chaar paanch chhe saat aath nau das gyarah barah terah chaudah pandrah solah satrah atharah unnis",
 )
-register("bees tees chalis pachas saath sattar assi nabbe", 20, 10)
+register("bees ikkis bais teis chaubis pachis chhabbis sattais atthais untis", 20)
+register("tees iktis battis teintis chauntis paintis chhattis saintis adtis untalis", 30)
+register("chalis iktalis bayalis taintalis chawalis paintalis chhiyalis saintalis adtalis unchas", 40)
+register("pachas ikyavan bavan tirpan chauvan pachpan chhappan sattavan atthavan unsath", 50)
+register("saath iksath basath tirsath chaunsath painsath chhiyasath sadsath adsath unhattar", 60)
+register("sattar ikhattar bahattar tihattar chauhattar pachhattar chhihattar satahattar athhattar unasi", 70)
+register("assi ikyasi bayasi tirasi chaurasi pachasi chhiyasi satasi atthasi navasi", 80)
+register("nabbe ikyanve banve tiranve chauranve pachanve chhiyanve sattanve atthanve ninyanve", 90)
 for (const [word, value] of Object.entries({
   पाँच: 5,
   छः: 6,
@@ -30,11 +37,20 @@ for (const [word, value] of Object.entries({
   char: 4,
   panch: 5,
   dus: 10,
-  pachis: 25,
+  ikkees: 21,
+  baais: 22,
+  chaubees: 24,
   pachees: 25,
-  paintis: 35,
+  pachchees: 25,
+  pachchis: 25,
+  paintees: 35,
+  chaalis: 40,
+  paintaalis: 45,
   pachaas: 50,
   sath: 60,
+  saathh: 60,
+  pachattar: 75,
+  pachchaasi: 85,
 }))
   numbers.set(word, value)
 
@@ -95,6 +111,15 @@ export function normalizeSpokenExpenses(transcript) {
     .trim()
   const tokens = [...text.matchAll(/[\p{L}\p{M}\d]+|[^\s]/gu)]
   const words = tokens.map(([token]) => token.toLowerCase())
+  // In "doston ke saath chai", saath means "with". Keep explicit
+  // amounts like "chai ke saath rupaye" and "saath hazaar" numeric.
+  for (let i = 1; i < words.length; i++) {
+    if (/^(ke|के)$/.test(words[i - 1]) && /^(saath|sath)$/.test(words[i]) &&
+        !/^(rupees?|rupay[ea]?|रुपये|रुपए|rs|₹|paise|पैसे)$/.test(words[i + 1]) &&
+        !scales.has(words[i + 1]) && !hundreds.has(words[i + 1])) {
+      words[i] = "with"
+    }
+  }
   let result = ""
   let from = 0
   for (let i = 0; i < tokens.length;) {
