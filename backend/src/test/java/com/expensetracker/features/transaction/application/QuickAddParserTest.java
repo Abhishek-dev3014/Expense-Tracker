@@ -50,6 +50,23 @@ class QuickAddParserTest {
     }
 
     @Test
+    void readsFastDictationWithRupeeVariantsAndSpokenSeparators() {
+        for (var note :
+                java.util.List.of(
+                        "चाय ₹20 दूध ₹50 बिजली ₹500",
+                        "चाय २० रूपये फिर दूध ५० रुपीस उसके बाद बिजली ५०० रुपये",
+                        "चाय 20 rupaiye phir दूध 50 rupe uske baad बिजली 500 rupay")) {
+            var drafts = QuickAddParser.parse(note, DAY);
+            assertThat(drafts)
+                    .extracting(CreateTransactionRequest::title)
+                    .containsExactly("चाय", "दूध", "बिजली");
+            assertThat(drafts)
+                    .extracting(row -> row.amount().toPlainString())
+                    .containsExactly("20", "50", "500");
+        }
+    }
+
+    @Test
     void handlesRupeeSuffixesAndPreservesMeaningfulWords() {
         var rows =
                 QuickAddParser.parse(
@@ -112,6 +129,17 @@ class QuickAddParserTest {
                 "tea 50 200",
                 "tea 20 plus 50",
                 "tea 2 cups 100",
+                "चाय 2 कप 100",
+                "चाय 2 छोटे कप 100",
+                "दूध 2 लीटर 120",
+                "दूध २ लीटर",
+                "chai 2 cups",
+                "चावल 5 किलो 250",
+                "sabzi 2 kilo 100",
+                "चाय माइनस 50",
+                "किराया 5 हज़ार",
+                "kiraya 5 hazar",
+                "chai 50 phir doodh",
                 "2 coffees 50 each",
                 "tea 20 50 lunch",
                 "00",

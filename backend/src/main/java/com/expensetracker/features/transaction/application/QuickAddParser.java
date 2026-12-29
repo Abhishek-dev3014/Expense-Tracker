@@ -17,7 +17,8 @@ final class QuickAddParser {
     private static final Pattern GROUP_OR_COMMA =
             Pattern.compile("(?<![\\d.])\\d{1,3}(?:(?:,\\d{2})+|(?:,\\d{3})*),\\d{3}(?!\\d)|,");
     private static final Pattern SEPARATOR =
-            Pattern.compile("(?iuU)[;\\n+।&]|\\b(?:and|then|aur|और|फिर)\\b|(?<!rs\\.)(?<=\\.)\\s+");
+            Pattern.compile(
+                    "(?iuU)[;\\n+।&]|\\b(?:and|then|aur|और|फिर|phir|fir|uske\\s+baad|उसके\\s+बाद)\\b|(?<!rs\\.)(?<=\\.)\\s+");
     private static final Pattern DATE =
             Pattern.compile(
                     "(?iuU)\\b(?:day before yesterday|yesterday|today|aaj|aj|kal|आज|कल|"
@@ -38,15 +39,21 @@ final class QuickAddParser {
     private static final Pattern MONEY =
             Pattern.compile(
                     "(?iuU)(?<![\\p{L}\\d.])(?:₹|rs\\.?|inr)?\\s*(\\d{1,12}(?:\\.\\d{1,2})?)"
-                            + "(?!\\d|\\.\\d)(?:\\s*(?:(?:rupees?|rs\\.?|inr|rupaye|rupay|रुपये|रुपए|रुपया|रु)\\b|₹))?(?![\\p{L}\\p{M}])");
+                            + "(?!\\d|\\.\\d)(?:\\s*(?:(?:rupees?|rs\\.?|inr|rupay[ae]?|rupaiye|rupe|र[ुू]प(?:ये|ए|या|ीस|ीज़?)|रु)\\b|₹))?(?![\\p{L}\\p{M}])");
     private static final Pattern UNSUPPORTED =
             Pattern.compile(
-                    "(?iuU)[\\d\\p{Sc}%=/]|\\b(?:usd|eur|gbp|aed|cad|aud|jpy|dollars?|euros?|pounds?|minus|thousand|lakh|crore)\\b");
+                    "(?iuU)[\\d\\p{Sc}%=/]|\\b(?:usd|eur|gbp|aed|cad|aud|jpy|dollars?|euros?|pounds?|minus|hundred|thousand|lakhs?|crore|sau|ha[zj]aa?r|सौ|हज़?ार|लाख|करोड़|माइनस|ऋणात्मक)\\b");
     private static final Pattern NEGATIVE =
             Pattern.compile("(?iu)[-−]\\s*(?:₹|rs\\.?|inr)?\\s*\\d");
+    // A count with a unit is not a price, even when it is the only number heard.
+    private static final String UNIT =
+            "cups?|pieces?|kg|grams?|litres?|liters?|kilos?|कप|किलो|ग्राम|लीटर|लिटर|गिलास|पैकेट|पीस|दर्ज़?न";
+    private static final Pattern MEASUREMENT = Pattern.compile("(?iuU)\\d\\s*(?:" + UNIT + ")\\b");
     private static final Pattern QUANTITY =
             Pattern.compile(
-                    "(?iuU)\\b(?:plus|each|per|times|x|cups?|pieces?|items?|kg|grams?|litres?|tickets?|people|persons?)\\b");
+                    "(?iuU)\\b(?:plus|each|per|times|x|items?|tickets?|people|persons?|प्रति|"
+                            + UNIT
+                            + ")\\b");
     private static final Pattern FILLER =
             Pattern.compile(
                     "(?iuU)\\b(?:i|we|paid|spent|spend|bought|got|purchased|on|for|at|in|to|an?|the|"
@@ -95,7 +102,8 @@ final class QuickAddParser {
         boolean grouped = part.contains(",");
         String text = part.replace(",", "").replaceAll("(?<=\\d)/-(?=\\s|$)", "");
         var amounts = MONEY.matcher(text).results().toList();
-        if (amounts.isEmpty() || NEGATIVE.matcher(text).find()) throw unclear(result.size());
+        if (amounts.isEmpty() || NEGATIVE.matcher(text).find() || MEASUREMENT.matcher(text).find())
+            throw unclear(result.size());
         if (result.size() + amounts.size() > QuickAdd.LIMIT)
             throw ApiException.badRequest("Review up to " + QuickAdd.LIMIT + " expenses at once.");
 
