@@ -214,6 +214,48 @@ class ApiIntegrationTest {
     }
 
     @Test
+    void quickAddAcceptsAllNewBuiltInPurposesWithoutCreatingCustomCategories() throws Exception {
+        var token = signup("purposes@quick.test");
+        var draft =
+                call(
+                        post("/api/transactions/quick-add/preview"),
+                        token,
+                        Map.of(
+                                "text",
+                                "Salon 200, vet 500, insurance 900, plumber 450, charity 300, ATM fee 25"),
+                        200);
+        var labels =
+                List.of(
+                        "Personal Care",
+                        "Pets",
+                        "Insurance",
+                        "Home Services",
+                        "Donations",
+                        "Bank Fees");
+        var rows = new ArrayList<Map<String, String>>();
+        for (var row : draft.get("expenses")) {
+            var label = labels.get(rows.size());
+            assertThat(draft.get("categories")).extracting(JsonNode::asString).contains(label);
+            rows.add(
+                    Map.of(
+                            "title", row.get("title").asString(),
+                            "date", row.get("date").asString(),
+                            "amount", row.get("amount").asString(),
+                            "category", label));
+        }
+        assertThat(rows).hasSize(labels.size());
+        call(
+                post("/api/transactions/quick-add/confirm"),
+                token,
+                Map.of("requestId", draft.get("requestId").asString(), "expenses", rows),
+                200);
+        assertThat(mongo.findAll(Transaction.class))
+                .extracting(Transaction::getCategory)
+                .containsExactlyInAnyOrderElementsOf(labels);
+        assertThat(mongo.getCollection("categories").countDocuments()).isZero();
+    }
+
+    @Test
     void authenticationAndTutorialPreserveTheFrontendContract() throws Exception {
         String token = signup("TEST@example.com");
         var user = call(get("/api/auth/profile"), token, null, 200);

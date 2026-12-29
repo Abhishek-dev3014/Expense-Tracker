@@ -72,6 +72,21 @@ class QuickAddParserTest {
     }
 
     @Test
+    void keepsThePurchaseContextWhenTrimmingHindiAndRomanizedSpeech() {
+        var rows =
+                QuickAddParser.parse(
+                        "आज मैंने चाय पर २० रुपये खर्च किए, ऑटो का किराया ८० दिया aur 500 rupaye ka mobile recharge kiya",
+                        DAY);
+        assertThat(rows)
+                .extracting(CreateTransactionRequest::title)
+                .containsExactly("चाय", "ऑटो का किराया", "mobile recharge");
+        assertThat(rows)
+                .extracting(row -> row.amount().toPlainString())
+                .containsExactly("20", "80", "500");
+        assertThat(rows).extracting(CreateTransactionRequest::date).containsOnly(DAY.toString());
+    }
+
+    @Test
     void supportsAmountFirstHinglishAndNewlines() {
         var drafts =
                 QuickAddParser.parse(
@@ -107,6 +122,13 @@ class QuickAddParserTest {
                 "tea 20 tomorrow",
                 "salary 500",
                 "refund 90",
+                "चाय २० और ज़ोमैटो का रिफंड २००",
+                "किराने के 500 रुपये वापस आए",
+                "रिचार्ज पर कैशबैक ४०",
+                "वेतन 30000",
+                "chai ke 20 wapas mile",
+                "kiraya mila 5000",
+                "भाई को ट्रांसफर ३००",
                 "coffee $50",
                 "12/01 tea 50",
                 "snacks 1234567890123",

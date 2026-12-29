@@ -30,6 +30,12 @@ public class CategoryService {
                                     "Entertainment",
                                     "Health",
                                     "Education",
+                                    "Personal Care",
+                                    "Pets",
+                                    "Insurance",
+                                    "Home Services",
+                                    "Donations",
+                                    "Bank Fees",
                                     "Other"),
                     "income", List.of("Salary", "Freelance", "Business", "Investment", "Other"));
 

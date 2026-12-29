@@ -31,7 +31,10 @@ final class QuickAddParser {
     private static final Pattern NOT_EXPENSE =
             Pattern.compile(
                     "(?iuU)\\b(?:income|salary|earned|received|credited|deposit|refund(?:ed)?|cashback|"
-                            + "reimbursed|transfer(?:red)?|total|balance|वेतन|सैलरी|मिले|मिला|कुल)\\b");
+                            + "reimbursed|transfer(?:red)?|total|balance|वेतन|सैलरी|मिले|मिला|मिली|कुल|"
+                            + "र[िी]फ(?:ं|न्)ड|कैश\\s*बैक|आमदनी|कमाई|ट्रांसफर|"
+                            + "(?:वापि?स|[wv]aa?p[ai]s)\\s+(?:आय[ाेी]|आ[ईए]|मिल[ाेी]|aa?y[aei]|aayi|mil[aei])|"
+                            + "(?:rent|kiraa?ya|किराया|रेंट|भाड़ा|bhaa?da)\\s+mila)\\b");
     private static final Pattern MONEY =
             Pattern.compile(
                     "(?iuU)(?<![\\p{L}\\d.])(?:₹|rs\\.?|inr)?\\s*(\\d{1,12}(?:\\.\\d{1,2})?)"
@@ -47,8 +50,8 @@ final class QuickAddParser {
     private static final Pattern FILLER =
             Pattern.compile(
                     "(?iuU)\\b(?:i|we|paid|spent|spend|bought|got|purchased|on|for|at|in|to|an?|the|"
-                            + "maine|mene|ka|ki|ke|mein|me|pe|par|liye|liya|li|kiya|diye|kharch|kiye|"
-                            + "मैंने|का|की|के|में|पर|लिए|लिया|ली|किया|दिए|खर्च|किये)\\b");
+                            + "maine|mene|ka|ki|ke|mein|me|pe|par|liye|liya|li|kiya|diye|diya|kharch|kharcha|kiye|"
+                            + "मैंने|का|की|के|में|पर|लिए|लिये|लिया|ली|किया|दिए|दिये|दिया|खर्च|खर्चा|किए|किये)\\b");
 
     static List<CreateTransactionRequest> parse(String text, LocalDate today) {
         var input = Normalizer.normalize(text, Normalizer.Form.NFKC).strip();
