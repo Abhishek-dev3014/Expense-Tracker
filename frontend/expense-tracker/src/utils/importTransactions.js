@@ -1,23 +1,50 @@
 import { extractMerchant } from "./statementMerchant.js"
 
 const headings = {
-  date: ["transaction date", "txn date", "tran date", "trans date", "date", "date time", "posting date", "posted date", "value date", "transaction date time"],
-  title: ["merchant name", "merchant", "narration", "description", "transaction details", "particulars", "details", "remarks", "payee", "transaction description", "title", "transaction remarks"],
+  date: ["transaction date", "txn date", "tran date", "trans date", "date", "date time", "posting date", "posted date", "value date", "transaction date time", "transaction date and time", "txn date time", "txn dt", "trans dt", "booking date", "transaction timestamp"],
+  title: ["merchant name", "merchant", "narration", "description", "transaction details", "particulars", "details", "remarks", "payee", "transaction description", "title", "transaction remarks", "transaction particulars", "transaction narration", "txn description", "beneficiary name", "paid to", "memo"],
   debit: ["withdrawal amt", "withdrawal", "withdrawals", "debit amount", "debit amt", "debit", "dr", "paid out", "money out", "withdrawal amount", "withdrawal dr", "debit dr", "outflow"],
   credit: ["deposit amt", "deposit", "deposits", "credit amount", "credit amt", "credit", "cr", "paid in", "money in", "deposit amount", "deposit cr", "credit cr", "inflow"],
   amount: ["amount", "amount rs", "amt", "transaction amount", "txn amount", "net amount", "amount inr"],
-  direction: ["dr cr", "cr dr", "debit credit", "credit debit", "transaction type", "type", "direction", "txn type"],
+  direction: ["dr cr", "cr dr", "debit credit", "credit debit", "transaction type", "type", "direction", "txn type", "debit credit indicator", "dr cr flag", "transaction direction"],
   reference: ["upi transaction id", "upi ref no", "utr", "utr no", "transaction id", "reference no", "reference number", "ref no", "rrn", "upi reference number", "chq ref no", "txn id"],
   status: ["transaction status", "status", "txn status"],
   currency: ["currency", "currency code"],
 }
-const key = s => s.toLowerCase().replace(/\b(?:inr|rs)\b/g, "").replace(/[^a-z0-9]+/g, "")
+const key = s => s.toLowerCase().replace(/\b(?:inr|rs|dd[ /.-]mm[ /.-]yyyy)\b/g, "").replace(/[^a-z0-9]+/g, "")
+const aliases = Object.fromEntries(Object.entries(headings).map(([field, names]) => [field, names.map(key)]))
+
+// Keep positions stable even when a bank repeats headings or leaves spacer cells blank.
+export function columnLabels(cells) {
+  const used = new Set()
+  return cells.map((text, i) => {
+    const name = text.trim() || "Column " + (i + 1)
+    let label = name, n = 1
+    while (used.has(label.toLowerCase())) label = name + " [" + (++n) + "]"
+    used.add(label.toLowerCase())
+    return label
+  })
+}
+
 export function detectColumns(headers) {
-  const normalized = headers.map(key)
+  const normalized = headers.map(s => key(s.replace(/ \[\d+\]$/, "")))
   const mapping = {}
-  for (const [field, names] of Object.entries(headings)) {
-    const i = names.map(h => normalized.indexOf(key(h))).find(n => n >= 0)
-    mapping[field] = headers[i] || ""
+  for (const [field, names] of Object.entries(aliases)) {
+    const i = names.map(h => normalized.indexOf(h)).find(n => n >= 0)
+    // Keep repeated headings selectable, but require a choice when they are indistinguishable.
+    const unique = i >= 0 && normalized.lastIndexOf(normalized[i]) === i
+    mapping[field] = unique ? headers[i] : ""
+  }
+  // A second Dr/Cr often describes the balance. Use only the marker next to Amount.
+  const amount = headers.indexOf(mapping.amount)
+  const markers = normalized.flatMap((h,i) => aliases.direction.includes(h) ? [i] : [])
+  const transactionMarkers = markers.filter(i => !normalized[i-1]?.includes("balance"))
+  if (amount >= 0 && markers.length) {
+    const explicit = transactionMarkers.filter(i => /^(?:drcr|crdr|debitcredit|creditdebit)/.test(normalized[i]))
+    const candidates = explicit.length ? explicit : transactionMarkers
+    const adjacent = candidates.filter(i => Math.abs(i - amount) === 1)
+    const choices = adjacent.length ? adjacent : candidates
+    mapping.direction = choices.length === 1 ? headers[choices[0]] : ""
   }
   mapping.type = mapping.debit && mapping.credit ? "split" : mapping.direction ? "column" : "signed"
   mapping.order = "dmy"
@@ -47,33 +74,72 @@ function csvRows(source, separator) {
   return rows
 }
 
+export function decodeStatementCsv(buffer) {
+  const bytes = new Uint8Array(buffer)
+  const encoding = bytes[0] === 255 && bytes[1] === 254 ? "utf-16le" :
+    bytes[0] === 254 && bytes[1] === 255 ? "utf-16be" : "utf-8"
+  return new TextDecoder(encoding).decode(bytes)
+}
+
+function containsDate(cells) {
+  return cells.some(s => s && s.length <= 35 && (statementDate(s) || statementDate(s, "mdy")))
+}
+
 export function parseStatementCsv(text) {
-  const source = text.replace(/^\uFEFF/, "")
+  const declared = text.match(/^\uFEFF?sep=([,;\t|])(?:\r\n?|\n)/i)
+  const source = declared ? text.slice(declared[0].length) : text.replace(/^\uFEFF/, "")
   if (/[\0\uFFFD]/.test(source)) throw new Error("Export your statement as UTF-8 CSV.")
-  // Detect a table below an account summary, using the heading names before column count.
-  let best
-  for (const delimiter of [",", ";", "\t"]) {
-    const sample = source.split(/\r\n?|\n/, 32)
-    for (const line of sample) {
-      const cells = line.split(delimiter).map(h => h.replaceAll('"', "").trim())
-      if (cells.length < 2 || cells.length > 150) continue
+  let best, error
+  for (const delimiter of declared ? [declared[1]] : [",", ";", "\t", "|"]) {
+    if (!source.includes(delimiter)) continue
+    let rows
+    try { rows = csvRows(source, delimiter) } catch (e) { error ||= e; continue }
+    for (let i = 0; i < rows.length; i++) {
+      const cells = rows[i]
+      if (cells.length < 2) continue
+      const sameWidth = rows[i + 1]?.length === cells.length
+      // Stop looking for a header once a payment appears. A merchant named
+      // "Credit" or a header repeated on a later page must never hide earlier rows.
+      if (containsDate(cells) && cells.filter(Boolean).length >= 3 && cells.some(s => money(s)?.amount)
+          && !/^(?:from|statement period|opening balance|as of|as on)\b/i.test(cells.find(Boolean))) {
+        const score = sameWidth && containsDate(rows[i + 1]) ? 6 : 1
+        if (!best || score > best.score) best = { rows, first: i, score }
+        break
+      }
       const m = detectColumns(cells)
-      const score = [m.date, m.title, m.debit, m.credit, m.amount].filter(Boolean).length * 200 + cells.length
-      if (!best || score > best.score) best = { delimiter, score }
+      const score = (m.date ? 10 : 0) + (m.title ? 6 : 0) + (m.amount || m.debit || m.credit ? 6 : 0) +
+        (sameWidth ? 2 : 0) + (sameWidth && containsDate(rows[i + 1]) ? 6 : 0)
+      if (!best || score > best.score) best = { rows, first: i, score }
+      if (m.date && m.title && (m.amount || m.debit || m.credit)) break
     }
   }
-  const rows = csvRows(source, best?.delimiter ?? ",")
-  const first = rows.slice(0, 32).findIndex(h => {
-    const m = detectColumns(h)
-    return m.date && (m.title || m.debit || m.amount || m.credit)
-  })
-  const [headers, ...data] = rows.slice(Math.max(first, 0))
-  if (!headers || headers.length < 2 || new Set(headers).size !== headers.length || headers.some(h => !h))
-    throw new Error("Use a CSV with unique, non-empty column headings.")
-  if (!data.length || data.some(r => r.length !== headers.length))
-    throw new Error("Each transaction must have the same columns as the heading row.")
+  if (!best) throw error || new Error("No table found. Choose a comma, tab, semicolon or pipe-separated file.")
+  const { rows, first } = best
+  const raw = rows[first]
+  const headerless = containsDate(raw) && !detectColumns(raw).date
+  const headers = columnLabels(headerless ? raw.map(() => "") : raw)
+  const data = []
+  let footer = false
+  const warnings = []
+  for (const row of rows.slice(first + (headerless ? 0 : 1))) {
+    const label = row.find(Boolean) || ""
+    if (!headerless && row.length === raw.length && row.every((v,i) => v === raw[i])) continue
+    if (/^[-=_* ]+$/.test(row.join(""))) continue
+    const dated = containsDate(row)
+    if (/^(?:opening balance|balance brought forward)\b/i.test(label) && !dated) continue
+    if (/^(?:closing balance|account summary|statement summary|end of statement|grand total|total (?:debits?|credits?|transactions?))\b/i.test(label)
+      && !dated) { footer = true; continue }
+    if (footer && !dated && row.filter(Boolean).length === 1) continue
+    if (dated) footer = false
+    // Tolerate omitted trailing blanks, never shift cells across a missing separator.
+    if (row.slice(headers.length).some(Boolean) || row.length < 2 || (row.length < headers.length && !dated))
+      throw new Error("Each transaction must have the same columns as the heading row. Check row " + (first + data.length + 2) + ".")
+    if (row.length < headers.length && raw.slice(row.length).some(Boolean)) warnings[data.length] = "Check missing CSV columns"
+    data.push(headers.map((_,i) => row[i] || ""))
+  }
+  if (!data.length) throw new Error("No transactions found under the column headings.")
   if (data.length > 1000) throw new Error("Import up to 1,000 transactions at a time.")
-  return { headers, data }
+  return { headers, data, ...(warnings.length ? { warnings } : {}), ...(headerless ? { headerless: true } : {}) }
 }
 
 const months = "january february march april may june july august september october november december".split(" ")
@@ -92,15 +158,15 @@ export function statementDate(value, order = "dmy") {
 }
 
 function direction(s) {
-  if (/^(?:dr|debit(?:ed)?|outflow|withdrawal|sent|paid|expense|payment)$/i.test(s.trim())) return "expense"
-  if (/^(?:cr|credit(?:ed)?|inflow|deposit|received|income)$/i.test(s.trim())) return "income"
+  if (/^(?:d|dr\.?|debit(?:ed)?|outflow|withdrawal|sent|paid|expense|payment)$/i.test(s.trim())) return "expense"
+  if (/^(?:c|cr\.?|credit(?:ed)?|inflow|deposit|received|income)$/i.test(s.trim())) return "income"
   return ""
 }
 
 // Keep a decimal string through review and the JSON boundary.
 function money(raw) {
   if (!raw || raw === "-") return { amount: "", type: "" }
-  const s = raw.replace(/^([+(-]?)\s*(?:₹|INR|Rs\.?)\s*/i, "$1").trim()
+  const s = raw.replace(/^−/, "-").replace(/^([+(-]?)\s*(?:₹|INR|Rs\.?)\s*/i, "$1").trim()
   const m = s.match(/^([+-]|\()?\s*(\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(\.\d{1,2})?\s*(\))?\s*(dr|cr|debit|credit)?\.?$/i)
   if (!m || (m[1] === "(") !== !!m[4]) return null
   const sign = m[1] ? (m[1] === "+" ? "income" : "expense") : ""
@@ -124,9 +190,18 @@ export function checkMapping(mapping) {
 
 export function suggestMapping({ headers, data }) {
   const m = detectColumns(headers)
+  if (!m.date && data.length) {
+    const sample = data.slice(0, 10)
+    const dates = headers.filter((_, i) => sample.every(row => statementDate(row[i]) || statementDate(row[i], "mdy")))
+    if (dates.length === 1) m.date = dates[0]
+  }
+  if (m.date) {
+    const values = data.map(row => row[headers.indexOf(m.date)]).filter(Boolean)
+    if (values.some(v => !statementDate(v)) && values.every(v => statementDate(v, "mdy"))) m.order = "mdy"
+  }
   if (m.type === "signed" && m.amount) {
     const values = data.map(row => money(row[headers.indexOf(m.amount)])).filter(v => v?.amount)
-    if (values.some(v => !v.type) && !data.some(row => /[-(]/.test(row[headers.indexOf(m.amount)]))) m.type = ""
+    if (values.some(v => !v.type) && !data.some(row => /^\s*[₹\s]*(?:rs\.?|inr)?\s*[-−(]\s*\d/i.test(row[headers.indexOf(m.amount)]))) m.type = ""
   }
   return m
 }

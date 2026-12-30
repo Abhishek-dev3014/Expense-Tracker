@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { checkMapping, parseStatementCsv, statementDate, statementRows, suggestMapping } from "../src/utils/importTransactions.js"
+import { checkMapping, decodeStatementCsv, parseStatementCsv, statementDate, statementRows, suggestMapping } from "../src/utils/importTransactions.js"
 import { extractMerchant, transactionFields } from "../src/utils/statementMerchant.js"
 import { parsePdfPages } from "../src/utils/statementPdf.js"
 import { complete, flagNewMatches, reviewRows, reviewedBatch, sumRupees } from "../src/utils/statementReview.js"
@@ -32,6 +32,46 @@ test("strict date boundaries and explicit US dates do not roll into the followin
   assert.equal(statementDate("2024-02-29T23:00:00Z"), "2024-02-29")
   assert.equal(statementDate("Mar 20, 2024"), "2024-03-20")
   assert.equal(statementDate("29 Feb 24 02:30 PM"), "2024-02-29")
+})
+
+test("bank CSVs keep payment and balance directions separate across repeated headers and footers", () => {
+  const header = ",Transaction Date,Value Date,Description,Chq /Ref No.,Amount,Dr / Cr,Balance,Dr / Cr,"
+  const table = parseStatementCsv([
+    "Statement for test user", "Account summary,INR", "Date,01-Mar-2025", header,
+    "1,01-03-2025 13:00:45,02-03-2025,Uber,UPI-900000000001,35.50,DR,45000,CR,",
+    header, "2,02-03-2025,03-03-2025,Salary,REF-900000000002,850,CR,45850,DR",
+    "Closing Balance as on 02/03/2025 INR 45850", "Important notices",
+  ].join("\r\n"))
+  assert.deepEqual(table.headers.slice(-4), ["Dr / Cr","Balance","Dr / Cr [2]","Column 10"])
+  const m = suggestMapping(table)
+  assert.equal(m.direction, "Dr / Cr")
+  assert.deepEqual(statementRows(table,m).map(r => [r.date,r.title,r.amount,r.type,r.id]), [
+    ["2025-03-01","Uber","35.50","expense","UPI-900000000001"],
+    ["2025-03-02","Salary","850","income","REF-900000000002"],
+  ])
+  const reordered = read("Date,Details,Balance,Dr/Cr,Amount,Dr/Cr\n1/2/25,Cafe,3000,CR,120,DR")
+  assert.equal(reordered[0].type, "expense")
+  assert.throws(() => read("Date,Details,Amount,Balance,Dr/Cr\n1/2/25,Cafe,120,3000,CR"), /Choose/)
+})
+
+test("Excel separator hints, UTF-16, empty labels and month-first dates are supported", () => {
+  const text = 'sep=|\r\nTxn Dt|Memo|Amount|Type||\r\n12/31/2025|"Tea | snacks"|1,000.00|D||'
+  const encoded = new Uint16Array([0xfeff,...Array.from(text, c => c.charCodeAt(0))])
+  const table = parseStatementCsv(decodeStatementCsv(encoded.buffer))
+  const mapping = suggestMapping(table)
+  assert.equal(mapping.order, "mdy")
+  assert.deepEqual(table.headers.slice(-2), ["Column 5","Column 6"])
+  const [row] = statementRows(table, mapping)
+  assert.deepEqual([row.date,row.amount,row.type], ["2025-12-31","1000.00","expense"])
+  assert.throws(() => parseStatementCsv('Date,Details,Amount\n1/1/25,"Unclosed,100'), /incomplete/)
+  assert.throws(() => parseStatementCsv("Date,Details,Amount\n1/1/25,Cafe,1,500"), /same columns/)
+})
+
+test("manual column selection in a headerless export keeps the first payment", () => {
+  const table = parseStatementCsv("01/03/2025;Uber;-200\n02/03/2025;Details;-120")
+  assert.ok(table.headerless)
+  const mapping = { ...suggestMapping(table), title: "Column 2", amount: "Column 3", type: "signed" }
+  assert.deepEqual(statementRows(table,mapping).map(r => [r.date,r.amount]), [["2025-03-01","200"],["2025-03-02","120"]])
 })
 
 test("positive-only amounts need an explicit convention, signed and CR/DR amounts work", () => {
@@ -142,4 +182,37 @@ test("UPI PDF payment lists require one identifiable payment per date block", ()
   assert.deepEqual(statementRows(table,suggestMapping(table)).map(r=>[r.title,r.type,r.amount]),
     [["Cafe","expense","175"],["Ravi","income","500.25"]])
   assert.throws(()=>parsePdfPages([[...page,item("₹ 15",340,590)]]),/layout/)
+  const headed = parsePdfPages([[item("Date",10,680),item("Description",130,680),item("Amount",340,680),...page]])
+  assert.deepEqual(headed,table)
+})
+
+test("multi-page bank PDFs carry descriptions across pages and keep summaries out of the journal", () => {
+  const x = [30,60,120,270,355,445,530]
+  const line = (y,cells) => cells.map((s,i) => item(s,x[i],y))
+  const head = line(710,["#","Date","Description","Chq/Ref. No.","Withdrawal (Dr.)","Deposit (Cr.)","Balance"])
+  const page1 = [...head, item("- - Opening Balance - - -",30,690),
+    ...line(650,["1","01 Mar 2025","UPI/DR/900000000001/","UPI-900000000001","55.00","","3000"]),
+    item("Statement generated on 04 Mar 2025",30,12),item("Page 1 of 5",510,12)]
+  const page2 = [...head,item("Uber",120,690),
+    ...line(650,["2","02 Mar 2025","Salary","REF-900000000002","","100","3100"])]
+  const page3 = [...line(650,["3","03 Mar 2025","Cafe","","75","","3025"]),item("Account Summary",50,620)]
+  const pages = [page1,page2,page3,[item("End of Statement",50,710)],[item("Notes and legends",50,710)]]
+  const table = parsePdfPages(pages)
+  const rows = statementRows(table,suggestMapping(table))
+  assert.deepEqual(rows.map(r => [r.title,r.amount,r.type]), [
+    ["Uber","55.00","expense"],["Salary","100","income"],["Cafe","75","expense"],
+  ])
+  assert.throws(() => parsePdfPages([page1,[item("End of Statement",50,720),...page3]]), /layout/)
+})
+
+test("a scan in a mixed statement prevents preselection, even with confident predictions", () => {
+  const page = [item("Date",10,700),item("Description",120,700),item("Amount",250,700),
+    item("23 May 2025",10,650),item("Uber",120,650),item("-125",250,650)]
+  const table = parsePdfPages([page,page.map(c => ({...c,scan:true}))])
+  assert.equal(table.scanned,true)
+  const rows = statementRows(table,suggestMapping(table))
+  const ready = {ready:true,category:"Transport",status:"predicted",score:0.99}
+  const draft = reviewRows(rows,{suggestions:[ready,ready],today:"2026-01-01",categories:{expense:["Transport"]}})
+  assert.equal(draft.length,2)
+  assert.ok(draft.every(r => !r.selected && r.reasons.some(s => s.includes("Scanned PDF"))))
 })

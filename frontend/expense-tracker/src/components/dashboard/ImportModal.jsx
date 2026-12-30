@@ -5,7 +5,7 @@ import toast from "react-hot-toast"
 import { ArrowLeft, ArrowRight, CheckCircle2, Copy, FileSpreadsheet, FileUp, LockKeyhole, RefreshCcw, ScanSearch, X } from "lucide-react"
 import { LoadingIndicator } from "../ui/LoadingState"
 import { BASE_URL } from "../../utils/apiPaths"
-import { mappingFields, parseStatementCsv, statementRows, suggestMapping } from "../../utils/importTransactions"
+import { decodeStatementCsv, mappingFields, parseStatementCsv, statementRows, suggestMapping } from "../../utils/importTransactions"
 import { readStatementPdf } from "../../utils/statementPdf"
 import { transactionFields } from "../../utils/statementMerchant"
 import { complete, flagNewMatches, reviewRows, reviewedBatch, selectable, sumRupees } from "../../utils/statementReview"
@@ -43,6 +43,9 @@ function ColumnMapping({ file, table, mapping, setMapping }) {
   return <>
     <div className="si-file"><FileSpreadsheet size={22}/><strong>{file.name}</strong><span>{table.data.length} rows</span></div>
     <p>Check the columns against the first transaction below. Amounts are in Indian rupees.</p>
+    {table.scanned && <p className="si-note">We read a scanned page. Compare the row count and each payment with the statement. No rows will be preselected.</p>}
+    {table.headerless && <p className="si-note">No header row detected. Choose the columns using the examples below. The first payment is included.</p>}
+    {table.headers.some(h => / \[\d+\]$/.test(h)) && <p className="si-note">Repeated headings are numbered. For debit or credit, use the column next to the transaction amount. The balance may have its own indicator.</p>}
     <div className="si-fields">
       <label>Date format<select value={mapping.order} onChange={change("order")}>
         <option value="dmy">Day / Month / Year</option><option value="mdy">Month / Day / Year</option>
@@ -163,6 +166,8 @@ function StatementDialog({ onClose, onRefresh }) {
   const [rows, setRows] = useState([])
   const [busy, setBusy] = useState("")
   const [passwordNeeded, setPasswordNeeded] = useState(false)
+  const [scan, setScan] = useState(false)
+  const [scanNeeded, setScanNeeded] = useState(false)
   const [error, setError] = useState("")
   const [retry, setRetry] = useState(null)
   const [revision, setRevision] = useState(0)
@@ -175,23 +180,28 @@ function StatementDialog({ onClose, onRefresh }) {
     return () => modal.close()
   }, [])
 
-  async function read(input, password) {
+  async function read(input, password, useScan = scan) {
     if (!input || busy) return
     setBusy("Reading file…")
     setFile(input)
     setPasswordNeeded(false)
+    setScanNeeded(false)
     setError("")
     try {
       if (!/\.(csv|tsv|pdf)$/i.test(input.name)) throw new Error("Choose a CSV, TSV or PDF statement.")
       if (input.size > 5 * 1024 * 1024) throw new Error("Choose a file smaller than 5 MB.")
-      const parsed = /\.pdf$/i.test(input.name) ? await readStatementPdf(input, password) : parseStatementCsv(await input.text())
+      const parsed = /\.pdf$/i.test(input.name) ? await readStatementPdf(input, password, { scan: useScan, progress: setBusy }) :
+        parseStatementCsv(decodeStatementCsv(await input.arrayBuffer()))
       setMapping(suggestMapping(parsed))
       setTable(parsed)
     } catch (e) {
       if (e.name === "PasswordException") {
         setPasswordNeeded(true)
         if (password) setError("That password did not unlock the file.")
-      } else setError(e.message || "Could not read the statement. Try a CSV export.")
+      } else {
+        setScanNeeded(e.name === "ScanRequired")
+        setError(e.message || "Could not read the statement. Try a CSV export.")
+      }
     } finally { setBusy("") }
   }
 
@@ -267,13 +277,15 @@ function StatementDialog({ onClose, onRefresh }) {
           <button className="si-action">Unlock PDF</button>
         </form> : <>
           <p>Bring in your bank or UPI payments. FinTrack suggests categories and flags possible duplicates, refunds and transfers.</p>
-          <input hidden ref={picker} type="file" accept=".csv,.tsv,.pdf" aria-label="Statement file"
+          <input hidden ref={picker} type="file" accept=".csv,.tsv,.pdf,application/pdf,text/csv,text/tab-separated-values" aria-label="Statement file"
             onChange={e => { read(e.target.files[0]); e.target.value = "" }}/>
           <button className="si-drop" onClick={() => picker.current.click()} onDragOver={e => e.preventDefault()}
             onDrop={e => { e.preventDefault(); read(e.dataTransfer.files[0]) }}>
-            <FileUp size={30}/><strong>Choose a file or drop it here</strong><span>CSV, TSV or text PDF · Up to 5 MB</span>
+            <FileUp size={30}/><strong>Choose a file or drop it here</strong><span>CSV, TSV or PDF · Up to 5 MB</span>
           </button>
-          <p>Up to 1,000 transactions or 50 PDF pages. For scanned statements, use a CSV export.</p>
+          <p>Up to 1,000 transactions or 50 PDF pages.</p>
+          <label className="si-select"><input type="checkbox" checked={scan} onChange={e => setScan(e.target.checked)}/>
+            Read scanned pages on this device (English, up to 10 pages)</label>
           <p className="si-note"><LockKeyhole size={16}/>Your statement stays on this device. Nothing is saved until you confirm.</p>
         </>}
     </div>
@@ -282,7 +294,9 @@ function StatementDialog({ onClose, onRefresh }) {
       <strong>{count} selected · {rows.length - count} skipped</strong>
       <span>Expenses {sumRupees(rows, "expense")}</span><span>Income {sumRupees(rows, "income")}</span>
     </div>}
-    {(step > 1 || busy || passwordNeeded) && <footer>
+    {(step > 1 || busy || passwordNeeded || scanNeeded) && <footer>
+      {scanNeeded && <button className="si-action" onClick={() => { setScan(true); read(file, undefined, true) }}>
+        Read this scan <ScanSearch size={16}/></button>}
       {(step > 1 || passwordNeeded) && <button className="si-edit" disabled={!!busy || !!retry} onClick={back}>
         <ArrowLeft size={15}/>{preview ? "Columns" : "Change file"}</button>}
       {busy ? <LoadingIndicator>{busy}</LoadingIndicator> : step > 1 &&

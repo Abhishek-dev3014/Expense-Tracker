@@ -4,7 +4,7 @@ A React application backed by a Java 21 / Spring Boot 4.1.1 REST API and MongoDB
 
 Use [AI Quick Add](docs/quick-add.md) from any dashboard page with **Ctrl+K** or **⌘K**. Choose **Speak expenses** or type “Lunch 120, auto 60 and groceries 250”, review the ₹430 total, then save the three expenses together.
 
-Open **Transactions → Import statement** for [Smart statement import](docs/smart-statement-import.md). Try the [sample bank CSV](docs/examples/fintrack-statement.csv), check suggested categories and possible duplicates, then confirm the selected rows. Supported text PDFs are parsed in your browser.
+Open **Transactions → Import statement** for [Smart statement import](docs/smart-statement-import.md). Try the [sample bank CSV](docs/examples/fintrack-statement.csv), check suggested categories and possible duplicates, then confirm the selected rows. FinTrack reads CSV, TSV and supported PDF statements in your browser. English scans have an optional on-device reader and require manual review.
 
 ## Start locally
 
