@@ -17,6 +17,28 @@ from text_processing import clean_text  # noqa: E402
 
 
 class ModelQualityTests(unittest.TestCase):
+    def test_statement_merchant_qualifiers_and_payment_boundaries(self):
+        artifacts = ROOT / "model_artifacts"
+        examples = {
+            "Grocery": ["SWIGGY INSTAM", "Swiggy Instamar", "Corner Supermark", "Amazon Pay Grocery",
+                        "makkhan aur bread"],
+            "Food": ["Swiggy", "Saffron Biriyan", "Town Square Wok", "Evening Tiffins", "Morning Cakes", "Hill Resto"],
+            "Travel": ["IXIGOTRAINS", "Le Travenues Technology"],
+            "Entertainment": ["Big Tree Entert", "Bigtree Entertainment"],
+            "Electronics": ["Swiggy Instamart USB cable"],
+            "General": ["Swiggy Inst", "Amazon Pay", "Lemon Tree", "Apple Media", "Google Pay",
+                        "Makhan Kumar", "UPI/REV/IXIGOTRAIN", "transfer to Swiggy Instamart",
+                        "WEB UPI", "Apna Super", "reversed payment to BookMyShow"],
+        }
+        labels, texts = zip(*[(category, t) for category, group in examples.items() for t in group])
+        answers = categorize(joblib.load(artifacts / "vectorizer.pkl"), joblib.load(artifacts / "model.pkl"),
+                             texts, json.loads((artifacts / "metadata.json").read_text()))
+        for text, label, result in zip(texts, labels, answers, strict=True):
+            self.assertEqual(result["predicted_category"], label, text)
+            self.assertEqual(result["needs_review"], label == "General", text)
+            if label != "General":
+                self.assertGreaterEqual(result["confidence"], 0.65, text)
+
     def test_grouped_target_includes_reviews_and_all_hindi_forms(self):
         meta = json.loads((ROOT / "model_artifacts/metadata.json").read_text())
         self.assertTrue(meta["offline_target_passed"])

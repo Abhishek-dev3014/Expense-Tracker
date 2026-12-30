@@ -44,7 +44,10 @@ def parse(texts):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--raw-dir", type=Path, required=True)
+    parser.add_argument("--clip", type=int, help="Evaluate only longer parsed titles, clipped to this many characters")
     args = parser.parse_args()
+    if args.clip is not None and args.clip < 1:
+        parser.error("--clip must be positive")
     examples, _ = load_training()
     artifacts = ROOT / "model_artifacts"
     meta = json.loads((artifacts / "metadata.json").read_text())
@@ -54,9 +57,17 @@ def main():
     rows = parse(texts)
     assert len(rows) == len(labels)
     assert all(row[2:] == ["expense", "2025-03-05", f"{i + 100}.25"] for i, row in enumerate(rows))
+    if args.clip:
+        clipped = [(label, [row[0][:args.clip].strip(), *row[1:]])
+                   for label, row in zip(labels, rows, strict=True) if len(row[0]) > args.clip]
+        if not clipped:
+            parser.error("No titles longer than the clip limit")
+        labels, rows = zip(*clipped)
     predictions = categorize(joblib.load(artifacts / "vectorizer.pkl"),
                              joblib.load(artifacts / "model.pkl"), [row[0] for row in rows], meta)
     results = {"model": meta["model_version"], "total": len(labels), "categories": len(set(labels))}
+    if args.clip:
+        results["clip"] = args.clip
     eligible = [bool(row[0]) and not p["needs_review"] for row, p in zip(rows, predictions)]
     ready = [valid and not row[1] and p["confidence"] >= 0.65
              for valid, row, p in zip(eligible, rows, predictions)]

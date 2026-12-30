@@ -1,4 +1,33 @@
-# FinTrack expense categorization v6
+# FinTrack expense categorization v7
+
+Version **2026-12-30-v7** adds 77 unique normalized examples from
+[authored merchant descriptions](data/statement_merchants.json). It expands
+recognizable shortened phrases before vectorization and keeps product details.
+For example, an Instamart payment can still be Electronics when it describes
+a USB cable. Generic payment processors, ambiguous names and reversals can
+trigger review. No private bank records or account identifiers were used for fitting.
+Merchant aliases include the operators identified by
+[BookMyShow](https://in.bookmyshow.com/terms-and-conditions) and
+[ixigo](https://www.ixigo.com/about/terms-of-use).
+
+| Development check | v6 | v7 |
+| --- | ---: | ---: |
+| Grouped five-fold correct, reviews counted as misses | 3,421 / 3,718 | 3,504 / 3,795 |
+| Full synthetic Indian statement titles, correct among suggestions | 272 / 279 | 272 / 279 |
+| Full synthetic Indian statement titles, correct among preselected | 212 / 217 | 212 / 217 |
+| Titles clipped at 14 characters, correct among all affected rows | 142 / 198 | 147 / 198 |
+| Titles clipped at 14 characters, correct among preselected | 119 / 125 | 123 / 127 |
+
+Both statement evaluations used the same 293 synthetic examples. The clipping
+stress test cuts only titles longer than the limit after web parsing. Reproduce
+it with `python -m training.statement_benchmark --raw-dir training/raw --clip 14`.
+The grouped training data and fold assignments changed. The grouped accuracy of
+92.3% and the clipping check are development estimates. Neither measures the
+accuracy of a customer's statement. All 216 authored Hindi, Romanized and mixed
+purchase checks passed, with all 24 ambiguous or credit cases held for review.
+Grouped results are in [the model metadata](model_artifacts/metadata.json).
+
+## Previous v6 baseline
 
 The local model `2026-12-29-v6` suggests one of 18 purchase purposes or asks for review.
 It supports typed expenses, transcribed Quick Add descriptions and CSV imports. It
