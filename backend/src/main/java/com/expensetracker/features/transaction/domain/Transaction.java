@@ -16,6 +16,7 @@ import org.springframework.data.mongodb.core.mapping.*;
 @TypeAlias("transactions")
 @Document("transactions")
 @CompoundIndex(name = "user_date", def = "{'user': 1, 'date': -1}")
+@CompoundIndex(name = "user_statement", def = "{'user': 1, 'statementReference': 1}")
 @CompoundIndex(
         name = "user_reviewed_value",
         def = "{'user': 1, 'type': 1, 'spendingValue': 1, 'spendingValueReviewedAt': -1}")
@@ -33,6 +34,8 @@ public class Transaction extends BaseDocument {
     private String category = "General";
     private String recurringScheduleId;
     @JsonIgnore private String quickAddFingerprint;
+    @JsonIgnore private String statementFingerprint;
+    @JsonIgnore private String statementReference;
     private String spendingValue;
     private Instant spendingValueReviewedAt;
     private double aiConfidence;

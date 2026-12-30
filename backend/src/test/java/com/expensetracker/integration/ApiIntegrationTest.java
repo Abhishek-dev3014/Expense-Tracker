@@ -134,6 +134,166 @@ class ApiIntegrationTest {
     }
 
     @Test
+    void statementPreviewScopesMatchesAndConfirmationRetriesToOneAccount() throws Exception {
+        String preview = "/api/transactions/import/preview",
+                confirm = "/api/transactions/import/confirm";
+        var token = signup("a@statement.test");
+        var other = signup("b@statement.test");
+        var salary =
+                Map.of(
+                        "title",
+                        "March Salary",
+                        "date",
+                        "2025-03-31",
+                        "amount",
+                        "40000",
+                        "type",
+                        "income");
+        var purchase =
+                Map.of(
+                        "title",
+                        "Cafe",
+                        "date",
+                        "2025-03-01",
+                        "amount",
+                        "82.05",
+                        "type",
+                        "expense",
+                        "reference",
+                        "a".repeat(64));
+        var different = new HashMap<>(purchase);
+        different.put("reference", "b".repeat(64));
+        var reversed =
+                Map.of("title", "CAFE", "date", "2025-03-02", "amount", "82.05", "type", "income");
+        var body = Map.of("entries", List.of(salary, purchase, purchase, different, reversed));
+        call(post(preview), null, body, 401);
+        var result = call(post(preview), token, body, 200);
+        var suggestions = result.get("suggestions");
+        assertThat(suggestions.get(0).get("ready").asBoolean()).isTrue();
+        assertThat(suggestions.get(1).get("status").asString()).isEqualTo("unavailable");
+        assertThat(suggestions.get(2).get("duplicate").asString()).contains("reference");
+        assertThat(suggestions.get(3).get("duplicate").asString()).isEmpty();
+        assertThat(suggestions.get(4).get("reversal").asString()).contains("Opposite");
+        assertThat(suggestions.get(1).get("reversal").asString()).contains("Opposite");
+        var selected = Map.of("transaction", purchase, "category", "Food", "remember", true);
+        var id = result.get("requestId").asString();
+        var batch =
+                Map.of(
+                        "requestId",
+                        id,
+                        "entries",
+                        List.of(selected, Map.of("transaction", salary, "category", "Salary")));
+        call(post(confirm), null, batch, 401);
+        call(
+                post(confirm),
+                token,
+                Map.of(
+                        "requestId",
+                        id,
+                        "entries",
+                        List.of(selected, Map.of("transaction", salary, "category", "Food"))),
+                400);
+        assertThat(mongo.getCollection("transactions").countDocuments()).isZero();
+        call(post(confirm), token, batch, 200);
+        call(post(confirm), token, batch, 200);
+        assertThat(mongo.getCollection("transactions").countDocuments()).isEqualTo(2);
+        var saved = call(get("/api/transactions"), token, null, 200).toString();
+        assertThat(saved)
+                .contains("-82.05", "40000")
+                .doesNotContain("statementReference", "statementFingerprint");
+        call(post(confirm), token, Map.of("requestId", id, "entries", List.of(selected)), 409);
+        var current = call(post(preview), token, body, 200).get("suggestions").get(1);
+        assertThat(current.get("status").asString()).isEqualTo("remembered");
+        assertThat(current.get("duplicate").asString()).contains("Cafe on 2025-03-01");
+        assertThat(
+                        call(post(preview), other, body, 200)
+                                .get("suggestions")
+                                .get(1)
+                                .get("duplicate")
+                                .asString())
+                .isEmpty();
+        call(
+                post(confirm),
+                token,
+                Map.of("requestId", UUID.randomUUID(), "entries", List.of(selected)),
+                409);
+        call(
+                post(confirm),
+                token,
+                Map.of(
+                        "requestId",
+                        UUID.randomUUID(),
+                        "entries",
+                        List.of(
+                                Map.of(
+                                        "transaction",
+                                        purchase,
+                                        "category",
+                                        "Food",
+                                        "acceptDuplicate",
+                                        true))),
+                200);
+        assertThat(mongo.getCollection("transactions").countDocuments()).isEqualTo(3);
+    }
+
+    @Test
+    void statementMatchesManualPurchasesWithoutMatchingEverySimilarPrice() throws Exception {
+        var token = signup("manual@statement.test");
+        var entry =
+                Map.of(
+                        "title",
+                        "Big Basket",
+                        "date",
+                        "2025-01-04",
+                        "amount",
+                        "124",
+                        "type",
+                        "expense");
+        call(
+                post("/api/expense"),
+                token,
+                Map.of(
+                        "title",
+                        "bigbasket",
+                        "date",
+                        "2025-01-02",
+                        "amount",
+                        "124.00",
+                        "category",
+                        "Grocery"),
+                201);
+        var different = new HashMap<>(entry);
+        different.put("title", "Taxi");
+        var rows =
+                call(
+                                post("/api/transactions/import/preview"),
+                                token,
+                                Map.of("entries", List.of(entry, different)),
+                                200)
+                        .get("suggestions");
+        assertThat(rows.get(0).get("duplicate").asString()).contains("bigbasket on");
+        assertThat(rows.get(1).get("duplicate").asString()).isEmpty();
+        var invalid = new HashMap<>(entry);
+        invalid.put("amount", "1.001");
+        call(
+                post("/api/transactions/import/preview"),
+                token,
+                Map.of("entries", List.of(invalid)),
+                400);
+        invalid.put("amount", "100");
+        invalid.put("date", "2099-01-01");
+        call(
+                post("/api/transactions/import/confirm"),
+                token,
+                Map.of(
+                        "requestId",
+                        UUID.randomUUID(),
+                        "entries",
+                        List.of(Map.of("transaction", invalid, "category", "Food"))),
+                400);
+    }
+
+    @Test
     void quickAddPreviewsWithoutWritingAndConfirmsReviewedRowsOncePerAccount() throws Exception {
         String preview = "/api/transactions/quick-add/preview";
         String confirm = "/api/transactions/quick-add/confirm";

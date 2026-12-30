@@ -47,6 +47,12 @@ public class CategoryService {
                 .toList();
     }
 
+    public List<String> incomeChoices(String user) {
+        var choices = new LinkedHashSet<>(DEFAULTS.get("income"));
+        choices.addAll(list(user, "income"));
+        return List.copyOf(choices);
+    }
+
     public List<String> expenseChoices(String user) {
         var choices = new LinkedHashSet<>(DEFAULTS.get("expense"));
         choices.addAll(list(user, "expense"));
