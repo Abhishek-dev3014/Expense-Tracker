@@ -27,7 +27,7 @@ from categorization import categorize
 from training.groups import cluster_families, folds
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "2026-12-29-v6"
+VERSION = "2026-12-30-v7"
 THRESHOLD = 0.35
 MARGIN = 0.10
 # Ram can be a person's name and "local" describes both shops and transit.

@@ -32,6 +32,11 @@ ALIASES = aliases({
     "dawai": "medicine", "dawa": "medicine", "kiraya": "rent",
     "autorickshaw": "rickshaw", "ubertrip": "uber", "uberindia": "uber",
     "swiggyinstamart": "instamart", "bima": "insurance", "beema": "insurance",
+    "tiffins": "lunch", "cakes": "cake", "resto": "restaurant", "restauran": "restaurant",
+    "biriyani": "biryani", "biriyan": "biryani", "biryanis": "biryani",
+    "supermark": "supermarket", "supermarke": "supermarket", "hypermarke": "hypermarket",
+    "multispecialit": "multispeciality", "pharmaci": "pharmacy", "pharmac": "pharmacy",
+    "metrorail": "metro", "cabservices": "cab",
     "shulk": "fee", "daan": "donation", "chanda": "donation", "aata": "atta", "chawal": "rice",
     "kapde": "clothes", "joote": "shoes", "bhada": "rent",
     "tution": "tuition", "tiffin": "lunch", "rashan": "ration",
@@ -59,6 +64,17 @@ TOKEN = re.compile(r"[\w\u0900-\u0963\u0970-\u097f]+")
 LOCAL_RIDES = {"auto", "cab", "bus", "rickshaw", "metro", "taxi", "tempo", "टेम्पो", "टेंपो", "uber", "ola", "rapido"}
 INTERCITY = {"train", "flight", "railway", "irctc", "vande"}
 
+# Banks sometimes cut a payee name in the middle of a word. Match the full
+# identifying phrase, never a bare prefix like "insta", "res" or "super".
+# Keep any item after the merchant so it can override a merchant prior.
+MERCHANT_PHRASES = (
+    (re.compile(r"\bswiggy\s*instam(?:a(?:r(?:t)?)?)?\b"), "instamart"),
+    (re.compile(r"\bixigo\s*(?:trains?|flights?|hotels?)\b"), "ixigo"),
+    (re.compile(r"\ble\s+travenues(?:\s+t(?:ech\w*)?)?\b"), "ixigo"),
+    (re.compile(r"\bbig\s*tree\s+entert(?:ain\w*)?\b"), "bookmyshow"),
+    (re.compile(r"\bbigbasket(?:now|daily)\b"), "bigbasket"),
+)
+
 
 def clean_text(text: str) -> str:
     text = fold(str(text)).casefold().strip()
@@ -71,6 +87,8 @@ def clean_text(text: str) -> str:
     text = re.sub(r"https?://\S+", " ", text)
     text = re.sub(r"\b([\w.+-]+)@[\w.-]+\b", r"\1", text)
     text = re.sub(r"\b(?:upi|imps|neft|rtgs)\s*[/:-]", " ", text)
+    for phrase, name in MERCHANT_PHRASES:
+        text = phrase.sub(name, text)
     if FEE.search(text):
         text = RAIL.sub("banking", text)
     text = normalize_phrases(text)

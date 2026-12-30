@@ -19,6 +19,8 @@ GROUPS = {
         dabba dabba_service eatsure burger_king taco_bell wendys starbucks pizza_hut dunkin
         dunkin_donuts dunkin_doughnuts hard_rock china_town corner_house cream_stone baskin_robbins
         dominoes chaipoint tea_point coffee_house restaurant_bill cloud_kitchen मिठाईवाला
+        wok darshini bhojanalaya bhojnalaya bhojanalay bhojanam rasoi mess_hall
+        annapoorna_bhavan dosa_house curry_point dining_hall lunch_home udupi_bhavan
     """,
     "prepared": """
         pizza burger sandwich wrap shawarma rolls pasta noodles ramen biryani kebab kabab tikka dosa

@@ -10,7 +10,8 @@ from hindi import fold
 # The service only suggests purchase purposes. Reject credit narrations even
 # when they contain a familiar merchant (e.g. an airline refund).
 CREDIT = re.compile(
-    r"^\s*\[credit\]|(?<![\w\u0900-\u0963])(?:credited|cashback|refund(?:ed)?|reimbursed|reimbursement|income|"
+    r"^\s*\[credit\]|^\s*(?:upi|imps|neft)[/: -]+(?:rev|cr|rfd)\b|"
+    r"(?<![\w\u0900-\u0963])(?:credited|cashback|refund(?:ed)?|reversed|reversal|reimbursed|reimbursement|income|"
     r"salary|र[िी]फ(?:ं|न्)ड|कैश\s*बैक|वेतन|सैलरी|आमदनी|कमाई|"
     r"(?:वापि?स|[wv]aa?p[ai]s)\s+(?:आय[ाेी]|आ[ईए]|मिल[ाेी]|aa?y[aei]|aayi|mil[aei])|"
     r"(?:rent|kiraa?ya|किराया|रेंट|भाडा|bhaa?da)\s+(?:mila|मिला))"
@@ -18,6 +19,14 @@ CREDIT = re.compile(
     re.I,
 )
 TRANSFER = re.compile(r"\b(?:transfer(?:red)?|sent|remitted)\s+to\b|ट्रांसफर", re.I)
+# A payment processor does not identify a purchase. A bare hotel brand
+# can resemble produce, and some transliterated given names denote foods.
+AMBIGUOUS = re.compile(
+    r"(?:amazon pay(?: gro(?:up)?| india\w*| balance| wallet)?|google (?:pay|india(?: d\w*)?)|"
+    r"swiggy\s*in(?:s(?:t(?:a(?:nt)?)?)?)?|"
+    r"apple media(?: s\w*)?|lemon tree|web|"
+    r"(?:butter|milk|sugar|tea|rice|apple|orange|lotus) (?:lal|kumar|singh|sharma|devi|rao|patel|shah))"
+)
 
 
 def categorize(vectorizer, model, descriptions, metadata):
@@ -41,6 +50,7 @@ def categorize(vectorizer, model, descriptions, metadata):
         best, second = ranked[:2]
         accepted = bool(
             evidence[index]
+            and not AMBIGUOUS.fullmatch(texts[index])
             and not CREDIT.search(fold(descriptions[index]))
             and not (TRANSFER.search(descriptions[index]) and not FEE.search(texts[index]))
             # An ATM withdrawal or a card repayment is not evidence of a fee.

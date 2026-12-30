@@ -1,0 +1,37 @@
+{
+  "Food": [
+    "station road bhojanalaya", "udupi darshini meals", "andhra curry point", "malabar biriyani corner",
+    "city bakery cakes", "central tiffins house", "beach road resto", "family restaurant and lounge",
+    "red wok kitchen", "canton wok express", "chinese wok", "pan asian wok", "wok takeaway",
+    "hot breads bakery", "south indian mess hall", "quick bites eatery", "sagar lunch home",
+    "town dosa house", "punjabi rasoi", "vegetarian bhojnalaya", "filter coffee bar", "tandoor dining hall"
+  ],
+  "Grocery": [
+    "express supermarket", "town hypermarket", "daily needs provision mart", "daily needs grocery store",
+    "south main supermark", "bazaar supermarke", "neighbourhood grocery", "groceries and provisions",
+    "quick mart kirana", "fresh vegetable stalls", "milk dairy booth", "organic grain market",
+    "instamart grocery delivery", "instamart online order", "bigbasketnow pantry items", "zepto vegetables"
+  ],
+  "Transport": [
+    "city metrorail", "metro rail corporation", "metro smart card top up", "express cabservices",
+    "auto rickshaw fare", "urban taxi rides", "electric vehicle charging station", "highway toll plaza"
+  ],
+  "Travel": [
+    "ixigo train reservations", "ixigo ticket booking", "railway travel agency", "intercity train booking",
+    "passenger rail tickets", "airport hotel rooms", "lemon tree hotel stay", "hotel room tariff"
+  ],
+  "Entertainment": [
+    "bookmyshow cinema tickets", "bookmyshow live events", "multiplex cinema halls", "cinema ticket booking",
+    "film theatre booking", "concert ticket sales", "movie box office", "concert hall admission"
+  ],
+  "Health": [
+    "medical pharmacy shop", "city multispeciality hospital", "hospital dispensary", "diagnostic lab tests",
+    "dental care clinic", "pathology labs", "retail pharmacy", "chemist and druggist"
+  ],
+  "Personal Care": [
+    "mens hair salon", "hair dressing salon", "barber and grooming", "unisex beauty parlour"
+  ],
+  "Utilities": [
+    "municipal water supply bill", "broadband recharge plan", "power distribution bill", "telecom postpaid bill"
+  ]
+}

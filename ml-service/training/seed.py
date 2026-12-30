@@ -76,7 +76,8 @@ def load_training():
         if normalized in examples and examples[normalized] != label:
             raise ValueError("Conflicting normalized labels in the legacy source")
         examples[normalized] = label
-    for name in ("category_examples", "everyday_expenses", "additional_categories", "purchase_context", "merchant_context"):
+    for name in ("category_examples", "everyday_expenses", "additional_categories", "purchase_context",
+                 "merchant_context", "statement_merchants"):
         file = ROOT / "data" / f"{name}.json"
         for label, texts in json.loads(file.read_text()).items():
             for text in texts:

@@ -1,57 +1,57 @@
 {
-  "model_version": "2026-12-29-v6",
+  "model_version": "2026-12-30-v7",
   "sklearn_version": "1.8.0",
-  "training_sha256": "b9caeb5502c0801b702aa29af7d7401dd0d87489ce2d7ab68e3c0cfe9594f631",
-  "concepts_sha256": "2f669c14daf906c5b0391b98cb6125a2ff0417eb558b864b0f3d4c3ef500cb06",
-  "fold_assignments_sha256": "e989dd428bc6c7b2289ea2ddfc9be7e53c285a9ce4e459735dfbdef58e436abd",
+  "training_sha256": "8df22a44a6caf7aba6ea9507d2a98d487d1871e3959c549e8d5fa4bfeb0b9e60",
+  "concepts_sha256": "6b9a407d899534f08286def8b3b807f4747beeae55aac994e0449340d033bcd3",
+  "fold_assignments_sha256": "eee7aa9b8f230995d2c556a778ef4ecff27913a1942710501eff013b6d956237",
   "fold_scores": [
     {
-      "count": 744,
-      "correct": 674,
-      "suggested": 703
+      "count": 759,
+      "correct": 691,
+      "suggested": 713
     },
     {
-      "count": 745,
-      "correct": 700,
-      "suggested": 725
+      "count": 759,
+      "correct": 708,
+      "suggested": 730
     },
     {
-      "count": 743,
-      "correct": 687,
-      "suggested": 707
+      "count": 759,
+      "correct": 706,
+      "suggested": 731
     },
     {
-      "count": 743,
-      "correct": 674,
-      "suggested": 705
+      "count": 759,
+      "correct": 694,
+      "suggested": 720
     },
     {
-      "count": 743,
-      "correct": 686,
-      "suggested": 700
+      "count": 759,
+      "correct": 705,
+      "suggested": 728
     }
   ],
   "source_rows": 8500,
-  "unique_training_descriptions": 3718,
+  "unique_training_descriptions": 3795,
   "training_by_category": {
     "Bank Fees": 172,
     "Clothing": 220,
     "Donations": 166,
     "Education": 207,
     "Electronics": 207,
-    "Entertainment": 221,
-    "Food": 255,
-    "Grocery": 232,
-    "Health": 229,
+    "Entertainment": 229,
+    "Food": 277,
+    "Grocery": 248,
+    "Health": 237,
     "Home Services": 172,
     "Insurance": 189,
-    "Personal Care": 167,
+    "Personal Care": 171,
     "Pets": 173,
     "Rent": 197,
     "Shopping": 208,
-    "Transport": 245,
-    "Travel": 226,
-    "Utilities": 232
+    "Transport": 252,
+    "Travel": 234,
+    "Utilities": 236
   },
   "categories": [
     "Bank Fees",
@@ -76,28 +76,28 @@
   "min_confidence": 0.35,
   "min_margin": 0.1,
   "grouped_cross_validation": {
-    "count": 3718,
-    "accuracy": 0.9201183431952663,
-    "macro_precision": 0.9669958297533496,
-    "macro_recall": 0.9209503359695942,
-    "macro_f1": 0.9432132942144208,
-    "coverage": 0.9521247982786444,
-    "accepted_accuracy": 0.9663841807909604,
+    "count": 3795,
+    "accuracy": 0.9233201581027668,
+    "macro_precision": 0.967936575672818,
+    "macro_recall": 0.9236291713638958,
+    "macro_f1": 0.9451074162358842,
+    "coverage": 0.9544137022397892,
+    "accepted_accuracy": 0.9674213141910547,
     "accuracy_interval_95": [
-      0.9109638316483467,
-      0.9284055816012661
+      0.9144197535488355,
+      0.9313643928604277
     ],
     "per_category": {
       "Bank Fees": {
         "precision": 1.0,
-        "recall": 0.9302325581395349,
-        "f1-score": 0.963855421686747,
+        "recall": 0.9534883720930233,
+        "f1-score": 0.9761904761904762,
         "support": 172.0
       },
       "Clothing": {
-        "precision": 0.9704433497536946,
-        "recall": 0.8954545454545455,
-        "f1-score": 0.9314420803782506,
+        "precision": 0.9897959183673469,
+        "recall": 0.8818181818181818,
+        "f1-score": 0.9326923076923077,
         "support": 220.0
       },
       "Donations": {
@@ -107,45 +107,45 @@
         "support": 166.0
       },
       "Education": {
-        "precision": 0.9545454545454546,
-        "recall": 0.9130434782608695,
-        "f1-score": 0.9333333333333333,
+        "precision": 0.9597989949748744,
+        "recall": 0.9227053140096618,
+        "f1-score": 0.9408866995073891,
         "support": 207.0
       },
       "Electronics": {
-        "precision": 0.9033816425120773,
-        "recall": 0.9033816425120773,
-        "f1-score": 0.9033816425120773,
+        "precision": 0.9215686274509803,
+        "recall": 0.9082125603864735,
+        "f1-score": 0.9148418491484185,
         "support": 207.0
       },
       "Entertainment": {
-        "precision": 0.9714285714285714,
-        "recall": 0.9230769230769231,
-        "f1-score": 0.9466357308584686,
-        "support": 221.0
-      },
-      "Food": {
-        "precision": 0.9590163934426229,
-        "recall": 0.9176470588235294,
-        "f1-score": 0.9378757515030061,
-        "support": 255.0
-      },
-      "Grocery": {
-        "precision": 0.9728506787330317,
-        "recall": 0.9267241379310345,
-        "f1-score": 0.9492273730684326,
-        "support": 232.0
-      },
-      "Health": {
-        "precision": 0.9769585253456221,
-        "recall": 0.925764192139738,
-        "f1-score": 0.9506726457399103,
+        "precision": 0.9767441860465116,
+        "recall": 0.9170305676855895,
+        "f1-score": 0.9459459459459459,
         "support": 229.0
       },
+      "Food": {
+        "precision": 0.9662921348314607,
+        "recall": 0.9314079422382672,
+        "f1-score": 0.9485294117647058,
+        "support": 277.0
+      },
+      "Grocery": {
+        "precision": 0.9707112970711297,
+        "recall": 0.9354838709677419,
+        "f1-score": 0.9527720739219713,
+        "support": 248.0
+      },
+      "Health": {
+        "precision": 0.9734513274336283,
+        "recall": 0.9282700421940928,
+        "f1-score": 0.9503239740820735,
+        "support": 237.0
+      },
       "Home Services": {
-        "precision": 0.9316770186335404,
-        "recall": 0.872093023255814,
-        "f1-score": 0.9009009009009009,
+        "precision": 0.9197530864197531,
+        "recall": 0.8662790697674418,
+        "f1-score": 0.8922155688622755,
         "support": 172.0
       },
       "Insurance": {
@@ -155,10 +155,10 @@
         "support": 189.0
       },
       "Personal Care": {
-        "precision": 0.9810126582278481,
-        "recall": 0.9281437125748503,
-        "f1-score": 0.9538461538461539,
-        "support": 167.0
+        "precision": 0.98125,
+        "recall": 0.9181286549707602,
+        "f1-score": 0.9486404833836858,
+        "support": 171.0
       },
       "Pets": {
         "precision": 0.9880952380952381,
@@ -167,34 +167,34 @@
         "support": 173.0
       },
       "Rent": {
-        "precision": 0.9538461538461539,
-        "recall": 0.9441624365482234,
-        "f1-score": 0.9489795918367347,
+        "precision": 0.983957219251337,
+        "recall": 0.934010152284264,
+        "f1-score": 0.9583333333333334,
         "support": 197.0
       },
       "Shopping": {
-        "precision": 0.9473684210526315,
+        "precision": 0.9230769230769231,
         "recall": 0.8653846153846154,
-        "f1-score": 0.9045226130653267,
+        "f1-score": 0.8933002481389578,
         "support": 208.0
       },
       "Transport": {
-        "precision": 0.9752066115702479,
-        "recall": 0.963265306122449,
-        "f1-score": 0.9691991786447639,
-        "support": 245.0
+        "precision": 0.9759036144578314,
+        "recall": 0.9642857142857143,
+        "f1-score": 0.9700598802395209,
+        "support": 252.0
       },
       "Travel": {
-        "precision": 0.9861751152073732,
-        "recall": 0.9469026548672567,
-        "f1-score": 0.9661399548532731,
-        "support": 226.0
+        "precision": 0.9696969696969697,
+        "recall": 0.9572649572649573,
+        "f1-score": 0.9634408602150538,
+        "support": 234.0
       },
       "Utilities": {
-        "precision": 0.9463414634146341,
-        "recall": 0.8362068965517241,
-        "f1-score": 0.8878718535469108,
-        "support": 232.0
+        "precision": 0.9351851851851852,
+        "recall": 0.8559322033898306,
+        "f1-score": 0.8938053097345132,
+        "support": 236.0
       }
     },
     "confusion_labels": [
@@ -220,7 +220,7 @@
     ],
     "confusion_matrix": [
       [
-        160,
+        164,
         0,
         0,
         0,
@@ -238,11 +238,11 @@
         0,
         0,
         0,
-        12
+        8
       ],
       [
         0,
-        197,
+        194,
         0,
         1,
         0,
@@ -250,7 +250,7 @@
         0,
         0,
         1,
-        0,
+        3,
         0,
         0,
         0,
@@ -270,6 +270,7 @@
         0,
         0,
         0,
+        1,
         0,
         0,
         0,
@@ -279,15 +280,14 @@
         0,
         0,
         0,
-        0,
-        7
+        6
       ],
       [
         0,
         0,
         0,
-        189,
-        4,
+        191,
+        1,
         1,
         0,
         0,
@@ -301,59 +301,59 @@
         0,
         0,
         0,
-        12
+        13
       ],
       [
         0,
-        2,
-        0,
-        1,
-        187,
         1,
         0,
-        0,
         1,
-        0,
-        0,
-        0,
-        0,
+        188,
+        1,
         0,
         0,
         1,
         0,
-        4,
-        10
-      ],
-      [
         0,
         0,
-        0,
-        2,
-        1,
-        204,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        1,
         0,
         0,
         0,
         1,
-        10
+        0,
+        6,
+        8
       ],
       [
         0,
         0,
-        1,
+        0,
         2,
+        1,
+        210,
         0,
         0,
-        234,
-        4,
+        0,
+        0,
+        0,
+        0,
+        2,
+        1,
+        0,
+        0,
+        0,
+        2,
+        11
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        258,
+        5,
         0,
         0,
         0,
@@ -362,27 +362,6 @@
         1,
         3,
         1,
-        0,
-        0,
-        8
-      ],
-      [
-        0,
-        2,
-        0,
-        0,
-        0,
-        0,
-        7,
-        215,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        1,
-        0,
         0,
         0,
         6
@@ -394,9 +373,30 @@
         0,
         0,
         0,
+        6,
+        232,
+        0,
+        1,
         0,
         0,
-        212,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        7
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        220,
         0,
         0,
         1,
@@ -418,16 +418,16 @@
         0,
         0,
         0,
-        150,
+        149,
         0,
         0,
         0,
         0,
-        2,
+        4,
         1,
         0,
-        0,
-        18
+        1,
+        16
       ],
       [
         0,
@@ -460,16 +460,16 @@
         0,
         0,
         2,
-        4,
+        3,
         0,
-        155,
-        0,
-        0,
+        157,
         0,
         0,
+        2,
         0,
         0,
-        6
+        0,
+        7
       ],
       [
         0,
@@ -506,16 +506,16 @@
         0,
         0,
         0,
-        186,
+        184,
         0,
         0,
+        5,
         1,
-        2,
-        7
+        6
       ],
       [
         0,
-        1,
+        0,
         0,
         3,
         1,
@@ -532,7 +532,7 @@
         0,
         0,
         4,
-        9
+        10
       ],
       [
         0,
@@ -550,7 +550,7 @@
         0,
         0,
         0,
-        236,
+        243,
         1,
         0,
         6
@@ -569,10 +569,10 @@
         0,
         0,
         0,
-        3,
+        1,
         0,
         1,
-        214,
+        224,
         0,
         6
       ],
@@ -581,8 +581,8 @@
         0,
         0,
         0,
-        13,
-        1,
+        12,
+        0,
         0,
         0,
         0,
@@ -590,12 +590,12 @@
         0,
         0,
         0,
-        4,
+        0,
         0,
         1,
         1,
-        194,
-        16
+        202,
+        18
       ],
       [
         0,
@@ -1174,18 +1174,18 @@
   "hindi_grouped_cross_validation": {
     "devanagari": {
       "count": 432,
-      "correct": 412,
-      "suggested": 427
+      "correct": 410,
+      "suggested": 428
     },
     "romanized": {
       "count": 432,
-      "correct": 400,
-      "suggested": 414
+      "correct": 404,
+      "suggested": 418
     },
     "mixed": {
       "count": 432,
-      "correct": 411,
-      "suggested": 422
+      "correct": 409,
+      "suggested": 420
     }
   },
   "hindi_expenses": {
@@ -1238,7 +1238,7 @@
   "production_ready": false,
   "limitations": "Authored data. Grouped 5-fold development check precedes refitting. Scores are not calibrated probabilities. Requires a consented customer benchmark before promotion.",
   "artifact_sha256": {
-    "model.pkl": "398d8db59b147fef0b12dd7f1b3be275717ca5f05082d49da0c83eaab19a6be4",
-    "vectorizer.pkl": "a5b5bb5fdea936f6d73d7a0ae57bb5469e1c87dc4f2b03c58cf72687eb22659d"
+    "model.pkl": "d481cda9e5f3fe0ab3d2edc33274d9ff0f6ad627b9185b0480959e4f14466056",
+    "vectorizer.pkl": "1ff70a34d48fa8955c8e884796634f57822b5362dc22ca2866b0aef420d1077a"
   }
 }
