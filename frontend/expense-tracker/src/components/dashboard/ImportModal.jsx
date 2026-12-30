@@ -1,145 +1,298 @@
-// src/components/dashboard/ImportModal.jsx
-import { useState } from "react"
-import { LoadingIndicator } from "../ui/LoadingState"
+import { useEffect, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 import axios from "axios"
+import toast from "react-hot-toast"
+import { ArrowLeft, ArrowRight, CheckCircle2, Copy, FileSpreadsheet, FileUp, LockKeyhole, RefreshCcw, ScanSearch, X } from "lucide-react"
+import { LoadingIndicator } from "../ui/LoadingState"
 import { BASE_URL } from "../../utils/apiPaths"
-import { Upload, X, FileText } from "lucide-react"
+import { mappingFields, parseStatementCsv, statementRows, suggestMapping } from "../../utils/importTransactions"
+import { readStatementPdf } from "../../utils/statementPdf"
+import { transactionFields } from "../../utils/statementMerchant"
+import { complete, flagNewMatches, reviewRows, reviewedBatch, selectable, sumRupees } from "../../utils/statementReview"
+import "../../styles/statement-import.css"
 
-import { parseStatementCsv, importTransactions } from "../../utils/importTransactions"
+const names = { title: "Merchant or description", date: "Transaction date", amount: "Amount", debit: "Debit", credit: "Credit",
+  direction: "Transaction type", reference: "Reference ID", status: "Payment status", currency: "Currency" }
+const groups = [
+  ["ready", "Ready", CheckCircle2], ["duplicate", "Possible duplicates", Copy],
+  ["transfer", "Transfers & refunds", RefreshCcw], ["review", "Needs review", ScanSearch],
+]
+const pageSize = 12
 
-const ImportModal = ({ isOpen, onClose, onRefresh }) => {
-  const [file, setFile] = useState(null)
-  const [data, setData] = useState([])
-  const [headers, setHeaders] = useState([])
-  const [mapping, setMapping] = useState({
-    date: "",
-    title: "",
-    amount: "",
-    type: "expense" // Default type
+async function request(action, body, token) {
+  if (!token || localStorage.getItem("token") !== token)
+    throw new Error("Your session changed. Close this review and open the statement again.")
+  const { data } = await axios.post(`${BASE_URL}/api/transactions/import/${action}`, body, {
+    timeout: 30000, headers: { Authorization: "Bearer " + token },
   })
-  const [error, setError] = useState("")
-  const [step, setStep] = useState(1) // 1: Upload, 2: Map, 3: Review/Categorize
-  const [importing, setImporting] = useState(false)
-
-  if (!isOpen) return null
-
-  const handleFileUpload = (e) => {
-    const file = e.target.files[0]
-    if (!file) return
-    setFile(file)
-
-    const reader = new FileReader()
-    reader.onload = (event) => {
-      try {
-        const { headers, data } = parseStatementCsv(event.target.result)
-        setHeaders(headers)
-        setData(data)
-        setError("")
-        setStep(2)
-      } catch (err) {
-        setError(err.message)
-      }
-    }
-    reader.readAsText(file)
-  }
-
-  const handleImport = async () => {
-    if (importing) return
-    try {
-      setImporting(true)
-      const token = localStorage.getItem("token")
-
-      setError("")
-      const transactions = importTransactions(headers, data, mapping)
-      await axios.post(`${BASE_URL}/api/transactions/batch`, { transactions }, {
-        headers: { Authorization: `Bearer ${token}` }
-      })
-
-      onRefresh()
-      onClose()
-      setStep(1)
-    } catch (err) {
-      setError(err.response?.data?.message || err.message || "Import failed. Please check the format.")
-    } finally {
-      setImporting(false)
-    }
-  }
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-6 sm:p-0">
-      <div className="absolute inset-0 bg-stone-900/40 backdrop-blur-sm" onClick={() => { if (!importing) onClose() }}></div>
-
-      <div className="relative w-full max-w-2xl p-6 rounded-xl bg-white border border-stone-200 shadow-sm animate-in zoom-in-95 duration-300">
-        <button onClick={onClose} disabled={importing} aria-label="Close import" className="absolute top-8 right-8 text-stone-600 hover:text-stone-800 transition-colors">
-          <X size={24} />
-        </button>
-
-        <h2 className="text-3xl font-bold text-stone-800 mb-2">Import Bank Statement</h2>
-        <p className="text-stone-600 mb-8">Import CSV transactions. Expense categories are detected automatically.</p>
-
-        {error && <p role="alert" className="form-error">{error}</p>}
-
-        {step === 1 && (
-          <div className="flex flex-col items-center justify-center border-2 border-dashed border-stone-200 rounded-xl p-12 hover:border-emerald-200 transition-all group bg-white">
-            <div className="w-20 h-20 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-              <Upload size={40} />
-            </div>
-            <label className="cursor-pointer">
-              <span className="px-8 py-3 rounded-lg bg-emerald-100 hover:bg-emerald-100 text-stone-800 font-bold transition-all shadow-sm shadow-brand-500/20 active:scale-95">
-                Choose CSV File
-              </span>
-              <input type="file" accept=".csv" className="hidden" onChange={handleFileUpload} />
-            </label>
-            <p className="mt-4 text-sm text-stone-500">Only .csv files supported at this moment.</p>
-          </div>
-        )}
-
-        {step === 2 && (
-          <div className="space-y-6">
-            <div className="p-6 rounded-lg bg-white border border-stone-200 flex items-center gap-4">
-              <FileText className="text-emerald-800" />
-              <span className="text-stone-800 font-medium">{file?.name}</span>
-              <span className="text-stone-500 text-sm ml-auto">Detected {data.length} rows</span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-6">
-              {['title', 'amount', 'date'].map(field => (
-                <div key={field} className="space-y-2">
-                  <label className="text-xs font-bold text-stone-500 uppercase tracking-wide ml-1">{field}</label>
-                  <select
-                    className="w-full px-6 py-4 rounded-lg bg-white border border-stone-200 text-stone-800 focus:ring-2 focus:ring-brand-500 transition-all appearance-none"
-                    value={mapping[field]}
-                    disabled={importing}
-                    onChange={(e) => setMapping({...mapping, [field]: e.target.value})}
-                  >
-                    <option value="">Select Column</option>
-                    {headers.map(h => <option key={h} value={h}>{h}</option>)}
-                  </select>
-                </div>
-              ))}
-            </div>
-
-            <label className="form-field">
-              Transaction type
-              <select disabled={importing} value={mapping.type} onChange={e => setMapping({ ...mapping, type: e.target.value })}>
-                <option value="expense">All expenses</option>
-                <option value="income">All income</option>
-                <option value="signed">Negative amounts are expenses, positive amounts are income</option>
-              </select>
-            </label>
-            <button
-              onClick={handleImport}
-              aria-busy={importing}
-              disabled={!mapping.title || !mapping.amount || !mapping.date || importing}
-              className="w-full py-5 rounded-lg bg-emerald-100 hover:bg-emerald-100 text-stone-800 font-semibold uppercase tracking-wide text-sm transition-all shadow-sm shadow-emerald-500/20 active:scale-95 disabled:opacity-40"
-            >
-              {importing ? <LoadingIndicator>Importing transactions…</LoadingIndicator> : "Finalize Import"}
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
-  )
+  return data
 }
 
-export default ImportModal
+function ColumnMapping({ file, table, mapping, setMapping }) {
+  const change = name => e => setMapping({ ...mapping, [name]: e.target.value })
+  const fields = mappingFields(mapping.type)
+  const column = field => (
+    <label key={field}>{names[field]}
+      <select value={mapping[field]} onChange={change(field)}>
+        <option value="">{fields.includes(field) ? "Choose a column" : "None"}</option>
+        {table.headers.map(h => <option key={h}>{h}</option>)}
+      </select>
+      <small>{table.data[0][table.headers.indexOf(mapping[field])] || "—"}</small>
+    </label>
+  )
+  return <>
+    <div className="si-file"><FileSpreadsheet size={22}/><strong>{file.name}</strong><span>{table.data.length} rows</span></div>
+    <p>Check the columns against the first transaction below. Amounts are in Indian rupees.</p>
+    <div className="si-fields">
+      <label>Date format<select value={mapping.order} onChange={change("order")}>
+        <option value="dmy">Day / Month / Year</option><option value="mdy">Month / Day / Year</option>
+      </select><small>ISO dates are detected automatically</small></label>
+      <label>Payment format<select value={mapping.type} onChange={change("type")}>
+        <option value="">Choose how to read amounts</option>
+        <option value="split">Separate debit and credit</option>
+        <option value="column">Amount with a type column</option>
+        <option value="signed">Signed amounts (− expense, + income)</option>
+        <option value="expense">All expenses</option>
+        <option value="income">All income</option>
+      </select></label>
+      {fields.map(column)}
+    </div>
+    <details className="si-optional"><summary>Reference, payment status and currency</summary>
+      <div className="si-fields">{["reference", "status", "currency"].map(column)}</div>
+    </details>
+    <p className="si-note"><LockKeyhole size={16}/>Preview sends cleaned transaction details and hashed references to FinTrack. Your file and PDF password stay on this device.</p>
+  </>
+}
+
+function ReviewItem({ row, update, preview }) {
+  const [open, setOpen] = useState(false)
+  const allowed = selectable(row, preview)
+  const change = key => e => {
+    const value = e.target.value
+    update({ [key]: value, selected: false, status: "manual", ...(key === "type" ? { category: "", remember: false } : {}) })
+  }
+  const hint = row.status === "predicted" ? "AI score " + Math.round(row.score * 100) + "%" :
+    row.status === "remembered" ? "Saved rule" : row.status === "salary" ? "Payroll" : ""
+  const selectLabel = row.group === "duplicate" ? "Import duplicate" : "Include"
+  return <article className="si-row" data-selected={row.selected}>
+    <div className="si-line">
+      <button className="si-description" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <strong>{row.title || "Missing merchant"}</strong>
+        <small>{row.date || "Check date"} · {row.category || "Uncategorized"}{hint && " · " + hint}</small>
+      </button>
+      <b className="si-price" data-type={row.type}>
+        {row.amount ? (row.type === "income" ? "+" : row.type === "expense" ? "−" : "") +
+          "₹" + Number(row.amount).toLocaleString("en-IN", { maximumFractionDigits: 2 }) : "Check amount"}
+      </b>
+      <button className="si-edit" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Close" : "Edit"}</button>
+      <label className="si-select"><input type="checkbox" disabled={!allowed} checked={row.selected}
+        aria-label={selectLabel + " row " + (row.index + 1)} onChange={e => update({ selected: e.target.checked })}/>
+        {row.selected ? "Included" : selectLabel}</label>
+    </div>
+    {!open && row.reasons.length > 0 && <p className="si-reason">{row.reasons.join(" · ")}</p>}
+    {open && <div className="si-editor">
+      <p>Row {row.index + 1} · {row.original}</p>
+      {row.reasons.length > 0 && <p className="si-reason">Flagged for {row.reasons.join(" · ")}</p>}
+      <div className="si-fields">
+        <label>Merchant<input maxLength={200} value={row.title} onChange={change("title")}/></label>
+        <label>Date<input type="date" min="1900-01-01" max={preview.today} value={row.date} onChange={change("date")}/></label>
+        <label>Amount (₹)<input inputMode="decimal" maxLength={15} value={row.amount} onChange={change("amount")}/></label>
+        <label>Type<select value={row.type} onChange={change("type")}><option value="">Choose type</option>
+          <option value="expense">Expense</option><option value="income">Income</option></select></label>
+        <label>Category<select aria-label="Category" value={row.category} onChange={change("category")}>
+          <option value="">Choose category</option>
+          {preview.categories[row.type]?.map(c => <option key={c}>{c}</option>)}
+        </select></label>
+      </div>
+      {row.type === "expense" && <label className="si-select"><input type="checkbox" checked={row.remember}
+        onChange={e => update({ remember: e.target.checked })}/>Remember this category for the same merchant and replace any previous rule</label>}
+      <div className="si-decision">
+        {!allowed && <span>Complete all fields with a positive amount and a date up to today.</span>}
+        <button className="si-edit" onClick={() => { update({ selected: false }); setOpen(false) }}>Skip</button>
+        <button className="si-action" disabled={!allowed} onClick={() => { update({ selected: true }); setOpen(false) }}>{selectLabel}</button>
+      </div>
+    </div>}
+  </article>
+}
+
+function Review({ rows, setRows, preview }) {
+  const [filter, setFilter] = useState(rows.some(r => !r.selected) ? "flagged" : "ready")
+  const [page, setPage] = useState(0)
+  const visible = rows.filter(r => filter === "all" || (filter === "flagged" ? r.group !== "ready" : r.group === filter))
+  const select = value => { setPage(0); setFilter(value) }
+  return <>
+    <div className="si-groups">
+      {groups.map(group => {
+        const [key, name, Icon] = group
+        return <button key={key} data-group={key} aria-pressed={filter === key} onClick={() => select(key)}>
+        <strong><Icon size={17}/>{rows.filter(r => r.group === key).length}</strong>{name}
+      </button>
+      })}
+    </div>
+    <p>Only ready rows are preselected. Check flagged payments or leave them out. No existing transactions will be changed.</p>
+    <div className="si-filter"><select aria-label="Show transactions" value={filter} onChange={e => select(e.target.value)}>
+      <option value="flagged">All flagged rows</option><option value="all">All transactions</option>
+      {groups.map(([key, name]) => <option value={key} key={key}>{name}</option>)}
+    </select>
+      {filter === "ready" && <button className="si-edit" onClick={() => {
+        const selected = visible.some(r => !r.selected && selectable(r, preview))
+        setRows(rows.map(r => r.group === "ready" ? { ...r, selected: selected && selectable(r, preview) } : r))
+      }}>{visible.some(r => !r.selected) ? "Select ready" : "Clear ready"}</button>}
+      <span>{visible.length} rows</span></div>
+    <div className="si-list" key={filter + page}>
+      {!visible.length && <p>No transactions in this group.</p>}
+      {visible.slice(page * pageSize, (page + 1) * pageSize).map(row => <ReviewItem key={row.index} row={row}
+        preview={preview} update={patch => setRows(prev => prev.map(r => r.index === row.index ? { ...r, ...patch } : r))}/>)}
+    </div>
+    {visible.length > pageSize && <div className="si-pages">
+      <button disabled={!page} onClick={() => setPage(page - 1)}>Previous</button>
+      <span>Page {page + 1} of {Math.ceil(visible.length / pageSize)}</span>
+      <button disabled={(page + 1) * pageSize >= visible.length} onClick={() => setPage(page + 1)}>Next</button>
+    </div>}
+  </>
+}
+
+function StatementDialog({ onClose, onRefresh }) {
+  const dialog = useRef(null)
+  const [session] = useState(() => localStorage.getItem("token"))
+  const picker = useRef(null)
+  const [file, setFile] = useState(null)
+  const [table, setTable] = useState(null)
+  const [mapping, setMapping] = useState({})
+  const [preview, setPreview] = useState(null)
+  const [rows, setRows] = useState([])
+  const [busy, setBusy] = useState("")
+  const [passwordNeeded, setPasswordNeeded] = useState(false)
+  const [error, setError] = useState("")
+  const [retry, setRetry] = useState(null)
+  const [revision, setRevision] = useState(0)
+  const count = rows.filter(r => r.selected).length
+  const step = preview ? 3 : table ? 2 : 1
+
+  useEffect(() => {
+    const modal = dialog.current
+    modal.showModal()
+    return () => modal.close()
+  }, [])
+
+  async function read(input, password) {
+    if (!input || busy) return
+    setBusy("Reading file…")
+    setFile(input)
+    setPasswordNeeded(false)
+    setError("")
+    try {
+      if (!/\.(csv|tsv|pdf)$/i.test(input.name)) throw new Error("Choose a CSV, TSV or PDF statement.")
+      if (input.size > 5 * 1024 * 1024) throw new Error("Choose a file smaller than 5 MB.")
+      const parsed = /\.pdf$/i.test(input.name) ? await readStatementPdf(input, password) : parseStatementCsv(await input.text())
+      setMapping(suggestMapping(parsed))
+      setTable(parsed)
+    } catch (e) {
+      if (e.name === "PasswordException") {
+        setPasswordNeeded(true)
+        if (password) setError("That password did not unlock the file.")
+      } else setError(e.message || "Could not read the statement. Try a CSV export.")
+    } finally { setBusy("") }
+  }
+
+  async function analyze() {
+    if (busy) return
+    setBusy("Checking transactions…")
+    setError("")
+    try {
+      const local = statementRows(table, mapping)
+      const entries = await Promise.all(local.filter(complete).map(transactionFields))
+      const data = await request("preview", { entries }, session)
+      setRows(reviewRows(local, data))
+      setPreview(data)
+    } catch (e) { setError(e.response?.data?.message || e.message || "Could not check transactions.") }
+    finally { setBusy("") }
+  }
+
+  async function save() {
+    if (busy) return
+    setBusy("Importing…")
+    setError("")
+    let body
+    try {
+      body = retry || await reviewedBatch(rows, preview)
+      const receipt = await request("confirm", body, session)
+      if (receipt?.count !== count) throw new Error("Check your transactions before starting a new import.")
+      toast.success(`Imported ${count} ${count === 1 ? "transaction" : "transactions"}.`)
+      if (receipt.unsavedRules) toast.error("Some merchant rules could not be saved.")
+    } catch (e) {
+      if (body && !retry && e.response?.status === 409) {
+        const fresh = await request("preview", { entries: body.entries.map(entry => entry.transaction) }, session).catch(() => null)
+        if (fresh?.suggestions?.length === count) {
+          const checked = flagNewMatches(rows, fresh.suggestions)
+          if (checked.some((r, i) => r !== rows[i])) {
+            setRows(checked)
+            setRevision(revision + 1)
+            setError("New matches were deselected. Check possible duplicates before confirming.")
+            setBusy("")
+            return
+          }
+        }
+      }
+      const uncertain = body && localStorage.getItem("token") === session && (!e.response || e.response.status >= 500)
+      setRetry(uncertain ? body : null)
+      setError(uncertain ? "Import status is uncertain. Retry this same selection safely or check Transactions." :
+        e.response?.data?.message || e.message || "Could not import.")
+      setBusy("")
+      return
+    }
+    onClose()
+    onRefresh()
+  }
+
+  function back() {
+    setError("")
+    if (preview) { setPreview(null); setRows([]) }
+    else { setTable(null); setFile(null); setPasswordNeeded(false) }
+  }
+
+  return createPortal(<dialog ref={dialog} className="si-dialog" data-step={step} aria-labelledby="si-title"
+    onCancel={e => { e.preventDefault(); if (!busy) onClose() }}>
+    <header>
+      <div><small>Statement import · Step {step} of 3</small>
+        <h2 id="si-title">{preview ? "Review transactions" : table ? "Check your columns" : "Import a statement"}</h2></div>
+      <button aria-label="Close import" disabled={!!busy} onClick={onClose}><X size={20}/></button>
+    </header>
+    <div key={step + "-" + revision} className="si-content" inert={!!busy || !!retry}>
+      {preview ? <Review rows={rows} setRows={setRows} preview={preview}/> :
+        table ? <ColumnMapping {...{ table, file, mapping, setMapping }}/> :
+        passwordNeeded ? <form className="si-unlock" onSubmit={e => { e.preventDefault(); read(file, e.currentTarget.elements.password.value) }}>
+          <p>Unlock {file.name} locally. Your password stays in this browser.</p>
+          <label>PDF password<input name="password" type="password" required autoComplete="off"/></label>
+          <button className="si-action">Unlock PDF</button>
+        </form> : <>
+          <p>Bring in your bank or UPI payments. FinTrack suggests categories and flags possible duplicates, refunds and transfers.</p>
+          <input hidden ref={picker} type="file" accept=".csv,.tsv,.pdf" aria-label="Statement file"
+            onChange={e => { read(e.target.files[0]); e.target.value = "" }}/>
+          <button className="si-drop" onClick={() => picker.current.click()} onDragOver={e => e.preventDefault()}
+            onDrop={e => { e.preventDefault(); read(e.dataTransfer.files[0]) }}>
+            <FileUp size={30}/><strong>Choose a file or drop it here</strong><span>CSV, TSV or text PDF · Up to 5 MB</span>
+          </button>
+          <p>Up to 1,000 transactions or 50 PDF pages. For scanned statements, use a CSV export.</p>
+          <p className="si-note"><LockKeyhole size={16}/>Your statement stays on this device. Nothing is saved until you confirm.</p>
+        </>}
+    </div>
+    {error && <p className="si-error" role="alert">{error}</p>}
+    {preview && <div className="si-total" aria-live="polite">
+      <strong>{count} selected · {rows.length - count} skipped</strong>
+      <span>Expenses {sumRupees(rows, "expense")}</span><span>Income {sumRupees(rows, "income")}</span>
+    </div>}
+    {(step > 1 || busy || passwordNeeded) && <footer>
+      {(step > 1 || passwordNeeded) && <button className="si-edit" disabled={!!busy || !!retry} onClick={back}>
+        <ArrowLeft size={15}/>{preview ? "Columns" : "Change file"}</button>}
+      {busy ? <LoadingIndicator>{busy}</LoadingIndicator> : step > 1 &&
+        <button className="si-action" onClick={preview ? save : analyze} disabled={!!preview && count === 0}>
+          {retry ? "Retry import" : preview ? `Import ${count} selected` : "Review transactions"}<ArrowRight size={16}/>
+        </button>}
+    </footer>}
+  </dialog>, document.body)
+}
+
+export default function ImportModal({ isOpen, ...props }) {
+  return isOpen ? <StatementDialog {...props}/> : null
+}

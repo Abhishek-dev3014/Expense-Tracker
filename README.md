@@ -4,9 +4,11 @@ A React application backed by a Java 21 / Spring Boot 4.1.1 REST API and MongoDB
 
 Use [AI Quick Add](docs/quick-add.md) from any dashboard page with **Ctrl+K** or **⌘K**. Choose **Speak expenses** or type “Lunch 120, auto 60 and groceries 250”, review the ₹430 total, then save the three expenses together.
 
+Open **Transactions → Import statement** for [Smart statement import](docs/smart-statement-import.md). Try the [sample bank CSV](docs/examples/fintrack-statement.csv), check suggested categories and possible duplicates, then confirm the selected rows. Supported text PDFs are parsed in your browser.
+
 ## Start locally
 
-Prerequisites: JDK 21+, Node.js 22+, and a reachable MongoDB instance. Maven is downloaded automatically by the checked-in Maven wrapper; no global Maven installation is needed.
+Use JDK 21+, Node.js 22.13+ or 24+, and a reachable MongoDB instance. The checked-in Maven wrapper downloads Maven automatically.
 
 1. Configure `backend/.env` using `backend/.env.example` as a reference. **For an existing installation, keep the existing file, `MONGO_URI`, and `JWT_SECRET`.** For a new installation, copy the example and replace its placeholder signing secret with a long random secret.
 2. Start the API:

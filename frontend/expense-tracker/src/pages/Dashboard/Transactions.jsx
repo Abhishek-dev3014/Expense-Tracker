@@ -190,7 +190,7 @@ export default function Transactions() {
         <div className="flex flex-wrap gap-2">
           <button className="btn" onClick={() => setImportOpen(true)}>
             <Upload size={14} />
-            Import CSV
+            Import statement
           </button>
           <button
             className="btn"
