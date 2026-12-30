@@ -93,6 +93,13 @@
 .si-filter span { margin-left: auto; }
 .si-list { border-top: 1px solid var(--line); }
 .si-row { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.si-together { background: #f3f9f6; border-radius: 10px; padding: 11px 12px; }
+.si-dialog .si-quick select { width: min(100%,220px); height: 34px; margin-top: 6px; font-size: 13px; }
+.si-dialog .si-payee[data-selected=true] .si-description small { color: var(--accent); font-weight: 650; }
+.si-payment-list { background: var(--bg); border-radius: 12px; padding: 4px 12px; max-height: 190px; overflow-y: auto; }
+.si-payment-list li { padding: 7px 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; font-size: 13px; }
+.si-payment-list li + li { border-top: 1px solid var(--line); }
+.si-payee .si-editor > label:not(.si-select) { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
 .si-line { display: grid; gap: 14px; grid-template-columns: minmax(0,1fr) auto 46px 144px; align-items: center; }
 .si-description { display: grid; gap: 1px; text-align: left; overflow-wrap: anywhere; }
 .si-price { font-variant-numeric: tabular-nums; color: var(--text); }

@@ -6,6 +6,12 @@ In **Transactions → Import statement**, open the [fictional CSV](examples/fint
 
 ![FinTrack review of eight synthetic records with a refund, a transfer, a duplicate and two records requiring clarification](images/statement-review.png)
 
+### Reviewing repeated names
+
+When several payments have the same normalized name and direction and only the category is uncertain, choose **Review** to see their dates and amounts together. If they all had the same purpose, choose one category and include the group. **Undo** clears that decision before confirmation. Choose **Review separately** for exceptions, or turn off **Group repeated names** for a row-by-row view. Each selected payment keeps its own date, amount and reference.
+
+Use **Remember this exact name** only when the same payee consistently means the same thing. That choice creates a private expense rule on confirmation. A shortened name may refer to more than one recipient. Transfer checks can be shown together for inspection but still need individual inclusion. Duplicate, refund, invalid, future and scanned payments cannot be approved with a group category.
+
 ## Product decisions
 
 | Reference | What FinTrack does |
@@ -31,7 +37,7 @@ flowchart TB
   subgraph API["Authenticated Spring API"]
     A["POST import/preview · read only"] --> D["Match ledger and file rows"]
     A --> K["Check personal rules and income labels"]
-    K -->|Distinct expense titles| ML["FastAPI · v6 batch classifier"]
+    K -->|Distinct expense titles| ML["FastAPI · v7 batch classifier"]
     ML --> G["Apply category and score checks"]
     K --> G
     D --> G

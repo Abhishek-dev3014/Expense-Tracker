@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import { checkMapping, decodeStatementCsv, parseStatementCsv, statementDate, statementRows, suggestMapping } from "../src/utils/importTransactions.js"
 import { extractMerchant, transactionFields } from "../src/utils/statementMerchant.js"
 import { parsePdfPages } from "../src/utils/statementPdf.js"
-import { complete, flagNewMatches, reviewRows, reviewedBatch, sumRupees } from "../src/utils/statementReview.js"
+import { applyPayeeCategory, complete, flagNewMatches, payeeGroups, reviewRows, reviewedBatch, sumRupees } from "../src/utils/statementReview.js"
 
 function read(text, overrides = {}) {
   const table = parseStatementCsv(text)
@@ -215,4 +215,57 @@ test("a scan in a mixed statement prevents preselection, even with confident pre
   const draft = reviewRows(rows,{suggestions:[ready,ready],today:"2026-01-01",categories:{expense:["Transport"]}})
   assert.equal(draft.length,2)
   assert.ok(draft.every(r => !r.selected && r.reasons.some(s => s.includes("Scanned PDF"))))
+  assert.equal(payeeGroups(draft).length,2)
+})
+
+test("one explicit payee decision can cover repeated payments across pages while preserving every reference", async () => {
+  const csv = ["Date,Description,Amount,Reference No",
+    "01/03/25,Example Kiosk,-12.75,TX-900000000001",
+    "02/03/25,Example Kiosk East,-17.25,TX-900000000002",
+    "03/03/25,EXAMPLE   KIOSK,-50.50,TX-900000000003",
+    "03/03/25,Example Kiosk,50.50,TX-900000000004"]
+  const rows = read(csv.join("\n"))
+  const preview = { today:"2025-04-01", categories:{expense:["Food"], income:["Other"]},
+    suggestions:rows.map(() => ({ready:false,category:"",status:"needs_review"})) }
+  const draft = reviewRows(rows,preview)
+  const groups = payeeGroups(draft)
+  assert.deepEqual(groups.map(g => g.map(r => r.index)),[[0,2],[1],[3]])
+  assert.equal(applyPayeeCategory(draft,groups[0],preview,"Other"),draft)
+  assert.equal(applyPayeeCategory(draft,[...groups[0],draft[1]],preview,"Food"),draft)
+  const included = applyPayeeCategory(draft,groups[0],preview,"Food",true)
+  assert.deepEqual(included.map(r => r.selected),[true,false,true,false])
+  assert.equal(sumRupees(included,"expense"),"₹63.25")
+  assert.deepEqual(included.map(r => r.beforePayee || r),draft)
+  const batch = await reviewedBatch(included,preview)
+  assert.equal(batch.entries.length,2)
+  assert.ok(batch.entries.every(e => e.remember && !e.acceptDuplicate && e.category === "Food"))
+  assert.notEqual(batch.entries[0].transaction.reference,batch.entries[1].transaction.reference)
+  const changed = flagNewMatches(included,[{duplicate:"Matched"},{duplicate:""}])
+  assert.equal(changed[0].beforePayee,undefined)
+  assert.equal(changed[0].selected,false)
+  assert.ok(changed[2].selected)
+  const edited = draft.map(r => r.index === 2 ? {...r,individual:true} : r)
+  assert.equal(payeeGroups(edited).length,4)
+  assert.equal(applyPayeeCategory(edited,groups[0],preview,"Food"),edited)
+})
+
+test("risk flags and edited, remembered or generic entries never enter bulk categorization", () => {
+  const rows = read("Date,Description,Amount\n"+"01/02/25,Sample Shop,-20\n".repeat(9)+"01/02/25,WEB UPI,-70\n".repeat(2))
+  const suggestions = rows.map(() => ({ready:false,category:"",status:"needs_review"}))
+  suggestions[0] = {ready:true,category:"Food",status:"remembered"}
+  suggestions[1].duplicate = "Same reference"
+  suggestions[2].reversal = "Opposite payment"
+  rows[3].reasons.push("Check payment status")
+  rows[4].reasons.push("Scanned PDF · Check every field")
+  rows[5].date = "2030-01-01"
+  rows[6].transfer = "Possible refund"
+  rows[7].reasons.push("Check transfer recipient")
+  rows[8].reasons.push("Check transfer recipient")
+  const preview = {suggestions,today:"2026-01-01",categories:{expense:["Food"]}}
+  const draft = reviewRows(rows,preview)
+  const groups = payeeGroups(draft)
+  assert.equal(groups.length,10)
+  assert.ok(groups[7].every(r => r.inspectTransfers && !r.categoryOnly))
+  assert.equal(applyPayeeCategory(draft,groups[7],preview,"Food"),draft)
+  assert.deepEqual(draft.filter(r => r.selected).map(r => r.index),[0])
 })

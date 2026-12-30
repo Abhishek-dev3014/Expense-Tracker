@@ -8,7 +8,7 @@ import { BASE_URL } from "../../utils/apiPaths"
 import { decodeStatementCsv, mappingFields, parseStatementCsv, statementRows, suggestMapping } from "../../utils/importTransactions"
 import { readStatementPdf } from "../../utils/statementPdf"
 import { transactionFields } from "../../utils/statementMerchant"
-import { complete, flagNewMatches, reviewRows, reviewedBatch, selectable, sumRupees } from "../../utils/statementReview"
+import { applyPayeeCategory, complete, flagNewMatches, payeeGroups, reviewRows, reviewedBatch, selectable, sumRupees } from "../../utils/statementReview"
 import "../../styles/statement-import.css"
 
 const names = { title: "Merchant or description", date: "Transaction date", amount: "Amount", debit: "Debit", credit: "Credit",
@@ -92,7 +92,16 @@ function ReviewItem({ row, update, preview }) {
         aria-label={selectLabel + " row " + (row.index + 1)} onChange={e => update({ selected: e.target.checked })}/>
         {row.selected ? "Included" : selectLabel}</label>
     </div>
-    {!open && row.reasons.length > 0 && <p className="si-reason">{row.reasons.join(" · ")}</p>}
+    {!open && row.categoryOnly && !row.category && !row.individual && <div className="si-quick">
+      <select aria-label={"Choose category for row " + (row.index + 1)} value="" onChange={e => {
+        if (e.target.value) update({ category: e.target.value, status: "manual", reasons: [] })
+      }}>
+        <option value="">Choose category</option>
+        {preview.categories[row.type].map(c => <option key={c}>{c}</option>)}
+      </select>
+    </div>}
+    {!open && (!row.categoryOnly || row.category || row.individual || row.status === "unavailable") && row.reasons.length > 0 &&
+      <p className="si-reason">{row.reasons.join(" · ")}</p>}
     {open && <div className="si-editor">
       <p>Row {row.index + 1} · {row.original}</p>
       {row.reasons.length > 0 && <p className="si-reason">Flagged for {row.reasons.join(" · ")}</p>}
@@ -118,10 +127,66 @@ function ReviewItem({ row, update, preview }) {
   </article>
 }
 
+function PayeeReview({ items, preview, setRows }) {
+  const first = items[0]
+  const card = useRef(null)
+  const [open, setOpen] = useState(false)
+  const [category, setCategory] = useState(first.category)
+  const [remember, setRemember] = useState(false)
+  const included = !!first.beforePayee
+  useEffect(() => {
+    if (open) card.current?.scrollIntoView({ block: "nearest" })
+  }, [open])
+  const separate = () => setRows(rows => rows.map(r => items.includes(r) ? { ...r, individual: true, beforePayee: undefined } : r))
+  const undo = () => setRows(rows => rows.map(r => items.includes(r) ? r.beforePayee : r))
+  return <article className="si-row si-payee" data-selected={included} ref={card}>
+    <div className="si-line">
+      <button className="si-description" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <strong>{first.title}</strong>
+        <small>{items.length} {first.type === "expense" ? "payments" : "credits"} · {included ? first.category :
+          first.inspectTransfers ? "Check transfer recipient" : first.status === "unavailable" ? "AI unavailable" : "Same payee"}</small>
+      </button>
+      <b className="si-price" data-type={first.type}>{first.type === "expense" ? "−" : "+"}{sumRupees(items, first.type, true)}</b>
+      <button className="si-edit" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Close" : "Review"}</button>
+      {included ? <button className="si-edit" onClick={undo}>Included · Undo</button> :
+        <small>{first.inspectTransfers ? "Check separately" : "Not included"}</small>}
+    </div>
+    {open && <div className="si-editor">
+      <ul className="si-payment-list" aria-label="Payments with this name">
+        {items.map(row => <li key={row.index}><span>Row {row.index + 1} · {row.date}</span>
+          <b>{sumRupees([row], row.type, true)}</b></li>)}
+      </ul>
+      {first.inspectTransfers ? <p>Check each transfer before including it. Leave these rows out if they moved money between your accounts.</p> :
+        !included && <>
+          <p>Bank names can be shortened. Use one category only if all {items.length} payments had the same purpose.</p>
+          <label>Category for {items.length} payments
+            <select value={category} onChange={e => setCategory(e.target.value)}>
+              <option value="">Choose category</option>
+              {preview.categories[first.type].map(c => <option key={c}>{c}</option>)}
+            </select>
+          </label>
+          {first.type === "expense" && <label className="si-select"><input type="checkbox" checked={remember}
+            onChange={e => setRemember(e.target.checked)}/>Remember this exact name for future expenses and replace any previous rule</label>}
+        </>}
+      <div className="si-decision">
+        <button className="si-edit" onClick={separate}>Review separately</button>
+        {!included && first.categoryOnly && <button className="si-action" disabled={!category} onClick={() => {
+          setRows(rows => applyPayeeCategory(rows, items, preview, category, remember))
+          setOpen(false)
+        }}>Include {items.length} payments</button>}
+      </div>
+    </div>}
+  </article>
+}
+
 function Review({ rows, setRows, preview }) {
   const [filter, setFilter] = useState(rows.some(r => !r.selected) ? "flagged" : "ready")
   const [page, setPage] = useState(0)
+  const [together, setTogether] = useState(true)
   const visible = rows.filter(r => filter === "all" || (filter === "flagged" ? r.group !== "ready" : r.group === filter))
+  const groupsByPayee = payeeGroups(visible)
+  const cards = together ? groupsByPayee : visible.map(r => [r])
+  const currentPage = Math.min(page, Math.max(0, Math.ceil(cards.length / pageSize) - 1))
   const select = value => { setPage(0); setFilter(value) }
   return <>
     <div className="si-groups">
@@ -142,15 +207,23 @@ function Review({ rows, setRows, preview }) {
         setRows(rows.map(r => r.group === "ready" ? { ...r, selected: selected && selectable(r, preview) } : r))
       }}>{visible.some(r => !r.selected) ? "Select ready" : "Clear ready"}</button>}
       <span>{visible.length} rows</span></div>
-    <div className="si-list" key={filter + page}>
+    {groupsByPayee.length < visible.length && <label className="si-select si-together">
+      <input type="checkbox" checked={together} onChange={e => { setTogether(e.target.checked); setPage(0) }}/>
+      Group repeated names · {visible.length} transactions in {groupsByPayee.length} review cards
+    </label>}
+    <div className="si-list" key={filter + currentPage}>
       {!visible.length && <p>No transactions in this group.</p>}
-      {visible.slice(page * pageSize, (page + 1) * pageSize).map(row => <ReviewItem key={row.index} row={row}
-        preview={preview} update={patch => setRows(prev => prev.map(r => r.index === row.index ? { ...r, ...patch } : r))}/>)}
+      {cards.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map(items => {
+        const row = items[0]
+        return items.length > 1 ? <PayeeReview key={"payee-" + row.index} {...{items, preview, setRows}}/> :
+          <ReviewItem key={row.index} row={row} preview={preview} update={patch => setRows(prev => prev.map(r =>
+            r.index === row.index ? { ...r, ...patch, individual: true, beforePayee: undefined } : r))}/>
+      })}
     </div>
-    {visible.length > pageSize && <div className="si-pages">
-      <button disabled={!page} onClick={() => setPage(page - 1)}>Previous</button>
-      <span>Page {page + 1} of {Math.ceil(visible.length / pageSize)}</span>
-      <button disabled={(page + 1) * pageSize >= visible.length} onClick={() => setPage(page + 1)}>Next</button>
+    {cards.length > pageSize && <div className="si-pages">
+      <button disabled={!currentPage} onClick={() => setPage(currentPage - 1)}>Previous</button>
+      <span>Page {currentPage + 1} of {Math.ceil(cards.length / pageSize)}</span>
+      <button disabled={(currentPage + 1) * pageSize >= cards.length} onClick={() => setPage(currentPage + 1)}>Next</button>
     </div>}
   </>
 }
